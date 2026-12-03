@@ -1,0 +1,57 @@
+# HAI DAT DOTS — PERCEPTION 0.1 Multimodal Perception (Pure DCL 3.0 / .dcog)
+# Normalizes text, image, audio, video, and sensor inputs with mandatory provenance and epistemic tracking.
+
+unit perception_multimodal_0_1 v0.1.0 {
+    use perception_router as base_router;
+    use pns_protocol_0_1 as pns_gw;
+
+    signal text_in   : user_input from "hd-dots:node:pns-text-01"   @internal;
+    signal image_in  : sensor     from "hd-dots:node:pns-image-01"  @internal;
+    signal audio_in  : sensor     from "hd-dots:node:pns-audio-01"  @internal;
+    signal video_in  : sensor     from "hd-dots:node:pns-video-01"  @internal;
+    signal sensor_in : telemetry  from "hd-dots:node:pns-sensor-01" @internal;
+
+    route text_to_cns   from text_in   to "hd-dots:unit:cns-orchestrator" @internal;
+    route sensor_to_cns from sensor_in to "hd-dots:unit:cns-orchestrator" @internal;
+
+    claim raw_multimodal_obs := "Five-modality percepts (text, image, audio, video, sensor) ingested with SHA-256 provenance"
+        state observed
+        from [text_in, image_in, audio_in, video_in, sensor_in]
+        conf 1.0;
+
+    claim percept_bundle_ready := "Multimodal perception bundle normalized without auto-verification"
+        state inferred
+        from [raw_multimodal_obs, sensor_in]
+        conf uncalibrated;
+
+    verify percept_bundle_ready via "perception_0_1_provenance_audit" using [text_in, image_in, audio_in, video_in, sensor_in];
+
+    reflect perception_salience
+        on percept_bundle_ready
+        affect (V=0.60, R=0.45, I=0.82, N=0.65, S=0.72)
+        summary "All five modalities carry provenance and start as OBSERVED; affect never alters truth.";
+
+    propose forward_verified_percepts
+        outcome "Deliver provenance-verified multimodal percepts to Reasoning 0.1 and Memory 0.2"
+        when "Every percept has canonical source_id, content_sha256, and valid epistemic state"
+        risk R1
+        evidence [percept_bundle_ready];
+
+    plan perception_0_1_dag
+        goal forward_verified_percepts
+        steps [
+            "validate_canonical_source_and_sha256",
+            "register_observed_evidence_claims",
+            "preserve_cross_modal_contradictions"
+        ]
+        rollback "quarantine_unverified_percept_batch"
+        risk R1;
+
+    guard on_percept_ready when percept_bundle_ready is verified then forward_verified_percepts;
+
+    memory perception_0_1_log
+        class episodic
+        scope "scope:perception"
+        important true
+        := "PERCEPTION 0.1 active: text, image, audio, video, and sensor adapters enforce provenance and epistemic honesty.";
+}

@@ -26,7 +26,7 @@ class TestDclMeshAndLinker(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dcb_dir = Path(tmp) / "dcb"
             manifest = build_workspace(repo_root=REPO_ROOT, out_dir=dcb_dir, verify_on_vm=False)
-            self.assertEqual(manifest["module_count"], 29)
+            self.assertEqual(manifest["module_count"], 30)
 
             blobs = [p.read_bytes() for p in sorted(dcb_dir.glob("*.dcb"))]
             audit = AuditLog()
@@ -36,7 +36,7 @@ class TestDclMeshAndLinker(unittest.TestCase):
             report = mesh.execute_mesh(blobs)
 
             order = list(report.execution_order)
-            self.assertEqual(len(order), 29)
+            self.assertEqual(len(order), 30)
 
             # Dependency ordering invariants:
             # cns_signal_guard and resource_governor MUST run before cns_orchestrator.
