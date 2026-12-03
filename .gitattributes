@@ -1,0 +1,5 @@
+# Force GitHub Linguist to exclude DCL source/binary artifacts from misdetection as legacy languages (e.g. Clean)
+*.dcl linguist-detectable=false
+*.dcog linguist-detectable=false
+*.dcb binary
+*.dcogm binary
