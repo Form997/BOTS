@@ -29,7 +29,7 @@ class TestSprint4ManagerConsoleAndRustBundle(unittest.TestCase):
             console = ManagerGovernanceConsole(db_path=db_path)
             try:
                 mesh_rep = console.boot_bundle(bundle_path)
-                self.assertEqual(len(mesh_rep.execution_order), 24)
+                self.assertEqual(len(mesh_rep.execution_order), 26)
 
                 proposals = console.list_proposals()
                 commands = console.list_staged_commands()

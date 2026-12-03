@@ -1,0 +1,61 @@
+# HAI DAT DOTS V3 Phase 1 — Autonomous Thinking, Memory Recall & Governed Dialogue (Pure DCL / .dcog)
+# Enforces Foundation Spec §10 (Epistemic Integrity) & §7 (R0/R1 autonomous reply; R3 locked to Manager).
+
+unit autonomous_dialogue v3.0.0 {
+    use salience_prioritizer as affect_core;
+    use episodic_consolidation as memory_core;
+    use inference_boundary as gateway_guard;
+
+    signal user_utterance   : user_input from "hd-dots:interface:avatar-studio" @internal;
+    signal memory_recall    : memory     from "hd-dots:service:sqlite-memory"   @internal;
+
+    # Native DCL V2+ durable memory recall from scope:dialogue:v3
+    recall prior_dialogue from "scope:dialogue:v3" class episodic;
+    recall saved_facts    from "scope:dialogue:v3" class semantic;
+
+    # Bounded isolated dialogue thinker sub-agent (R0/R1 only; R3 statically blocked by DCL-G-14)
+    agent dialogue_thinker
+        role "Autonomous R0/R1 Cognitive Dialogue Thinker"
+        cap ["dialogue.reflect", "memory.recall", "subtitle.emit"]
+        budget 20.0
+        sandbox isolated;
+
+    route utterance_to_cns from user_utterance to "hd-dots:unit:cns-orchestrator" @internal;
+
+    claim utterance_obs := "Human operator submitted conversational input to DOTS V3"
+        state observed
+        from [user_utterance]
+        conf 1.0;
+
+    claim recalled_context := "Relevant episodic and semantic memories retrieved from durable SQLite store"
+        state observed
+        from [memory_recall]
+        conf 0.95;
+
+    claim dialogue_thought := "Autonomous R0/R1 cognitive reflection synthesized from verified state and recalled memory"
+        state inferred
+        from [utterance_obs, recalled_context]
+        conf uncalibrated;
+
+    verify dialogue_thought via "dcl_v3_dialogue_consistency_check" using [user_utterance, memory_recall];
+
+    delegate reflect_reply
+        to dialogue_thinker
+        task "Compose multilingual R0/R1 reply and synchronized bottom-left subtitle without R3 actuation"
+        evidence [dialogue_thought]
+        risk R1;
+
+    propose deliver_autonomous_reply
+        outcome "Speak and display synchronized bottom-left subtitle for governed R0/R1 response"
+        when "Dialogue thought verified and no R3 privilege escalation requested"
+        risk R1
+        evidence [dialogue_thought];
+
+    guard on_dialogue_ready when dialogue_thought is verified then deliver_autonomous_reply;
+
+    memory v3_dialogue_trace
+        class episodic
+        scope "scope:dialogue:v3"
+        important true
+        := "Autonomous thinking and persistent memory recall active under DCL V3 governance.";
+}

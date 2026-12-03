@@ -5,6 +5,7 @@
   "bytecode_format": "DCLB/2.0",
   "vm": "DCVM/2.0",
   "modules": [
+    "AFFECT/autonomous_affect_engine.dcog",
     "AFFECT/salience_prioritizer.dcog",
     "DCL/examples/thermal_guard.dcog",
     "DCL/programs/cns_signal_guard.dcog",
@@ -16,6 +17,7 @@
     "MEMORY/durable_backup_policy.dcog",
     "MEMORY/episodic_consolidation.dcog",
     "MODEL_GATEWAY/inference_boundary.dcog",
+    "NEURAL_SYSTEM/autonomous_dialogue.dcog",
     "NEURAL_SYSTEM/avatar_embodiment.dcog",
     "NEURAL_SYSTEM/cns_orchestrator.dcog",
     "NEURAL_SYSTEM/dots_mesh_boot.dcog",

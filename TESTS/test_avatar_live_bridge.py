@@ -36,19 +36,40 @@ class TestAvatarLiveBridge(unittest.TestCase):
                     return json.loads(resp.read().decode("utf-8"))
 
             try:
-                # 1. Serves 3D/VR Avatar Studio HTML
+                # 1. Serves VIP 3D/VR Virtual Human Studio HTML with bottom-left subtitleBox
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
                     html = resp.read().decode("utf-8")
                     self.assertIn("avatarCanvas", html)
+                    self.assertIn("subtitleBox", html)
                     self.assertIn("/api/state", html)
+                    self.assertIn("/api/chat", html)
 
-                # 2. Live DCVM/2.0 state reports all 24 .dcog units + valid SQLite audit chain
+                # 2. Live DCVM state reports all 26 .dcog units + valid SQLite audit chain
                 st = get_json("/api/state")
                 self.assertEqual(st["mode"], "DCVM_2.0_LIVE")
-                self.assertEqual(st["unit_count"], 24)
+                self.assertEqual(st["unit_count"], 26)
                 self.assertTrue(st["audit_integrity"])
                 self.assertGreaterEqual(len(st["proposals"]), 10)
                 self.assertGreaterEqual(len(st["commands"]), 5)
+
+                # 2b. V3 Phase 1: Autonomous thinking, persistent semantic memory save & recall
+                chat1 = post_json(
+                    "/api/chat", {"message": "Hãy nhớ tên tôi là Manager HAI ĐẤT", "lang": "vi-VN"}
+                )
+                self.assertTrue(chat1["ok"])
+                self.assertIsNotNone(chat1["turn"]["fact_saved_id"])
+                self.assertTrue(chat1["turn"]["thought"])
+
+                chat2 = post_json(
+                    "/api/chat", {"message": "Bạn đang nhớ gì về tên tôi?", "lang": "vi-VN"}
+                )
+                self.assertTrue(chat2["ok"])
+                self.assertIn("Manager HAI ĐẤT", chat2["turn"]["reply"])
+                self.assertGreaterEqual(len(chat2["turn"]["memories_recalled"]), 1)
+
+                mems = get_json("/api/memories")
+                self.assertTrue(mems["ok"])
+                self.assertGreaterEqual(len(mems["memories"]), 2)
 
                 # 3. Approve proposal 0 & reject proposal 1
                 res_app = post_json(

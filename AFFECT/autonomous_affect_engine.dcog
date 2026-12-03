@@ -1,0 +1,38 @@
+# HAI DAT DOTS V3 Phase 1 — Autonomous Affect Engine (Pure DCL / .dcog)
+# Automatically adapts A=(V,R,I,N,S) during conversation while strictly enforcing Affect != Truth (DCL-G-04).
+
+unit autonomous_affect_engine v3.0.0 {
+    use salience_prioritizer as base_affect;
+
+    signal dialogue_sentiment : telemetry from "hd-dots:unit:autonomous-dialogue" @internal;
+    signal safety_pressure    : telemetry from "hd-dots:unit:emergency-stop"      @internal;
+
+    claim sentiment_obs := "Conversational tone and contextual urgency observed for affect adaptation"
+        state observed
+        from [dialogue_sentiment]
+        conf 0.92;
+
+    claim affect_plan := "Autonomous affect trajectory computed within bounded DCL-G-11 ranges"
+        state inferred
+        from [sentiment_obs, safety_pressure]
+        conf uncalibrated;
+
+    # Bounded A=(V,R,I,N,S) vector — influences avatar expression and voice warmth only, never E_BANK truth.
+    affect conversational_state := (V=0.68, R=0.52, I=0.75, N=0.45, S=0.62) on affect_plan;
+
+    verify affect_plan via "dcl_affect_bounds_validator_v3" using [dialogue_sentiment, safety_pressure];
+
+    propose update_avatar_expression
+        outcome "Synchronize human avatar micro-expressions, eye warmth, and posture with A_BANK"
+        when "Affect vector verified within [-1,1] / [0,1] bounds"
+        risk R1
+        evidence [affect_plan];
+
+    guard on_affect_verified when affect_plan is verified then update_avatar_expression;
+
+    memory affect_adaptation_log
+        class semantic
+        scope "scope:affect:v3"
+        important false
+        := "Autonomous affect engine active; DCL-G-04 separation from epistemic truth enforced.";
+}

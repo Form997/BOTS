@@ -22,6 +22,7 @@ if str(_REPO_ROOT) not in sys.path:
 from CORE.manager_console import ManagerGovernanceConsole
 from DCL.dcl_build import build_workspace
 from DCL.dcl_lang import pack_mesh_bundle
+from MODEL_GATEWAY.cognitive_chat import CognitiveChatEngine
 
 STUDIO_HTML = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "index.html"
 
@@ -35,6 +36,7 @@ class LiveBridgeRuntime:
         self.db_path = db_path or (self.build_dir / "dots_live.sqlite")
         self.bundle_path = self.build_dir / "dots.dcogm"
         self.console: Optional[ManagerGovernanceConsole] = None
+        self.chat_engine: Optional[CognitiveChatEngine] = None
         self.boot()
 
     def boot(self) -> None:
@@ -48,6 +50,7 @@ class LiveBridgeRuntime:
 
         self.console = ManagerGovernanceConsole(db_path=self.db_path)
         self.console.boot_bundle(self.bundle_path)
+        self.chat_engine = CognitiveChatEngine(self.console)
 
     def close(self) -> None:
         if self.console is not None:
@@ -141,6 +144,11 @@ def create_bridge_server(
                 with lock:
                     self._send_json(runtime.snapshot_state())
                 return
+            if self.path == "/api/memories":
+                with lock:
+                    assert runtime.chat_engine is not None
+                    self._send_json({"ok": True, "memories": runtime.chat_engine.list_dialogue_memories()})
+                return
             self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
 
         def do_POST(self) -> None:  # noqa: N802
@@ -183,6 +191,21 @@ def create_bridge_server(
                     if self.path == "/api/reboot":
                         runtime.boot()
                         self._send_json({"ok": True, "state": runtime.snapshot_state()})
+                        return
+                    if self.path == "/api/chat":
+                        assert runtime.chat_engine is not None
+                        turn = runtime.chat_engine.process_message(
+                            str(body.get("message", "")),
+                            lang=str(body.get("lang", "vi-VN")),
+                        )
+                        self._send_json(
+                            {
+                                "ok": True,
+                                "turn": turn.to_dict(),
+                                "memories": runtime.chat_engine.list_dialogue_memories(limit=12),
+                                "state": runtime.snapshot_state(),
+                            }
+                        )
                         return
                 self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
             except Exception as exc:  # noqa: BLE001
