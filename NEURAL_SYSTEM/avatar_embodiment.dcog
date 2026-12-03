@@ -1,0 +1,67 @@
+# HAI DAT DOTS — Embodied 3D/VR Humanoid Avatar Controller (Pure DCL / .dcog)
+# Enforces Master Architecture §3.3 (PNS Efferent Display/Avatar Adapter) & §3.9 (Affect != Truth).
+
+unit avatar_embodiment v0.3.0 {
+    use salience_prioritizer as affect_engine;
+    use emergency_stop_protocol as estop_guard;
+
+    signal user_presence : sensor    from "hd-dots:node:vr-headset-01"   @internal;
+    signal gesture_cmd   : telemetry from "hd-dots:service:avatar-rig"   @internal;
+
+    # Embodied 3D/VR avatar node with explicit capabilities: eyes, mouth, head, hands, VR stereo.
+    node avatar_body_3d
+        class "embodied_3d_vr_avatar"
+        declare [
+            "avatar.eyes.blink",
+            "avatar.mouth.viseme",
+            "avatar.head.pose",
+            "avatar.hands.gesture",
+            "avatar.vr.stereo"
+        ]
+        grant [
+            "avatar.eyes.blink",
+            "avatar.mouth.viseme",
+            "avatar.head.pose",
+            "avatar.hands.gesture",
+            "avatar.vr.stereo"
+        ]
+        trust active;
+
+    # Bounded R4 VR comfort reflex: cap angular velocity to prevent VR motion sickness.
+    reflex vr_comfort_clamp
+        on "avatar_angular_velocity > 180.0"
+        limit 180.0
+        cap "avatar.motion.clamp"
+        risk R4;
+
+    route presence_to_cns from user_presence to "hd-dots:unit:cns-orchestrator" @internal;
+
+    claim presence_obs := "Human operator connected to 3D/VR Avatar Studio interface"
+        state observed
+        from [user_presence]
+        conf 1.0;
+
+    claim avatar_ready := "3D humanoid rig (eyes, mouth, head, hands, VR stereo) synchronized with CNS"
+        state inferred
+        from [presence_obs, gesture_cmd]
+        conf uncalibrated;
+
+    # Affect shapes expression/posture only; never alters factual truth.
+    affect greeting_tone := (V=0.7, R=0.5, I=0.6, N=0.4, S=0.5) on avatar_ready;
+
+    verify avatar_ready via "avatar_rig_selfcheck_v1" using [user_presence, gesture_cmd];
+
+    propose greet_operator
+        outcome "Animate welcoming wave, natural blink, and lip-synced multilingual greeting"
+        when "Avatar completes gesture within VR comfort bounds"
+        risk R1
+        evidence [avatar_ready];
+
+    guard on_avatar_ready when avatar_ready is verified then greet_operator;
+
+    memory avatar_session_log
+        class episodic
+        scope "scope:interface"
+        important false
+        := "Embodied 3D/VR avatar synchronized with HAI DAT DOTS CNS and affect salience.";
+}

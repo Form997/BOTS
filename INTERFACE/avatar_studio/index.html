@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAI ĐẤT DOTS — 3D/VR Embodied Avatar & DCL Control Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --panel: #0e1627;
+      --border: #1e2d4d;
+      --accent: #00d2c3;
+      --accent-2: #5b8cff;
+      --danger: #ff4d6d;
+      --ok: #2ee59d;
+      --text: #e6eefc;
+      --muted: #8ea2c8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 25% 20%, #101c36 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(10, 16, 30, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: rgba(0, 210, 195, 0.1);
+    }
+    .pill.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(255, 77, 109, 0.12);
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .stage-card, .panel {
+      background: rgba(14, 22, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .stage-card {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 540px;
+    }
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      display: block;
+      cursor: grab;
+      background: radial-gradient(circle at 50% 42%, #132342 0%, #060a13 78%);
+    }
+    canvas:active { cursor: grabbing; }
+    .hud-overlay {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel { padding: 14px; }
+    .panel h2 {
+      margin: 0 0 10px 0;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+    }
+    button {
+      background: #14223d;
+      color: var(--text);
+      border: 1px solid #28406e;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    button:hover { background: #1c3158; border-color: var(--accent); }
+    button:active { transform: translateY(1px); }
+    button.active {
+      background: rgba(0, 210, 195, 0.18);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    button.danger {
+      background: rgba(255, 77, 109, 0.16);
+      border-color: var(--danger);
+      color: #ffd5dd;
+    }
+    button.ok {
+      background: rgba(46, 229, 157, 0.15);
+      border-color: var(--ok);
+      color: #d6ffef;
+    }
+    .voice-row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    select, textarea {
+      background: #0a1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+    textarea { resize: vertical; min-height: 62px; }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 105px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    input[type="range"] { accent-color: var(--accent); width: 100%; }
+    .log-box {
+      background: #080e1b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.74rem;
+      max-height: 115px;
+      overflow-y: auto;
+      color: #a9c0e8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <span>HAI ĐẤT DOTS — 3D/VR Embodied Avatar Studio</span>
+      <span class="pill">DCL (.dcog) • 21 Units</span>
+      <span class="pill" id="statusPill">CNS ONLINE • GOVERNED</span>
+    </h1>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button id="vrToggleBtn" type="button">Chế độ VR Stereo (SBS)</button>
+      <button id="resetCamBtn" type="button">Reset Góc Nhìn 3D</button>
+      <button id="estopBtn" type="button" class="danger">EMERGENCY STOP</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage-card" aria-label="3D Humanoid Bot Viewport">
+      <div class="stage-toolbar">
+        <span>Kéo chuột để xoay 3D 360° • Di chuột để mắt nhìn theo • Hỗ trợ VR Stereo 3D</span>
+        <span id="rigTelemetry">Eyes: OPEN | Mouth: 0% | Hands: IDLE</span>
+      </div>
+      <canvas id="avatarCanvas"></canvas>
+      <div class="hud-overlay" id="hudOverlay">
+        E_BANK: 21 .dcog units | A_BANK: (V=+0.60, R=0.45, I=0.70, N=0.40, S=0.60) | Affect ≠ Truth (DCL-G-04)
+      </div>
+    </section>
+
+    <aside class="controls-col">
+      <!-- 1. Cử động nhân vật 3D -->
+      <section class="panel">
+        <h2><span>Điều khiển cơ thể 3D</span><span>avatar_embodiment.dcog</span></h2>
+        <div class="btn-grid">
+          <button id="btnBlink" type="button">Chớp mắt</button>
+          <button id="btnCloseEyes" type="button">Nhắm / Mở mắt</button>
+          <button id="btnOpenMouth" type="button">Mở / Ngậm miệng</button>
+          <button id="btnWave" type="button">Vẫy tay chào</button>
+          <button id="btnFist" type="button">Nắm / Mở bàn tay</button>
+          <button id="btnAutoBlink" type="button" class="active">Auto-Blink: BẬT</button>
+        </div>
+      </section>
+
+      <!-- 2. Nói đa ngôn ngữ + Lip-Sync -->
+      <section class="panel">
+        <h2><span>Giọng nói đa ngôn ngữ (Lip-Sync)</span><span>multilingual_voice.dcog</span></h2>
+        <div class="voice-row">
+          <select id="langSelect" aria-label="Chọn ngôn ngữ">
+            <option value="vi-VN">Tiếng Việt (vi-VN)</option>
+            <option value="en-US">English (en-US)</option>
+            <option value="ja-JP">日本語 (ja-JP)</option>
+            <option value="fr-FR">Français (fr-FR)</option>
+            <option value="zh-CN">中文 (zh-CN)</option>
+            <option value="ko-KR">한국어 (ko-KR)</option>
+          </select>
+          <button id="btnSpeak" type="button" class="ok">Nói ngay (Mở miệng Lip-Sync)</button>
+        </div>
+        <textarea id="speechText">Xin chào Manager HAI ĐẤT! Hệ thống HAI ĐẤT DOTS đã khởi động toàn bộ 21 module ngôn ngữ mới DCL và sẵn sàng hoạt động.</textarea>
+      </section>
+
+      <!-- 3. Vector Cảm xúc & Chiều thời gian 4D -->
+      <section class="panel">
+        <h2><span>Cảm xúc A=(V,R,I,N,S) &amp; 4D</span><span>Affect ≠ Truth</span></h2>
+        <div class="slider-row">
+          <label for="slValence">Valence (V)</label>
+          <input id="slValence" type="range" min="-1" max="1" step="0.05" value="0.6" />
+          <span id="valV">0.60</span>
+        </div>
+        <div class="slider-row">
+          <label for="slArousal">Arousal (R)</label>
+          <input id="slArousal" type="range" min="0" max="1" step="0.05" value="0.45" />
+          <span id="valR">0.45</span>
+        </div>
+        <div class="slider-row">
+          <label for="slTime4d">4D Time Flow</label>
+          <input id="slTime4d" type="range" min="0" max="3" step="0.1" value="1.0" />
+          <span id="val4d">1.0x</span>
+        </div>
+      </section>
+
+      <!-- 4. Nhật ký quản trị DCL -->
+      <section class="panel">
+        <h2><span>Nhật ký quản trị &amp; DCVM</span><span>Audit Chain</span></h2>
+        <div class="log-box" id="logBox"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const SAMPLE_PHRASES = {
+      "vi-VN": "Xin chào Manager HAI ĐẤT! Hệ thống HAI ĐẤT DOTS đã khởi động toàn bộ 21 module ngôn ngữ mới DCL và sẵn sàng hoạt động.",
+      "en-US": "Hello Manager HAI DAT! HAI DAT DOTS has booted all 21 DCL cognitive modules and is ready under human governance.",
+      "ja-JP": "こんにちは、HAI DATマネージャー。21個のDCL認知モジュールが正常に起動しました。",
+      "fr-FR": "Bonjour Manager HAI DAT. Les 21 modules cognitifs DCL sont synchronisés et prêts à opérer.",
+      "zh-CN": "你好，HAI DAT 管理员。21个 DCL 认知模块已安全启动，等待您的授权。",
+      "ko-KR": "안녕하세요 HAI DAT 관리자님. 21개의 DCL 인지 모듈이 안전하게 시작되었습니다."
+    };
+
+    const state = {
+      yaw: 0.15,
+      pitch: 0.05,
+      vrStereo: false,
+      eyesClosed: false,
+      autoBlink: true,
+      blinkAmt: 0,
+      mouthOpen: 0,
+      manualMouth: false,
+      speaking: false,
+      waving: false,
+      fistsClosed: false,
+      estop: false,
+      valence: 0.6,
+      arousal: 0.45,
+      timeScale: 1.0,
+      lookX: 0,
+      lookY: 0,
+      t: 0
+    };
+
+    const canvas = document.getElementById("avatarCanvas");
+    const ctx = canvas.getContext("2d");
+    const logBox = document.getElementById("logBox");
+    const statusPill = document.getElementById("statusPill");
+    const rigTelemetry = document.getElementById("rigTelemetry");
+    const hudOverlay = document.getElementById("hudOverlay");
+
+    function logEvent(msg) {
+      const ts = new Date().toISOString().slice(11, 19);
+      const div = document.createElement("div");
+      div.textContent = `[${ts}] ${msg}`;
+      logBox.prepend(div);
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // 3D Camera Orbit & Eye Gaze
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.lookX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      state.lookY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (dragging) {
+        state.yaw += (e.clientX - lastX) * 0.008;
+        state.pitch = Math.max(-0.55, Math.min(0.55, state.pitch + (e.clientY - lastY) * 0.006));
+        lastX = e.clientX;
+        lastY = e.clientY;
+      }
+    });
+
+    // 3D Perspective Projection helper
+    function project(x, y, z, cx, cy, scale, eyeOffsetX) {
+      // Rotate Y (yaw)
+      const cyaw = Math.cos(state.yaw), syaw = Math.sin(state.yaw);
+      let x1 = x * cyaw - z * syaw;
+      let z1 = x * syaw + z * cyaw;
+      // Rotate X (pitch)
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      let y2 = y * cp - z1 * sp;
+      let z2 = y * sp + z1 * cp;
+
+      const camDist = 520;
+      const depth = camDist + z2;
+      const persp = scale / Math.max(120, depth);
+      return {
+        x: cx + (x1 + eyeOffsetX) * persp,
+        y: cy + y2 * persp,
+        s: persp,
+        z: z2
+      };
+    }
+
+    function auraColor() {
+      if (state.estop) return "#ff4d6d";
+      if (state.valence < -0.2) return "#ff9f43";
+      if (state.valence > 0.3) return "#00d2c3";
+      return "#5b8cff";
+    }
+
+    function drawAvatarViewport(vx, vw, vh, eyeOffsetX) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vx, 0, vw, vh);
+      ctx.clip();
+
+      const cx = vx + vw * 0.5;
+      const cy = vh * 0.52;
+      const scale = Math.min(vw, vh) * 0.92;
+      const color = auraColor();
+      const breathe = state.estop ? 0 : Math.sin(state.t * (1.8 + state.arousal * 2.2)) * 4;
+
+      // 3D Floor holographic grid
+      ctx.strokeStyle = "rgba(91, 140, 255, 0.14)";
+      ctx.lineWidth = 1;
+      for (let g = -160; g <= 160; g += 40) {
+        const a = project(g, 185, -160, cx, cy, scale, eyeOffsetX);
+        const b = project(g, 185, 160, cx, cy, scale, eyeOffsetX);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        const c = project(-160, 185, g, cx, cy, scale, eyeOffsetX);
+        const d = project(160, 185, g, cx, cy, scale, eyeOffsetX);
+        ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      }
+
+      // 4D Orbital Cognitive Ring (21 .dcog nodes)
+      ctx.strokeStyle = color + "55";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 42; i++) {
+        const ang = (i / 42) * Math.PI * 2 + state.t * 0.4;
+        const p = project(Math.cos(ang) * 145, -10 + Math.sin(ang * 2) * 14, Math.sin(ang) * 145, cx, cy, scale, eyeOffsetX);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+
+      // Torso (3D cyber-human chest)
+      const neck = project(0, -52 + breathe, 0, cx, cy, scale, eyeOffsetX);
+      const lSh = project(-62, -32 + breathe, 0, cx, cy, scale, eyeOffsetX);
+      const rSh = project(62, -32 + breathe, 0, cx, cy, scale, eyeOffsetX);
+      const lHip = project(-42, 95 + breathe, 0, cx, cy, scale, eyeOffsetX);
+      const rHip = project(42, 95 + breathe, 0, cx, cy, scale, eyeOffsetX);
+
+      ctx.fillStyle = "#12213d";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lSh.x, lSh.y);
+      ctx.lineTo(rSh.x, rSh.y);
+      ctx.lineTo(rHip.x, rHip.y);
+      ctx.lineTo(lHip.x, lHip.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Chest Core Emblem
+      const core = project(0, 18 + breathe, -14, cx, cy, scale, eyeOffsetX);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(core.x, core.y, Math.max(4, 14 * core.s), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Articulated Left & Right Arms + Hands (Open fingers vs Closed Fist)
+      function drawArm(side) {
+        const isRight = side > 0;
+        const wavePhase = (!state.estop && state.waving && isRight) ? Math.sin(state.t * 8) * 28 : 0;
+        const shX = side * 62, shY = -32 + breathe;
+        const elX = side * (86 + (isRight && state.waving && !state.estop ? 18 : 0));
+        const elY = (isRight && state.waving && !state.estop) ? -12 + breathe : 34 + breathe;
+        const hdX = side * (92 + (isRight && state.waving && !state.estop ? 22 : 0)) + wavePhase;
+        const hdY = (isRight && state.waving && !state.estop) ? -92 + breathe : 92 + breathe;
+        const hdZ = (isRight && state.waving && !state.estop) ? -25 : -10;
+
+        const pSh = project(shX, shY, 0, cx, cy, scale, eyeOffsetX);
+        const pEl = project(elX, elY, -5, cx, cy, scale, eyeOffsetX);
+        const pHd = project(hdX, hdY, hdZ, cx, cy, scale, eyeOffsetX);
+
+        ctx.strokeStyle = "#5b8cff";
+        ctx.lineWidth = Math.max(4, 14 * pSh.s);
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(pSh.x, pSh.y); ctx.lineTo(pEl.x, pEl.y); ctx.lineTo(pHd.x, pHd.y); ctx.stroke();
+
+        // Hand palm
+        const palmR = Math.max(5, (state.fistsClosed ? 11 : 13) * pHd.s);
+        ctx.fillStyle = "#1b335c";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(pHd.x, pHd.y, palmR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Fingers: extended when open, curled inward when fistsClosed
+        if (!state.fistsClosed) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(1.5, 3 * pHd.s);
+          for (let f = -2; f <= 2; f++) {
+            const ang = (isRight && state.waving && !state.estop ? -Math.PI / 2 : Math.PI / 2) + f * 0.25;
+            ctx.beginPath();
+            ctx.moveTo(pHd.x + Math.cos(ang) * palmR * 0.7, pHd.y + Math.sin(ang) * palmR * 0.7);
+            ctx.lineTo(pHd.x + Math.cos(ang) * palmR * 1.9, pHd.y + Math.sin(ang) * palmR * 1.9);
+            ctx.stroke();
+          }
+        }
+      }
+      drawArm(-1);
+      drawArm(1);
+
+      // 3D Head
+      const headCenter = project(0, -108 + breathe, 0, cx, cy, scale, eyeOffsetX);
+      const headR = Math.max(20, 56 * headCenter.s);
+      ctx.fillStyle = "#16294b";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(headCenter.x, headCenter.y, headR * 0.88, headR, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Eyes (projected on front face of 3D head)
+      const eyeClose = state.eyesClosed ? 1 : state.blinkAmt;
+      const gazeX = state.estop ? 0 : state.lookX * 6;
+      const gazeY = state.estop ? 0 : state.lookY * 4;
+      for (const side of [-1, 1]) {
+        const ep = project(side * 20 + gazeX * 0.4, -114 + breathe + gazeY * 0.4, -46, cx, cy, scale, eyeOffsetX);
+        const ew = Math.max(4, 12 * ep.s);
+        const eh = Math.max(1.2, 9 * ep.s * (1 - eyeClose * 0.92));
+        ctx.fillStyle = eyeClose > 0.85 ? "#5b8cff" : color;
+        ctx.beginPath();
+        ctx.ellipse(ep.x, ep.y, ew, eh, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mouth (Lip-sync & Valence smile/frown)
+      const mp = project(0, -82 + breathe, -48, cx, cy, scale, eyeOffsetX);
+      const mw = Math.max(6, 20 * mp.s);
+      const mh = Math.max(1.5, 16 * mp.s * state.mouthOpen);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = "#060c18";
+      ctx.lineWidth = 2;
+      if (state.mouthOpen > 0.08) {
+        ctx.beginPath();
+        ctx.ellipse(mp.x, mp.y, mw, mh, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const curve = state.valence * 8 * mp.s;
+        ctx.beginPath();
+        ctx.moveTo(mp.x - mw, mp.y);
+        ctx.quadraticCurveTo(mp.x, mp.y + curve, mp.x + mw, mp.y);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    let blinkTimer = 0;
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      state.t += dt * state.timeScale;
+
+      // Auto-blink animation
+      if (state.autoBlink && !state.eyesClosed && !state.estop) {
+        blinkTimer += dt;
+        if (blinkTimer > 3.2) {
+          state.blinkAmt = Math.sin(((blinkTimer - 3.2) / 0.18) * Math.PI);
+          if (blinkTimer > 3.38) {
+            state.blinkAmt = 0;
+            blinkTimer = 0;
+          }
+        }
+      } else if (!state.eyesClosed) {
+        state.blinkAmt = Math.max(0, state.blinkAmt - dt * 6);
+      }
+
+      // Lip-sync animation while speaking
+      if (state.speaking && !state.estop) {
+        state.mouthOpen = 0.25 + Math.abs(Math.sin(state.t * 17)) * 0.72;
+      } else if (!state.manualMouth) {
+        state.mouthOpen = Math.max(0, state.mouthOpen - dt * 5);
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.vrStereo) {
+        const half = canvas.width / 2;
+        drawAvatarViewport(0, half, canvas.height, -14);
+        drawAvatarViewport(half, half, canvas.height, 14);
+        ctx.strokeStyle = "#00d2c3";
+        ctx.beginPath(); ctx.moveTo(half, 0); ctx.lineTo(half, canvas.height); ctx.stroke();
+      } else {
+        drawAvatarViewport(0, canvas.width, canvas.height, 0);
+      }
+
+      const eyeLbl = state.eyesClosed ? "CLOSED" : (state.blinkAmt > 0.4 ? "BLINK" : "OPEN");
+      const handLbl = state.estop ? "LOCKED" : (state.waving ? "WAVING" : (state.fistsClosed ? "FIST" : "OPEN"));
+      rigTelemetry.textContent = `Eyes: ${eyeLbl} | Mouth: ${Math.round(state.mouthOpen * 100)}% | Hands: ${handLbl}`;
+      hudOverlay.textContent = `E_BANK: 21 .dcog units | A_BANK: (V=${state.valence.toFixed(2)}, R=${state.arousal.toFixed(2)}, I=0.70, N=0.40, S=0.60) | Affect ≠ Truth (DCL-G-04)`;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // Controls wiring
+    document.getElementById("btnBlink").onclick = () => {
+      state.eyesClosed = false;
+      blinkTimer = 3.21;
+      logEvent("avatar.eyes.blink triggered");
+    };
+    document.getElementById("btnCloseEyes").onclick = (e) => {
+      state.eyesClosed = !state.eyesClosed;
+      e.target.classList.toggle("active", state.eyesClosed);
+      logEvent(`avatar.eyes set to ${state.eyesClosed ? "CLOSED" : "OPEN"}`);
+    };
+    document.getElementById("btnOpenMouth").onclick = (e) => {
+      state.manualMouth = !state.manualMouth;
+      state.mouthOpen = state.manualMouth ? 0.85 : 0;
+      e.target.classList.toggle("active", state.manualMouth);
+      logEvent(`avatar.mouth.viseme set to ${state.manualMouth ? "OPEN" : "REST"}`);
+    };
+    document.getElementById("btnWave").onclick = (e) => {
+      if (state.estop) return logEvent("BLOCKED: Emergency Stop active");
+      state.waving = !state.waving;
+      e.target.classList.toggle("active", state.waving);
+      logEvent(`avatar.hands.gesture wave=${state.waving}`);
+    };
+    document.getElementById("btnFist").onclick = (e) => {
+      if (state.estop) return logEvent("BLOCKED: Emergency Stop active");
+      state.fistsClosed = !state.fistsClosed;
+      e.target.classList.toggle("active", state.fistsClosed);
+      logEvent(`avatar.hands.gesture fist=${state.fistsClosed}`);
+    };
+    document.getElementById("btnAutoBlink").onclick = (e) => {
+      state.autoBlink = !state.autoBlink;
+      e.target.classList.toggle("active", state.autoBlink);
+      e.target.textContent = `Auto-Blink: ${state.autoBlink ? "BẬT" : "TẮT"}`;
+    };
+    document.getElementById("vrToggleBtn").onclick = (e) => {
+      state.vrStereo = !state.vrStereo;
+      e.target.classList.toggle("active", state.vrStereo);
+      logEvent(`avatar.vr.stereo=${state.vrStereo}`);
+    };
+    document.getElementById("resetCamBtn").onclick = () => {
+      state.yaw = 0.15; state.pitch = 0.05;
+    };
+    document.getElementById("estopBtn").onclick = (e) => {
+      state.estop = !state.estop;
+      if (state.estop && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.speaking = false;
+      state.waving = false;
+      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "CNS ONLINE • GOVERNED";
+      statusPill.classList.toggle("danger", state.estop);
+      e.target.textContent = state.estop ? "RESUME SYSTEM" : "EMERGENCY STOP";
+      logEvent(state.estop ? "EMERGENCY STOP activated (Foundation §7.4)" : "Manager resumed avatar rig");
+    };
+
+    const langSelect = document.getElementById("langSelect");
+    const speechText = document.getElementById("speechText");
+    langSelect.onchange = () => {
+      speechText.value = SAMPLE_PHRASES[langSelect.value] || "";
+    };
+    document.getElementById("btnSpeak").onclick = () => {
+      if (state.estop) return logEvent("BLOCKED: Speech denied under Emergency Stop");
+      const text = speechText.value.trim();
+      if (!text) return;
+      const lang = langSelect.value;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        utter.onstart = () => { state.speaking = true; logEvent(`multilingual_voice speaking [${lang}]`); };
+        utter.onend = () => { state.speaking = false; state.mouthOpen = 0; logEvent(`multilingual_voice completed [${lang}]`); };
+        utter.onerror = () => { state.speaking = false; };
+        window.speechSynthesis.speak(utter);
+      } else {
+        // Fallback visual lip-sync simulation when Web Speech API is absent
+        state.speaking = true;
+        logEvent(`multilingual_voice visual lip-sync [${lang}]`);
+        setTimeout(() => { state.speaking = false; state.mouthOpen = 0; }, 3500);
+      }
+    };
+
+    document.getElementById("slValence").oninput = (e) => {
+      state.valence = parseFloat(e.target.value);
+      document.getElementById("valV").textContent = state.valence.toFixed(2);
+    };
+    document.getElementById("slArousal").oninput = (e) => {
+      state.arousal = parseFloat(e.target.value);
+      document.getElementById("valR").textContent = state.arousal.toFixed(2);
+    };
+    document.getElementById("slTime4d").oninput = (e) => {
+      state.timeScale = parseFloat(e.target.value);
+      document.getElementById("val4d").textContent = `${state.timeScale.toFixed(1)}x`;
+    };
+
+    logEvent("Booted HAI DAT DOTS 3D/VR Avatar Studio (21 .dcog units linked).");
+  </script>
+</body>
+</html>

@@ -11,6 +11,8 @@ unit dots_mesh_boot v0.3.0 {
     use episodic_consolidation as ep_cons;
     use edge_node_sync as edge_sync;
     use pns_node_enrollment as pns;
+    use avatar_embodiment as avatar_3d;
+    use multilingual_voice as voice_ml;
     use salience_prioritizer as affect_prio;
     use release_gate_policy as rel_gate;
 

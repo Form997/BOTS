@@ -1,0 +1,42 @@
+# HAI DAT DOTS — Multilingual Voice & Lip-Sync Router (Pure DCL / .dcog)
+# Supports Vietnamese, English, Japanese, French, Chinese, Korean speech synthesis
+# while preserving epistemic provenance (spoken output != verified fact).
+
+unit multilingual_voice v0.3.0 {
+    use avatar_embodiment as avatar_rig;
+
+    signal speech_req : text  from "hd-dots:service:avatar-studio" @internal;
+    signal tts_engine : audio from "hd-dots:node:web-speech-tts"   @internal;
+
+    route speech_to_avatar from speech_req to "hd-dots:unit:avatar-embodiment" @internal;
+
+    claim utterance_obs := "Multilingual speech request received with explicit locale tag"
+        state observed
+        from [speech_req]
+        conf 1.0;
+
+    claim voice_ready := "Speech synthesizer and mouth viseme lip-sync channel ready across 6 locales"
+        state inferred
+        from [utterance_obs, tts_engine]
+        conf uncalibrated;
+
+    verify voice_ready via "tts_locale_check_v1" using [speech_req, tts_engine];
+
+    abstain unverified_translation
+        when "target_locale_model == missing"
+        reason "Abstain rather than fabricate an unverified translation in an unsupported language.";
+
+    propose speak_multilingual
+        outcome "Deliver lip-synced multilingual speech through authorized avatar audio output"
+        when "Audio utterance completes and mouth viseme returns to rest pose"
+        risk R1
+        evidence [voice_ready];
+
+    guard on_voice_ready when voice_ready is verified then speak_multilingual;
+
+    memory voice_policy_record
+        class procedural
+        scope "scope:interface"
+        important true
+        := "Multilingual avatar voice supports vi-VN, en-US, ja-JP, fr-FR, zh-CN, ko-KR with explicit provenance.";
+}
