@@ -1,0 +1,34 @@
+# HAI DAT DOTS — Governed Episodic Consolidation Unit (Pure DCL / .dcog)
+# Enforces Master Architecture §3.8 & ADR-002: important memories are never autonomously purged.
+
+unit episodic_consolidation v0.3.0 {
+    use memory_retention_policy as retention;
+
+    signal episode_stream : memory from "hd-dots:service:memory-coord" @internal;
+
+    claim repeated_pattern := "Three independent incidents showed rack thermal rise after batch job burst"
+        state observed
+        from [episode_stream]
+        conf 0.90;
+
+    claim thermal_rule_hyp := "Batch job bursts correlate with rack thermal spikes and warrant pre-cooling"
+        state inferred
+        from [repeated_pattern]
+        conf uncalibrated;
+
+    affect consolidation_priority := (V=0.4, R=0.5, I=0.85, N=0.6, S=0.9) on thermal_rule_hyp;
+
+    propose consolidate_semantic_rule
+        outcome "Promote verified thermal correlation pattern to semantic memory while preserving episodic originals"
+        when "Manager reviews consolidated semantic record and source episodes remain intact"
+        risk R1
+        evidence [thermal_rule_hyp];
+
+    guard on_pattern_inferred when thermal_rule_hyp is inferred then consolidate_semantic_rule;
+
+    memory consolidated_note
+        class semantic
+        scope "scope:memory"
+        important true
+        := "Thermal correlation pattern proposed for semantic memory; original important episodes preserved per ADR-002.";
+}

@@ -1,0 +1,38 @@
+# HAI DAT DOTS — World Model Conflict Preservation Unit (Pure DCL / .dcog)
+# Enforces CNS Spec §7.3 & CNS-AC-04: contradictory observations are preserved, never overwritten.
+
+unit world_model_conflict v0.3.0 {
+    signal probe_east : telemetry from "hd-dots:node:probe-east-01" @internal;
+    signal probe_west : telemetry from "hd-dots:node:probe-west-01" @internal;
+
+    claim east_healthy := "East probe reported service-core healthy"
+        state observed
+        from [probe_east]
+        conf 0.91;
+
+    claim west_down := "West probe reported service-core unreachable"
+        state observed
+        from [probe_west]
+        conf 0.89;
+
+    claim split_brain_hyp := "Network partition or contradictory probe states detected on service-core"
+        state hypothesized
+        from [east_healthy, west_down]
+        conf uncalibrated;
+
+    affect conflict_salience := (V=-0.7, R=0.9, I=0.95, N=0.75, S=0.9) on split_brain_hyp;
+
+    propose resolve_probe_conflict
+        outcome "Run third-party quorum probe to resolve east vs west contradiction"
+        when "Independent quorum probe confirms actual service-core state"
+        risk R1
+        evidence [split_brain_hyp];
+
+    guard on_conflict_hyp when split_brain_hyp is hypothesized then resolve_probe_conflict;
+
+    memory conflict_log
+        class episodic
+        scope "scope:world_model"
+        important true
+        := "Preserved conflicting east/west health observations without silent overwrite (CNS-AC-04).";
+}

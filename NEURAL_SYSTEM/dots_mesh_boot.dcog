@@ -4,7 +4,12 @@
 
 unit dots_mesh_boot v0.3.0 {
     use cns_orchestrator as cns;
+    use perception_router as perc;
+    use world_model_conflict as wm_conflict;
     use reflex_thermal_cutoff as reflex_sec;
+    use emergency_stop_protocol as estop;
+    use episodic_consolidation as ep_cons;
+    use edge_node_sync as edge_sync;
     use pns_node_enrollment as pns;
     use salience_prioritizer as affect_prio;
     use release_gate_policy as rel_gate;

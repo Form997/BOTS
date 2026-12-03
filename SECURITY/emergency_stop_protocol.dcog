@@ -1,0 +1,42 @@
+# HAI DAT DOTS — Independent Emergency Stop Protocol (Pure DCL / .dcog)
+# Enforces Foundation Spec §7.4 & §9.2: independent kill-switch and fail-closed degraded mode.
+
+unit emergency_stop_protocol v0.3.0 {
+    signal manager_estop : security from "hd-dots:manager:haidat"     @restricted;
+    signal audit_health  : audit    from "hd-dots:service:audit-log"  @internal;
+
+    # Bounded R4 safety reflex: halt active execution queues on verified manager kill-switch.
+    reflex estop_halt_all
+        on "manager_estop == ACTIVE"
+        limit 1.0
+        cap "system.execution.halt"
+        risk R4;
+
+    route estop_to_audit from manager_estop to "hd-dots:unit:audit-collector" @restricted;
+
+    claim estop_obs := "Human Manager issued independent emergency stop signal"
+        state observed
+        from [manager_estop]
+        conf 1.0;
+
+    claim safe_degraded := "System entered fail-closed safe degraded mode pending manager recovery"
+        state inferred
+        from [estop_obs, audit_health]
+        conf uncalibrated;
+
+    verify safe_degraded via "manager_estop_attestation_v1" using [manager_estop, audit_health];
+
+    propose manager_recovery_plan
+        outcome "Inspect incident audit chain and explicitly authorize resumption"
+        when "Manager signs recovery approval and audit integrity is verified"
+        risk R3
+        evidence [safe_degraded];
+
+    guard on_degraded_verified when safe_degraded is verified then manager_recovery_plan;
+
+    memory estop_record
+        class episodic
+        scope "scope:security"
+        important true
+        := "Independent emergency stop protocol verified; all consequential execution fails closed.";
+}

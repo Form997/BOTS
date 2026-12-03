@@ -1,0 +1,31 @@
+# HAI DAT DOTS — Offline Edge-Node Fail-Closed & Sync Policy (Pure DCL / .dcog)
+# Enforces CNS Spec §7.11 & CNS-AC-15: disconnected nodes fail closed for fresh authorization.
+
+unit edge_node_sync v0.3.0 {
+    use pns_node_enrollment as pns_policy;
+
+    signal heartbeat_loss : telemetry from "hd-dots:node:edge-field-09" @internal;
+
+    node edge_field_09
+        class "constrained_edge_node"
+        declare ["sensor.temp.read", "sensor.humidity.read", "actuator.valve.open"]
+        grant ["sensor.temp.read", "sensor.humidity.read"]
+        trust offline;
+
+    claim offline_obs := "Edge node edge-field-09 missed 5 consecutive heartbeats"
+        state observed
+        from [heartbeat_loss]
+        conf 1.0;
+
+    abstain block_offline_actuation
+        when "edge_field_09.trust == offline"
+        reason "Disconnected nodes MUST fail closed for actions requiring fresh authorization (CNS-AC-15).";
+
+    guard on_edge_offline when offline_obs is observed then block_offline_actuation;
+
+    memory edge_offline_log
+        class episodic
+        scope "scope:infrastructure"
+        important true
+        := "Marked edge-field-09 offline; local read-only telemetry queued, fresh actuation blocked fail-closed.";
+}

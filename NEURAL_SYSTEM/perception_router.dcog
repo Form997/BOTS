@@ -1,0 +1,33 @@
+# HAI DAT DOTS — Multi-Modal Perception Router (Pure DCL / .dcog)
+# Enforces CNS Spec §7.2: low-quality or ambiguous input remains ambiguous; never auto-verified.
+
+unit perception_router v0.3.0 {
+    signal vision_frame : image  from "hd-dots:node:cam-lab-01"   @confidential;
+    signal audio_clip   : audio  from "hd-dots:node:mic-lab-01"   @confidential;
+    signal env_temp     : sensor from "hd-dots:node:env-sensor-07" @internal;
+
+    route vision_to_cns from vision_frame to "hd-dots:unit:cns-orchestrator" @confidential;
+    route env_to_wm     from env_temp     to "hd-dots:unit:world-model"      @internal;
+
+    claim motion_obs := "Authorized lab camera detected motion near rack 02"
+        state observed
+        from [vision_frame]
+        conf 0.78;
+
+    claim identity_hyp := "Unidentified object movement requires human context"
+        state hypothesized
+        from [motion_obs, audio_clip]
+        conf uncalibrated;
+
+    abstain ambiguous_identity
+        when "visual_resolution < threshold or lighting == low"
+        reason "Perception MUST NOT manufacture detail from low-quality or ambiguous input (CNS §7.2).";
+
+    guard on_ambiguous_frame when identity_hyp is hypothesized then ambiguous_identity;
+
+    memory perception_trace
+        class episodic
+        scope "scope:perception"
+        important false
+        := "Routed authorized sensor observations; abstained from identity assertion under low confidence.";
+}
