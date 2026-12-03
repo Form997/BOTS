@@ -114,6 +114,14 @@ class TestDclLanguage(unittest.TestCase):
         self.assertTrue(stored[0].important)
         self.assertTrue(audit.verify_integrity())
 
+    def test_textmate_grammar_for_dcog_is_valid(self) -> None:
+        import json
+
+        grammar_path = Path(__file__).resolve().parents[1] / "DCL" / "syntax" / "dcl.tmLanguage.json"
+        data = json.loads(grammar_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["scopeName"], "source.dcog")
+        self.assertIn("dcog", data["fileTypes"])
+
 
 if __name__ == "__main__":
     unittest.main()

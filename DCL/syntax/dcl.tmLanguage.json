@@ -1,0 +1,107 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DCL (DOTS Cognitive Language)",
+  "scopeName": "source.dcog",
+  "fileTypes": ["dcog"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#classifications" },
+    { "include": "#versions" },
+    { "include": "#risk_classes" },
+    { "include": "#epistemic_states" },
+    { "include": "#keywords" },
+    { "include": "#booleans" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.dcog",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.dcog",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.dcog",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "classifications": {
+      "patterns": [
+        {
+          "name": "entity.name.tag.classification.dcog",
+          "match": "@(public|internal|confidential|restricted)\\b"
+        }
+      ]
+    },
+    "versions": {
+      "patterns": [
+        {
+          "name": "constant.numeric.version.dcog",
+          "match": "\\bv[0-9]+\\.[0-9]+\\.[0-9]+\\b"
+        }
+      ]
+    },
+    "risk_classes": {
+      "patterns": [
+        {
+          "name": "constant.language.risk.dcog",
+          "match": "\\bR[0-4]\\b"
+        }
+      ]
+    },
+    "epistemic_states": {
+      "patterns": [
+        {
+          "name": "support.type.epistemic.dcog",
+          "match": "\\b(observed|inferred|hypothesized|verified|disputed|superseded|revoked)\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.dcog",
+          "match": "\\b(unit|use|as|signal|from|claim|state|conf|uncalibrated|affect|on|verify|via|using|propose|outcome|when|risk|evidence|command|cap|approval|none|memory|class|scope|important|reflex|limit|sandbox|branch|cpu|mem|net|release_gate|node|declare|grant|trust|abstain|reason|route|to|guard|is|then)\\b"
+        }
+      ]
+    },
+    "booleans": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.dcog",
+          "match": "\\b(true|false|isolated|restricted|manager|active|offline|quarantined|episodic|semantic|procedural|affective)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.dcog",
+          "match": "-?[0-9]+(\\.[0-9]+)?"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.assignment.dcog",
+          "match": ":=|="
+        }
+      ]
+    }
+  }
+}

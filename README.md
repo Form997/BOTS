@@ -1,6 +1,13 @@
 # HAI ĐẤT DOTS
 
+![Primary Language: DCL (.dcog)](https://img.shields.io/badge/Language-DCL%20(.dcog)-00B8A9?style=flat-square)
+![Bytecode: DCLB/0.3](https://img.shields.io/badge/Bytecode-DCLB%2F0.3%20%7C%20DCLM%2F0.1-2B5B84?style=flat-square)
+![VM: DCVM + dcvm-rs](https://img.shields.io/badge/VM-DCVM%20%2B%20dcvm--rs-DEA584?style=flat-square)
+![Release: v0.1.0-rc1](https://img.shields.io/badge/Release-v0.1.0--rc1%20(Dev%2FEdge)-2EA44F?style=flat-square)
+
 **Official monorepository for the complete HAI ĐẤT DOTS system.**
+
+> **Language architecture note:** HAI ĐẤT DOTS cognitive and governance modules are authored in **DCL (`.dcog`)** — an original cognitive programming language compiled to sealed `.dcb` (`DCLB/0.3`) bytecode and `.dcm` (`DCLM/0.1`) mesh bundles. Python (`DCL/dcl_lang/`) serves as the Stage-0 bootstrap compiler/VM, and Rust (`DCL/dcvm-rs/`) provides the zero-dependency Stage-1 native verifier/parser/VM. TextMate grammar for `.dcog` is located at `DCL/syntax/dcl.tmLanguage.json`.
 
 - Repository: https://github.com/Form997/BOTS
 - Project owner: HAI ĐẤT

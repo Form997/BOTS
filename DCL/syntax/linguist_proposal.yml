@@ -1,0 +1,11 @@
+# Draft entry for github-linguist/linguist (lib/linguist/languages.yml)
+# Submit once `.dcog` meets GitHub Linguist public repository adoption criteria.
+DCL:
+  type: programming
+  color: "#00B8A9"
+  extensions:
+    - ".dcog"
+  tm_scope: source.dcog
+  ace_mode: text
+  aliases:
+    - dots-cognitive-language
