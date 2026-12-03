@@ -3,7 +3,7 @@
 - **Repository:** `Form997/BOTS`
 - **Release Line:** **V3 (`DCL 3.0.0` / `DCLB/3.0` / `DCVM/3.0` / `dcvm-rs 3.0.0`)**
 - **Profile:** Development / Local-First Edge Baseline
-- **Approval State:** **PENDING HUMAN MANAGER APPROVAL (HAI ĐẤT)**
+- **Approval State:** **APPROVED BY HUMAN MANAGER (HAI ĐẤT) — Development / Local-First Edge Baseline (`v3.0.0`)**
 - **Rollback Reference:** Approved V2 tag `v2.0.0` (`df0b372`) or V1 tag `v0.1.0-rc1` (`f0a7d15`).
 
 ---
@@ -51,7 +51,7 @@ python TESTS/dcl_benchmark.py
 | Field | Value |
 |---|---|
 | Reviewer / Authority | HAI ĐẤT (Human Manager) |
-| Decision | `PENDING` |
-| Date | `TBD` |
-| Approval Reference | `TBD` |
-| Notes | Awaiting Human Manager approval to promote `3.0.0-rc1` to tag `v3.0.0` (Development / Local-First Edge Baseline). |
+| Decision | `APPROVED` (Development / Local-First Edge Baseline) |
+| Date | `2026-12-03T17:02:34+07:00` |
+| Approval Reference | `hd-dots:approval:MGR-RC-300-APPROVED-2026-12-03` |
+| Notes | Approved for Development & Local-First Edge baseline and promoted to Git tag `v3.0.0`. Production deployment remains gated on `ODR-001/004/005/006/007`. |

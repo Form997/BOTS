@@ -3,7 +3,7 @@
 ![Primary Language: DCL 3.0 (.dcog)](https://img.shields.io/badge/Language-DCL%203.0%20(.dcog)-00B8A9?style=flat-square)
 ![Bytecode: DCLB/3.0](https://img.shields.io/badge/Bytecode-DCLB%2F3.0%20%7C%20DCLM%2F0.1-2B5B84?style=flat-square)
 ![VM: DCVM/3.0 + dcvm-rs 3.0.0](https://img.shields.io/badge/VM-DCVM%2F3.0%20%2B%20dcvm--rs%203.0.0-DEA584?style=flat-square)
-![Release Candidate: 3.0.0-rc1](https://img.shields.io/badge/Release-3.0.0--rc1%20(Dev%2FEdge%20%7C%20Pending%20Manager)-F59E0B?style=flat-square)
+![Release: v3.0.0](https://img.shields.io/badge/Release-v3.0.0%20(Dev%2FEdge)-2EA44F?style=flat-square)
 
 **Official monorepository for the complete HAI ĐẤT DOTS system.**
 
@@ -18,7 +18,7 @@
 - Project owner: HAI ĐẤT
 - Architecture baseline: Master Architecture 0.1 + DCL V3 (`3.0.0`)
 - Repository model: Monorepo — one source of truth for all DOTS modules
-- Current stage: **V3 (`3.0.0-rc1`, awaiting Manager approval; prior approved baseline: `v2.0.0`)** — 79/79 executable tests PASS locally on Python 3.11.9; Stage-1 Rust `dcvm-rs 3.0.0` cross-verified in GitHub Actions CI; production remains gated on `ODR-001/004/005/006/007`.
+- Current stage: **V3 (`v3.0.0`, Manager-approved for Development / Local-First Edge)** — 79/79 executable tests PASS locally on Python 3.11.9; Stage-1 Rust `dcvm-rs 3.0.0` cross-verified in GitHub Actions CI; production remains gated on `ODR-001/004/005/006/007`.
 
 ## Quickstart (Local-First Edge)
 
