@@ -15,6 +15,7 @@ unit dots_mesh_boot v0.3.0 {
     use multilingual_voice as voice_ml;
     use salience_prioritizer as affect_prio;
     use release_gate_policy as rel_gate;
+    use dcl_conformance_gate as dcl_conf;
 
     signal boot_heartbeat : telemetry from "hd-dots:service:mesh-boot" @internal;
 

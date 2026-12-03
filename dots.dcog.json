@@ -8,6 +8,7 @@
     "AFFECT/salience_prioritizer.dcog",
     "DCL/examples/thermal_guard.dcog",
     "DCL/programs/cns_signal_guard.dcog",
+    "DCL/programs/dcl_conformance_gate.dcog",
     "DCL/programs/memory_retention_policy.dcog",
     "INFRASTRUCTURE/edge_node_sync.dcog",
     "INFRASTRUCTURE/resource_governor.dcog",

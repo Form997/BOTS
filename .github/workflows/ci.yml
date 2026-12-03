@@ -30,6 +30,9 @@ jobs:
       - name: Run automated security secret scan & release candidate gate
         run: python SECURITY/release_gate.py
 
+      - name: Run DCL 6-Pillar determinism & performance benchmark
+        run: python TESTS/dcl_benchmark.py
+
       - name: Run Foundation, CNS, Memory, and DCL acceptance gate tests
         run: python -m unittest discover -s TESTS -v
 

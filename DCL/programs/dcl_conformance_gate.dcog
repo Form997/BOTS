@@ -1,0 +1,44 @@
+# HAI DAT DOTS — DCL 6-Pillar Conformance Gate (Pure DCL / .dcog)
+# Encodes the 6 mandatory pillars for DCL language excellence:
+# 1. Language Conformance   2. Semantic Correctness   3. Cognitive Representation
+# 4. Safety & Governance    5. Performance & Portability  6. Independent Reproducibility
+
+unit dcl_conformance_gate v0.3.0 {
+    use release_gate_policy as rel_gate;
+
+    signal syntax_suite  : evaluation from "hd-dots:service:dcl-conformance" @internal;
+    signal perf_bench    : telemetry  from "hd-dots:service:dcl-benchmark"   @internal;
+    signal repro_check   : integrity  from "hd-dots:service:repro-verifier"  @internal;
+
+    route bench_to_audit from perf_bench to "hd-dots:unit:audit-collector" @internal;
+
+    claim pillars_obs := "All 6 DCL conformance pillars executed with deterministic SHA-256 outputs and measured latency/RAM"
+        state observed
+        from [syntax_suite, perf_bench, repro_check]
+        conf 1.0;
+
+    claim dcl_conformant := "DCL 0.3 toolchain satisfies all 6 conformance pillars in the measured environment"
+        state inferred
+        from [pillars_obs]
+        conf uncalibrated;
+
+    verify dcl_conformant via "dcl_6_pillar_conformance_v1" using [syntax_suite, perf_bench, repro_check];
+
+    abstain withhold_score_on_missing_bench
+        when "perf_bench == missing or repro_check == missing"
+        reason "No conformance or performance claim is valid without measured evidence (Foundation §15, §17.3).";
+
+    propose certify_dcl_baseline
+        outcome "Record 6-pillar conformance evidence for Human Manager review"
+        when "Independent CI run matches local SHA-256 digests and all 6 pillars pass"
+        risk R2
+        evidence [dcl_conformant];
+
+    guard on_dcl_conformant when dcl_conformant is verified then certify_dcl_baseline;
+
+    memory conformance_record
+        class procedural
+        scope "scope:governance"
+        important true
+        := "DCL 6-Pillar Conformance Gate: grammar, determinism, cognitive fidelity, safety, measured perf, reproducibility.";
+}
