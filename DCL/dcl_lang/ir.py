@@ -1,0 +1,157 @@
+"""Cognitive IR (dcl-ir/0.1) lowering and deterministic SHA-256 digest."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from typing import Any, Dict, Tuple
+
+from .ast_nodes import (
+    AffectDecl,
+    ClaimDecl,
+    CommandStmt,
+    MemoryDecl,
+    ProposeStmt,
+    SignalDecl,
+    UnitDecl,
+    VerifyStmt,
+)
+from .validator import validate_unit
+
+
+@dataclass(frozen=True)
+class IrInstruction:
+    opcode: str
+    args: Dict[str, Any]
+
+
+@dataclass(frozen=True)
+class CognitiveIR:
+    ir_version: str
+    unit_name: str
+    unit_version: str
+    instructions: Tuple[IrInstruction, ...]
+    ir_digest: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "ir_version": self.ir_version,
+            "unit_name": self.unit_name,
+            "unit_version": self.unit_version,
+            "instructions": [
+                {"opcode": inst.opcode, "args": inst.args} for inst in self.instructions
+            ],
+            "ir_digest": self.ir_digest,
+        }
+
+
+def lower_to_ir(unit: UnitDecl) -> CognitiveIR:
+    """Validate a DCL AST and lower it to deterministic Cognitive IR."""
+    validate_unit(unit)
+    insts = []
+    for stmt in unit.statements:
+        if isinstance(stmt, SignalDecl):
+            insts.append(
+                IrInstruction(
+                    "REGISTER_SIGNAL",
+                    {
+                        "name": stmt.name,
+                        "modality": stmt.modality,
+                        "source_id": stmt.source_id,
+                        "classification": stmt.classification,
+                    },
+                )
+            )
+        elif isinstance(stmt, ClaimDecl):
+            insts.append(
+                IrInstruction(
+                    "CREATE_CLAIM",
+                    {
+                        "name": stmt.name,
+                        "proposition": stmt.proposition,
+                        "epistemic_state": stmt.epistemic_state,
+                        "sources": list(stmt.sources),
+                        "confidence": stmt.confidence,
+                    },
+                )
+            )
+        elif isinstance(stmt, AffectDecl):
+            insts.append(
+                IrInstruction(
+                    "ATTACH_AFFECT",
+                    {
+                        "name": stmt.name,
+                        "components": dict(sorted(stmt.components.items())),
+                        "target": stmt.target,
+                    },
+                )
+            )
+        elif isinstance(stmt, VerifyStmt):
+            insts.append(
+                IrInstruction(
+                    "VERIFY_CLAIM",
+                    {
+                        "claim_name": stmt.claim_name,
+                        "procedure": stmt.procedure,
+                        "evidence_names": list(stmt.evidence_names),
+                    },
+                )
+            )
+        elif isinstance(stmt, ProposeStmt):
+            insts.append(
+                IrInstruction(
+                    "PROPOSE_GOAL",
+                    {
+                        "goal_name": stmt.goal_name,
+                        "outcome": stmt.outcome,
+                        "when_condition": stmt.when_condition,
+                        "risk_class": stmt.risk_class,
+                        "evidence_names": list(stmt.evidence_names),
+                    },
+                )
+            )
+        elif isinstance(stmt, CommandStmt):
+            insts.append(
+                IrInstruction(
+                    "STAGE_COMMAND",
+                    {
+                        "command_name": stmt.command_name,
+                        "capability": stmt.capability,
+                        "target": stmt.target,
+                        "risk_class": stmt.risk_class,
+                        "approval_ref": stmt.approval_ref,
+                    },
+                )
+            )
+        elif isinstance(stmt, MemoryDecl):
+            insts.append(
+                IrInstruction(
+                    "INGEST_MEMORY",
+                    {
+                        "name": stmt.name,
+                        "memory_class": stmt.memory_class,
+                        "scope": stmt.scope,
+                        "important": stmt.important,
+                        "content": stmt.content,
+                    },
+                )
+            )
+
+    canonical_payload = {
+        "ir_version": "dcl-ir/0.1",
+        "unit_name": unit.name,
+        "unit_version": unit.version,
+        "instructions": [{"opcode": i.opcode, "args": i.args} for i in insts],
+    }
+    digest = hashlib.sha256(
+        json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+    return CognitiveIR(
+        ir_version="dcl-ir/0.1",
+        unit_name=unit.name,
+        unit_version=unit.version,
+        instructions=tuple(insts),
+        ir_digest=digest,
+    )

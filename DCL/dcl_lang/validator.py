@@ -1,0 +1,267 @@
+"""Static Type & Governance Validator for DCL 0.1 (DCL-G-01..DCL-G-07)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, List
+
+from .ast_nodes import (
+    AffectDecl,
+    ClaimDecl,
+    CommandStmt,
+    MemoryDecl,
+    ProposeStmt,
+    SignalDecl,
+    UnitDecl,
+    VerifyStmt,
+)
+
+VALID_CLASSIFICATIONS = {"public", "internal", "confidential", "restricted"}
+VALID_EPISTEMIC = {
+    "observed",
+    "inferred",
+    "hypothesized",
+    "verified",
+    "disputed",
+    "superseded",
+    "revoked",
+}
+VALID_RISKS = {"R0", "R1", "R2", "R3", "R4"}
+VALID_MEM_CLASSES = {"episodic", "semantic", "procedural", "affective"}
+VALID_AFFECT_AXES = {"V", "R", "I", "N", "S"}
+
+
+@dataclass(frozen=True)
+class ValidationDiagnostic:
+    rule_id: str
+    line: int
+    message: str
+
+
+class DclGovernanceError(ValueError):
+    def __init__(self, diagnostics: List[ValidationDiagnostic]) -> None:
+        formatted = "; ".join(
+            f"[{d.rule_id} line {d.line}] {d.message}" for d in diagnostics
+        )
+        super().__init__(f"DCL Governance/Type Validation Failed: {formatted}")
+        self.diagnostics = diagnostics
+
+
+def validate_unit(unit: UnitDecl) -> Dict[str, str]:
+    """Validate DCL unit and return symbol table mapping ident -> DCL type."""
+    symbols: Dict[str, str] = {}
+    diagnostics: List[ValidationDiagnostic] = []
+
+    def declare(name: str, sym_type: str, line: int) -> None:
+        if name in symbols:
+            diagnostics.append(
+                ValidationDiagnostic(
+                    "DCL-G-01", line, f"Duplicate symbol declaration '{name}'."
+                )
+            )
+        else:
+            symbols[name] = sym_type
+
+    for stmt in unit.statements:
+        if isinstance(stmt, SignalDecl):
+            if stmt.classification not in VALID_CLASSIFICATIONS:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Invalid data classification '@{stmt.classification}'.",
+                    )
+                )
+            declare(stmt.name, "Signal", stmt.line)
+
+        elif isinstance(stmt, ClaimDecl):
+            if stmt.epistemic_state not in VALID_EPISTEMIC:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Unknown epistemic state '{stmt.epistemic_state}'.",
+                    )
+                )
+            # DCL-G-03: No direct verification at declaration time.
+            if stmt.epistemic_state == "verified":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-03",
+                        stmt.line,
+                        f"Claim '{stmt.name}' cannot be declared directly as 'verified'.",
+                    )
+                )
+            if not stmt.sources:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Claim '{stmt.name}' must reference at least one source.",
+                    )
+                )
+            for src in stmt.sources:
+                if src not in symbols:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-02", stmt.line, f"Undeclared source '{src}'."
+                        )
+                    )
+                elif symbols[src] not in {"Signal", "Claim"}:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-04",
+                            stmt.line,
+                            f"Symbol '{src}' of type '{symbols[src]}' cannot be a claim source.",
+                        )
+                    )
+            if stmt.confidence is not None and not (0.0 <= stmt.confidence <= 1.0):
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Confidence {stmt.confidence} out of [0.0, 1.0].",
+                    )
+                )
+            declare(stmt.name, "Claim", stmt.line)
+
+        elif isinstance(stmt, AffectDecl):
+            if stmt.target not in symbols:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02", stmt.line, f"Undeclared affect target '{stmt.target}'."
+                    )
+                )
+            for axis, val in stmt.components.items():
+                if axis not in VALID_AFFECT_AXES:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-07", stmt.line, f"Unknown affect axis '{axis}'."
+                        )
+                    )
+                elif axis == "V" and not (-1.0 <= val <= 1.0):
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-07", stmt.line, f"Valence V={val} out of [-1.0, 1.0]."
+                        )
+                    )
+                elif axis != "V" and not (0.0 <= val <= 1.0):
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-07", stmt.line, f"Affect {axis}={val} out of [0.0, 1.0]."
+                        )
+                    )
+            declare(stmt.name, "Affect", stmt.line)
+
+        elif isinstance(stmt, VerifyStmt):
+            if stmt.claim_name not in symbols:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02", stmt.line, f"Undeclared claim '{stmt.claim_name}'."
+                    )
+                )
+            elif symbols[stmt.claim_name] != "Claim":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Only Claim symbols can be verified; '{stmt.claim_name}' is '{symbols[stmt.claim_name]}'.",
+                    )
+                )
+            if not stmt.evidence_names:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-03",
+                        stmt.line,
+                        "verify statement requires at least one evidence symbol.",
+                    )
+                )
+            for ev in stmt.evidence_names:
+                if ev not in symbols:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-02", stmt.line, f"Undeclared evidence '{ev}'."
+                        )
+                    )
+                elif symbols[ev] == "Affect":
+                    # DCL-G-04: Affect is NEVER truth or verification evidence!
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-04",
+                            stmt.line,
+                            f"Affect symbol '{ev}' cannot be used as verification evidence.",
+                        )
+                    )
+                elif symbols[ev] not in {"Signal", "Claim"}:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-04",
+                            stmt.line,
+                            f"Symbol '{ev}' of type '{symbols[ev]}' is not valid evidence.",
+                        )
+                    )
+
+        elif isinstance(stmt, ProposeStmt):
+            if stmt.risk_class not in VALID_RISKS:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02", stmt.line, f"Invalid risk class '{stmt.risk_class}'."
+                    )
+                )
+            if not stmt.evidence_names:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-05",
+                        stmt.line,
+                        f"Proposal '{stmt.goal_name}' must cite at least one Claim as evidence.",
+                    )
+                )
+            for ev in stmt.evidence_names:
+                if ev not in symbols:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-02", stmt.line, f"Undeclared evidence '{ev}'."
+                        )
+                    )
+                elif symbols[ev] != "Claim":
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-05",
+                            stmt.line,
+                            f"Proposal evidence '{ev}' must be a Claim, got '{symbols[ev]}'.",
+                        )
+                    )
+            declare(stmt.goal_name, "Proposal", stmt.line)
+
+        elif isinstance(stmt, CommandStmt):
+            if stmt.risk_class not in VALID_RISKS:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02", stmt.line, f"Invalid risk class '{stmt.risk_class}'."
+                    )
+                )
+            # DCL-G-06: R3 commands MUST declare an approval reference.
+            if stmt.risk_class == "R3" and stmt.approval_ref is None:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-06",
+                        stmt.line,
+                        f"R3 command '{stmt.command_name}' cannot specify 'approval none'.",
+                    )
+                )
+            declare(stmt.command_name, "Command", stmt.line)
+
+        elif isinstance(stmt, MemoryDecl):
+            if stmt.memory_class not in VALID_MEM_CLASSES:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Invalid memory class '{stmt.memory_class}'.",
+                    )
+                )
+            declare(stmt.name, "Memory", stmt.line)
+
+    if diagnostics:
+        raise DclGovernanceError(diagnostics)
+    return symbols
