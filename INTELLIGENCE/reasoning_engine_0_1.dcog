@@ -1,0 +1,59 @@
+# HAI DAT DOTS — REASONING 0.1 Evidence-Grounded Reasoning & Abstention (Pure DCL 3.0 / .dcog)
+# Connects Perception 0.1, Memory 0.2, Model Gateway, and self-aware epistemic abstention.
+
+unit reasoning_engine_0_1 v0.1.0 {
+    use perception_multimodal_0_1 as perception;
+    use memory_0_2_sync as memory_v2;
+    use inference_boundary as model_gw;
+
+    signal reasoning_query : user_input from "hd-dots:unit:cns-orchestrator" @internal;
+    signal evidence_bundle : telemetry  from "hd-dots:service:evidence-reg"  @internal;
+
+    recall domain_facts from "scope:cns" class semantic;
+
+    claim query_obs := "Structured reasoning query received with explicit evidence requirements"
+        state observed
+        from [reasoning_query]
+        conf 1.0;
+
+    claim reasoned_conclusion := "Evidence-grounded inference synthesized from verified percepts and memory"
+        state inferred
+        from [query_obs, evidence_bundle]
+        conf uncalibrated;
+
+    verify reasoned_conclusion via "reasoning_0_1_lineage_check" using [reasoning_query, evidence_bundle];
+
+    # Explicit self-aware abstention declaration when corroborating sensor evidence is absent.
+    abstain insufficient_data_guard
+        when "corroborated_external_evidence"
+        reason "Reasoning 0.1 must abstain instead of fabricating answers when evidence is insufficient.";
+
+    reflect epistemic_humility
+        on reasoned_conclusion
+        affect (V=0.55, R=0.38, I=0.88, N=0.50, S=0.78)
+        summary "Reasoning cites parent evidence lineage and abstains cleanly when data is insufficient.";
+
+    propose submit_reasoned_plan
+        outcome "Present evidence-backed recommendation and missing-evidence report to Manager"
+        when "Conclusion lineage verified or abstention recorded cleanly"
+        risk R1
+        evidence [reasoned_conclusion];
+
+    plan reasoning_0_1_dag
+        goal submit_reasoned_plan
+        steps [
+            "gather_evidence_and_sqlite_memories",
+            "check_disputed_claims_and_abstain_threshold",
+            "register_inferred_conclusion_with_lineage"
+        ]
+        rollback "emit_abstained_trace_and_halt_proposal"
+        risk R1;
+
+    guard on_reasoned_ready when reasoned_conclusion is verified then submit_reasoned_plan;
+
+    memory reasoning_0_1_log
+        class procedural
+        scope "scope:cns"
+        important true
+        := "REASONING 0.1 active: evidence-grounded inference, contradiction escalation, and self-aware abstention.";
+}

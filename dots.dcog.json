@@ -14,6 +14,7 @@
     "INFRASTRUCTURE/edge_node_sync.dcog",
     "INFRASTRUCTURE/resource_governor.dcog",
     "INTELLIGENCE/model_registry_gate.dcog",
+    "INTELLIGENCE/reasoning_engine_0_1.dcog",
     "MEMORY/durable_backup_policy.dcog",
     "MEMORY/episodic_consolidation.dcog",
     "MEMORY/memory_0_2_sync.dcog",

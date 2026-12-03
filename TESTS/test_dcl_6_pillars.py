@@ -108,7 +108,7 @@ class TestDclSixPillars(unittest.TestCase):
         self.assertGreater(perf["peak_heap_kib_max"], 0.0)
         # Reproducible manifest & report exist with zero external dependencies.
         cfg = json.loads((REPO_ROOT / "dots.dcog.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(cfg["modules"]), 30)
+        self.assertEqual(len(cfg["modules"]), 31)
         self.assertTrue((REPO_ROOT / "build" / "dcl_benchmark_report.json").is_file())
 
 
