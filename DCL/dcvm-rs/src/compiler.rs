@@ -480,6 +480,82 @@ impl Emitter {
                         ),
                     );
                 }
+                "plan" => {
+                    let name = self.advance().value;
+                    self.advance(); // 'goal'
+                    let goal = self.advance().value;
+                    self.advance(); // 'steps'
+                    let steps = self.parse_list();
+                    self.advance(); // 'rollback'
+                    let rb = self.advance().value;
+                    self.advance(); // 'risk'
+                    let risk = self.advance().value;
+                    self.advance(); // ';'
+                    self.push_op(
+                        DclOpcode::OpPlan,
+                        format!(
+                            "{{\"goal_name\":{},\"name\":{},\"risk_class\":{},\"rollback\":{},\"steps\":{}}}",
+                            json_escape(&goal),
+                            json_escape(&name),
+                            json_escape(&risk),
+                            json_escape(&rb),
+                            json_str_array(&steps)
+                        ),
+                    );
+                }
+                "revoke" => {
+                    let name = self.advance().value;
+                    self.advance(); // 'target'
+                    let tgt = self.advance().value;
+                    self.advance(); // 'reason'
+                    let reason = self.advance().value;
+                    self.advance(); // 'authority'
+                    let auth = self.advance().value;
+                    self.advance(); // ';'
+                    self.push_op(
+                        DclOpcode::OpRevoke,
+                        format!(
+                            "{{\"authority\":{},\"name\":{},\"reason\":{},\"target_name\":{}}}",
+                            json_escape(&auth),
+                            json_escape(&name),
+                            json_escape(&reason),
+                            json_escape(&tgt)
+                        ),
+                    );
+                }
+                "reflect" => {
+                    let name = self.advance().value;
+                    self.advance(); // 'on'
+                    let clm = self.advance().value;
+                    self.advance(); // 'affect'
+                    self.advance(); // '('
+                    let mut pairs: Vec<(String, String)> = Vec::new();
+                    while self.peek().kind != TokenKind::RParen {
+                        let k = self.advance().value;
+                        self.advance(); // '='
+                        let v = self.advance().value;
+                        pairs.push((k, v));
+                        if self.peek().kind == TokenKind::Comma {
+                            self.advance();
+                        }
+                    }
+                    self.advance(); // ')'
+                    self.advance(); // 'summary'
+                    let summary = self.advance().value;
+                    self.advance(); // ';'
+                    pairs.sort_by(|a, b| a.0.cmp(&b.0));
+                    let comps: Vec<String> = pairs.iter().map(|(k, v)| format!("{}:{}", json_escape(k), v)).collect();
+                    self.push_op(
+                        DclOpcode::OpReflect,
+                        format!(
+                            "{{\"claim_name\":{},\"components\":{{{}}},\"name\":{},\"summary\":{}}}",
+                            json_escape(&clm),
+                            comps.join(","),
+                            json_escape(&name),
+                            json_escape(&summary)
+                        ),
+                    );
+                }
                 other => return Err(format!("Compiler cannot lower unknown statement '{}'", other)),
             }
         }
@@ -508,7 +584,7 @@ impl Emitter {
 
         let mut body = Vec::new();
         body.extend_from_slice(DCB_MAGIC);
-        body.push(2);
+        body.push(3);
         body.push(0);
         body.extend_from_slice(&(const_bytes.len() as u32).to_be_bytes());
         body.extend_from_slice(const_bytes);

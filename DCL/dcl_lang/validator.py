@@ -16,9 +16,12 @@ from .ast_nodes import (
     GuardStmt,
     MemoryDecl,
     NodeDecl,
+    PlanStmt,
     ProposeStmt,
     RecallStmt,
+    ReflectStmt,
     ReflexDecl,
+    RevokeStmt,
     RouteStmt,
     SandboxDecl,
     SignalDecl,
@@ -528,6 +531,108 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                     )
                 )
             declare(stmt.name, "Recall", stmt.line)
+
+        elif isinstance(stmt, PlanStmt):
+            # DCL-G-16: Bounded DAG plan must reference a declared Proposal, non-empty steps & rollback.
+            if stmt.goal_name not in symbols or symbols[stmt.goal_name] != "Proposal":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-16",
+                        stmt.line,
+                        f"Plan '{stmt.name}' goal '{stmt.goal_name}' must be a declared Proposal.",
+                    )
+                )
+            if not stmt.steps:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-16",
+                        stmt.line,
+                        f"Plan '{stmt.name}' must declare at least one step.",
+                    )
+                )
+            if not stmt.rollback.strip():
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-16",
+                        stmt.line,
+                        f"Plan '{stmt.name}' must declare a non-empty rollback strategy.",
+                    )
+                )
+            if stmt.risk_class not in VALID_RISKS:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02", stmt.line, f"Invalid plan risk class '{stmt.risk_class}'."
+                    )
+                )
+            declare(stmt.name, "Plan", stmt.line)
+
+        elif isinstance(stmt, RevokeStmt):
+            # DCL-G-17: Revoke must target a declared Claim or Node with valid authority & reason.
+            if stmt.target_name not in symbols or symbols[stmt.target_name] not in {"Claim", "Node"}:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-17",
+                        stmt.line,
+                        f"Revoke '{stmt.name}' target '{stmt.target_name}' must be a declared Claim or Node.",
+                    )
+                )
+            if not stmt.reason.strip():
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-17",
+                        stmt.line,
+                        f"Revoke '{stmt.name}' requires a non-empty reason.",
+                    )
+                )
+            if not (
+                stmt.authority.startswith("hd-dots:manager:")
+                or stmt.authority.startswith("hd-dots:service:")
+            ):
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-17",
+                        stmt.line,
+                        f"Revoke '{stmt.name}' authority '{stmt.authority}' must be a canonical manager/service ID.",
+                    )
+                )
+            declare(stmt.name, "Revocation", stmt.line)
+
+        elif isinstance(stmt, ReflectStmt):
+            # DCL-G-18: Self-reflection must reference a declared Claim and bounded A=(V,R,I,N,S); Affect != Truth.
+            if stmt.claim_name not in symbols or symbols[stmt.claim_name] != "Claim":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-18",
+                        stmt.line,
+                        f"Reflect '{stmt.name}' target '{stmt.claim_name}' must be a declared Claim.",
+                    )
+                )
+            for key, val in stmt.components.items():
+                if key not in VALID_AFFECT_AXES:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-18", stmt.line, f"Invalid reflect affect key '{key}'."
+                        )
+                    )
+                elif key == "V" and not (-1.0 <= val <= 1.0):
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-18", stmt.line, f"Reflect Valence V={val} out of range [-1.0, 1.0]."
+                        )
+                    )
+                elif key != "V" and not (0.0 <= val <= 1.0):
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-18", stmt.line, f"Reflect component {key}={val} out of range [0.0, 1.0]."
+                        )
+                    )
+            if not stmt.summary.strip():
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-18", stmt.line, f"Reflect '{stmt.name}' requires a non-empty summary."
+                    )
+                )
+            declare(stmt.name, "Affect", stmt.line)
 
     if diagnostics:
         raise DclGovernanceError(diagnostics)

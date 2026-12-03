@@ -1,0 +1,65 @@
+# HAI DAT DOTS V3 Phase 2 — Autonomous Multi-Step Planner, Revocation & Self-Reflection (Pure DCL V3 / .dcog)
+# Exercises all three V3 statements: `plan`, `revoke`, and `reflect` (DCL-G-16..18).
+
+unit v3_autonomous_planner v3.0.0 {
+    use autonomous_dialogue as dialogue;
+    use autonomous_affect_engine as affect_v3;
+
+    signal goal_request : user_input from "hd-dots:interface:avatar-studio" @internal;
+    signal health_probe : telemetry  from "hd-dots:node:edge-01"            @internal;
+
+    node legacy_adapter
+        class "pns_untrusted_adapter"
+        declare ["mic.raw"]
+        grant []
+        trust quarantined;
+
+    claim request_obs := "Manager requested multi-step cognitive planning workflow"
+        state observed
+        from [goal_request]
+        conf 1.0;
+
+    claim plan_ready := "Multi-step bounded cognitive plan verified against rollback policy"
+        state inferred
+        from [request_obs, health_probe]
+        conf uncalibrated;
+
+    verify plan_ready via "dcl_v3_plan_verifier" using [goal_request, health_probe];
+
+    # V3 `reflect` (DCL-G-18): Self-reflection updates A_BANK without altering E_BANK truth.
+    reflect planner_reflection
+        on plan_ready
+        affect (V=0.72, R=0.48, I=0.80, N=0.55, S=0.70)
+        summary "Planning confidence grounded in verified evidence; affect kept separate from truth.";
+
+    propose execute_v3_plan
+        outcome "Run bounded R1 memory consolidation and voice dialogue sync with rollback safety"
+        when "All plan steps complete and audit hash chain remains intact"
+        risk R1
+        evidence [plan_ready];
+
+    # V3 `plan` (DCL-G-16): Multi-step DAG bound to a declared Proposal with explicit rollback.
+    plan v3_sync_dag
+        goal execute_v3_plan
+        steps [
+            "snapshot_sqlite_memory",
+            "consolidate_semantic_facts",
+            "emit_verified_subtitle_report"
+        ]
+        rollback "restore_sqlite_snapshot_and_halt_non_essential_adapters"
+        risk R1;
+
+    # V3 `revoke` (DCL-G-17): Explicit audited revocation of quarantined legacy adapter.
+    revoke revoke_legacy_adapter
+        target legacy_adapter
+        reason "Unverified raw microphone adapter revoked under Governance Principle 6"
+        authority "hd-dots:manager:haidat";
+
+    guard on_plan_verified when plan_ready is verified then execute_v3_plan;
+
+    memory v3_planner_log
+        class procedural
+        scope "scope:cns"
+        important true
+        := "DCL V3 planner executed bounded plan DAG, audited revocation, and affect-safe reflection.";
+}

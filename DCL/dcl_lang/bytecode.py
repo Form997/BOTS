@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Tuple
 from .ir import CognitiveIR
 
 DCB_MAGIC = b"DCLB"
-DCB_VERSION_MAJOR = 2
+DCB_VERSION_MAJOR = 3
 DCB_VERSION_MINOR = 0
 
 
@@ -44,6 +44,9 @@ class DclOpcode(IntEnum):
     OP_DELEGATE = 0x1F
     OP_DISPUTE = 0x20
     OP_RECALL = 0x21
+    OP_PLAN = 0x22
+    OP_REVOKE = 0x23
+    OP_REFLECT = 0x24
     OP_HALT = 0xFF
 
 
@@ -66,6 +69,9 @@ _IR_TO_OPCODE: Dict[str, DclOpcode] = {
     "DELEGATE_TASK": DclOpcode.OP_DELEGATE,
     "DISPUTE_CLAIMS": DclOpcode.OP_DISPUTE,
     "RECALL_MEMORY": DclOpcode.OP_RECALL,
+    "DECLARE_PLAN": DclOpcode.OP_PLAN,
+    "REVOKE_TARGET": DclOpcode.OP_REVOKE,
+    "REFLECT_STATE": DclOpcode.OP_REFLECT,
 }
 
 

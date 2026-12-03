@@ -172,6 +172,34 @@ class RecallStmt:
     line: int
 
 
+@dataclass(frozen=True)
+class PlanStmt:
+    name: str
+    goal_name: str
+    steps: Tuple[str, ...]
+    rollback: str
+    risk_class: str
+    line: int
+
+
+@dataclass(frozen=True)
+class RevokeStmt:
+    name: str
+    target_name: str
+    reason: str
+    authority: str
+    line: int
+
+
+@dataclass(frozen=True)
+class ReflectStmt:
+    name: str
+    claim_name: str
+    components: Dict[str, float]
+    summary: str
+    line: int
+
+
 Statement = Union[
     SignalDecl,
     ClaimDecl,
@@ -191,6 +219,9 @@ Statement = Union[
     DelegateStmt,
     DisputeStmt,
     RecallStmt,
+    PlanStmt,
+    RevokeStmt,
+    ReflectStmt,
 ]
 
 

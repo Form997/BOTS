@@ -15,9 +15,12 @@ from .ast_nodes import (
     GuardStmt,
     MemoryDecl,
     NodeDecl,
+    PlanStmt,
     ProposeStmt,
     RecallStmt,
+    ReflectStmt,
     ReflexDecl,
+    RevokeStmt,
     RouteStmt,
     SandboxDecl,
     SignalDecl,
@@ -113,6 +116,9 @@ class Parser:
             "delegate": self._parse_delegate,
             "dispute": self._parse_dispute,
             "recall": self._parse_recall,
+            "plan": self._parse_plan,
+            "revoke": self._parse_revoke,
+            "reflect": self._parse_reflect,
         }
         handler = dispatch.get(tok.value)
         if handler is None:
@@ -473,6 +479,74 @@ class Parser:
             name=name,
             scope=scope,
             memory_class=memory_class,
+            line=kw.line,
+        )
+
+    def _parse_plan(self) -> PlanStmt:
+        kw = self._expect(TokenKind.IDENT, "plan")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "goal")
+        goal_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "steps")
+        steps = self._parse_string_list()
+        self._expect(TokenKind.IDENT, "rollback")
+        rollback = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "risk")
+        risk_class = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return PlanStmt(
+            name=name,
+            goal_name=goal_name,
+            steps=steps,
+            rollback=rollback,
+            risk_class=risk_class,
+            line=kw.line,
+        )
+
+    def _parse_revoke(self) -> RevokeStmt:
+        kw = self._expect(TokenKind.IDENT, "revoke")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "target")
+        target_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "reason")
+        reason = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "authority")
+        authority = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.SEMICOLON)
+        return RevokeStmt(
+            name=name,
+            target_name=target_name,
+            reason=reason,
+            authority=authority,
+            line=kw.line,
+        )
+
+    def _parse_reflect(self) -> ReflectStmt:
+        kw = self._expect(TokenKind.IDENT, "reflect")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "on")
+        claim_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "affect")
+        self._expect(TokenKind.LPAREN)
+        components: Dict[str, float] = {}
+        while self._peek().kind != TokenKind.RPAREN:
+            key = self._expect(TokenKind.IDENT).value
+            self._expect(TokenKind.EQUALS)
+            val = float(self._expect(TokenKind.NUMBER).value)
+            components[key] = val
+            if self._peek().kind == TokenKind.COMMA:
+                self._advance()
+            else:
+                break
+        self._expect(TokenKind.RPAREN)
+        self._expect(TokenKind.IDENT, "summary")
+        summary = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.SEMICOLON)
+        return ReflectStmt(
+            name=name,
+            claim_name=claim_name,
+            components=components,
+            summary=summary,
             line=kw.line,
         )
 

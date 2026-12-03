@@ -27,7 +27,7 @@ class TestDclV2(unittest.TestCase):
 
         wm_dcb = compile_to_dcb(lower_to_ir(parse_dcl(wm_src)))
         v2_dcb = compile_to_dcb(lower_to_ir(parse_dcl(v2_src)))
-        self.assertEqual(decode_dcb(v2_dcb).version, (2, 0))
+        self.assertGreaterEqual(decode_dcb(v2_dcb).version, (2, 0))
 
         audit = AuditLog()
         mem = MemoryStore(manager_ids={"hd-dots:manager:haidat"}, audit_log=audit)

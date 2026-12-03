@@ -460,6 +460,65 @@ impl Parser {
                 self.expect(TokenKind::Semicolon, None)?;
                 self.declare(name, "Recall", line);
             }
+            "plan" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("goal"))?;
+                let goal = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("steps"))?;
+                let steps = self.parse_string_list()?;
+                self.expect(TokenKind::Ident, Some("rollback"))?;
+                let rb = self.expect(TokenKind::StringLit, None)?.value;
+                self.expect(TokenKind::Ident, Some("risk"))?;
+                let _risk = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Semicolon, None)?;
+                if self.symbols.get(&goal) != Some(&"Proposal") || steps.is_empty() || rb.trim().is_empty() {
+                    self.diagnostics.push(format!("[DCL-G-16 line {}] Invalid plan '{}'", line, name));
+                }
+                self.declare(name, "Plan", line);
+            }
+            "revoke" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("target"))?;
+                let tgt = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("reason"))?;
+                let reason = self.expect(TokenKind::StringLit, None)?.value;
+                self.expect(TokenKind::Ident, Some("authority"))?;
+                let auth = self.expect(TokenKind::StringLit, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                let valid_tgt = matches!(self.symbols.get(&tgt), Some(&"Claim") | Some(&"Node"));
+                let valid_auth = auth.starts_with("hd-dots:manager:") || auth.starts_with("hd-dots:service:");
+                if !valid_tgt || reason.trim().is_empty() || !valid_auth {
+                    self.diagnostics.push(format!("[DCL-G-17 line {}] Invalid revoke '{}'", line, name));
+                }
+                self.declare(name, "Revocation", line);
+            }
+            "reflect" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("on"))?;
+                let clm = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("affect"))?;
+                self.expect(TokenKind::LParen, None)?;
+                while self.peek().kind != TokenKind::RParen {
+                    let k = self.expect(TokenKind::Ident, None)?.value;
+                    self.expect(TokenKind::Equals, None)?;
+                    let v: f64 = self.expect(TokenKind::Number, None)?.value.parse().unwrap_or(99.0);
+                    let ok = if k == "V" { (-1.0..=1.0).contains(&v) } else { (0.0..=1.0).contains(&v) };
+                    if !ok {
+                        self.diagnostics.push(format!("[DCL-G-18 line {}] Reflect component {}={} out of bounds", line, k, v));
+                    }
+                    if self.peek().kind == TokenKind::Comma {
+                        self.advance();
+                    }
+                }
+                self.expect(TokenKind::RParen, None)?;
+                self.expect(TokenKind::Ident, Some("summary"))?;
+                let summary = self.expect(TokenKind::StringLit, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if self.symbols.get(&clm) != Some(&"Claim") || summary.trim().is_empty() {
+                    self.diagnostics.push(format!("[DCL-G-18 line {}] Invalid reflect '{}'", line, name));
+                }
+                self.declare(name, "Affect", line);
+            }
             other => return Err(format!("Unknown DCL keyword '{}' at line {}", other, line)),
         }
         Ok(())

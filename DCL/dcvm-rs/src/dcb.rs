@@ -25,6 +25,9 @@ pub enum DclOpcode {
     OpDelegate = 0x1F,
     OpDispute = 0x20,
     OpRecall = 0x21,
+    OpPlan = 0x22,
+    OpRevoke = 0x23,
+    OpReflect = 0x24,
     OpHalt = 0xFF,
 }
 
@@ -49,6 +52,9 @@ impl DclOpcode {
             0x1F => Ok(Self::OpDelegate),
             0x20 => Ok(Self::OpDispute),
             0x21 => Ok(Self::OpRecall),
+            0x22 => Ok(Self::OpPlan),
+            0x23 => Ok(Self::OpRevoke),
+            0x24 => Ok(Self::OpReflect),
             0xFF => Ok(Self::OpHalt),
             other => Err(format!("Unknown DCL opcode: 0x{:02X}", other)),
         }
@@ -74,6 +80,9 @@ impl DclOpcode {
             Self::OpDelegate => "OP_DELEGATE",
             Self::OpDispute => "OP_DISPUTE",
             Self::OpRecall => "OP_RECALL",
+            Self::OpPlan => "OP_PLAN",
+            Self::OpRevoke => "OP_REVOKE",
+            Self::OpReflect => "OP_REFLECT",
             Self::OpHalt => "OP_HALT",
         }
     }

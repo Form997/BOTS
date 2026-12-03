@@ -599,6 +599,7 @@
               </div>
               <div style="display:flex; gap:6px;">
                 <input id="chatInput" type="text" placeholder="Vd: Hãy nhớ tên tôi là Lợi / Bạn nhớ gì về tôi?" />
+                <button id="btnMic" type="button" class="sm" title="Micro tắt mặc định — chỉ bật khi bạn bấm (Governance #6)">Micro: TẮT</button>
                 <button id="btnAskDots" type="button" class="ok sm">Gửi</button>
               </div>
               <div class="btn-grid">
@@ -1552,6 +1553,49 @@
     document.querySelectorAll(".quick-prompt").forEach((b) => {
       b.onclick = () => askDots(b.dataset.q);
     });
+
+    // Governed 2-Way Voice Microphone Input (OFF by default — Governance Principle #6)
+    const btnMic = document.getElementById("btnMic");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let micActive = false;
+    btnMic.onclick = () => {
+      if (state.estop) return logEvent("BLOCKED: Mic denied under Emergency Stop");
+      if (!SpeechRec) {
+        showSubtitle("Trình duyệt hiện tại chưa hỗ trợ Web Speech Recognition. Hãy dùng Chrome/Edge hoặc gõ câu hỏi trực tiếp.", "Fallback nhập văn bản an toàn", langSelect.value);
+        return;
+      }
+      if (micActive && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.lang = langSelect.value;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => {
+        micActive = true;
+        btnMic.textContent = "MIC: ĐANG THU...";
+        btnMic.classList.add("danger");
+        thinkTag.textContent = "Đang nghe Micro...";
+        logEvent(`Mic enabled explicitly by user [${langSelect.value}]`);
+      };
+      recognition.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        chatInput.value = transcript;
+        askDots(transcript);
+      };
+      recognition.onerror = (ev) => {
+        logEvent(`Mic error: ${ev.error}`);
+      };
+      recognition.onend = () => {
+        micActive = false;
+        btnMic.textContent = "Micro: TẮT";
+        btnMic.classList.remove("danger");
+        thinkTag.textContent = "CNS V3 • R0/R1";
+      };
+      recognition.start();
+    };
 
     document.getElementById("estopBtn").onclick = async (e) => {
       if (liveConnected) {

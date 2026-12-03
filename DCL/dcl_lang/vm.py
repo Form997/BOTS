@@ -61,6 +61,9 @@ class VmRegisterBanks:
     g_bank_guards: Dict[str, Dict[str, object]] = field(default_factory=dict)
     g_bank_agents: Dict[str, Dict[str, object]] = field(default_factory=dict)
     g_bank_delegations: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    g_bank_plans: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    g_bank_revocations: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    a_bank_reflections: Dict[str, Dict[str, object]] = field(default_factory=dict)
     e_bank_disputes: Dict[str, Dict[str, str]] = field(default_factory=dict)
     e_bank_abstentions: Dict[str, Dict[str, str]] = field(default_factory=dict)
     m_bank_memories: Dict[str, MemoryRecord] = field(default_factory=dict)
@@ -348,6 +351,50 @@ class DclVirtualMachine:
                     memory_class=MemoryClass(arg["memory_class"]),
                 )
                 banks.m_bank_recalls[arg["name"]] = [r.memory_id for r in recalled]
+
+            elif op == DclOpcode.OP_PLAN:
+                if arg["goal_name"] not in banks.g_bank_proposals:
+                    raise DclVmTrap(f"VM Trap: OP_PLAN goal '{arg['goal_name']}' not in G_BANK.")
+                if not arg["steps"] or not str(arg["rollback"]).strip():
+                    raise DclVmTrap("VM Trap: OP_PLAN requires non-empty steps and rollback policy.")
+                banks.g_bank_plans[arg["name"]] = dict(arg)
+
+            elif op == DclOpcode.OP_REVOKE:
+                target = arg["target_name"]
+                if target in banks.g_bank_nodes:
+                    banks.g_bank_nodes[target]["trust_status"] = "revoked"
+                elif target not in banks.e_bank_claims:
+                    raise DclVmTrap(f"VM Trap: OP_REVOKE target '{target}' not found in E_BANK/G_BANK.")
+                banks.g_bank_revocations[arg["name"]] = dict(arg)
+                if self.audit.available:
+                    self.audit.append(
+                        event_type="dcvm.v3.revoked",
+                        actor_id=arg["authority"],
+                        correlation_id=corr,
+                        target_id=target,
+                        outcome="REVOKED",
+                        policy_version=self.policy_version,
+                        details={"reason": arg["reason"]},
+                    )
+
+            elif op == DclOpcode.OP_REFLECT:
+                if arg["claim_name"] not in banks.e_bank_claims:
+                    raise DclVmTrap(f"VM Trap: OP_REFLECT target '{arg['claim_name']}' not in E_BANK.")
+                comps = arg["components"]
+                vec = AffectVector(
+                    valence=comps.get("V"),
+                    arousal=comps.get("R"),
+                    importance=comps.get("I"),
+                    novelty=comps.get("N"),
+                    significance=comps.get("S"),
+                    source=f"dcvm:{decoded.unit_name}",
+                )
+                banks.a_bank_affects[arg["name"]] = vec
+                banks.a_bank_reflections[arg["name"]] = {
+                    "claim_name": arg["claim_name"],
+                    "summary": arg["summary"],
+                    "affect": dict(comps),
+                }
 
             elif op == DclOpcode.OP_HALT:
                 halted = True

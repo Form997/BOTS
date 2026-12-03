@@ -19,6 +19,9 @@ pub struct VmBankSummary {
     pub g_bank_guards: usize,
     pub g_bank_agents: usize,
     pub g_bank_delegations: usize,
+    pub g_bank_plans: usize,
+    pub g_bank_revocations: usize,
+    pub a_bank_reflections: usize,
     pub e_bank_disputes: usize,
     pub m_bank_memories: usize,
     pub m_bank_recalls: usize,
@@ -80,6 +83,20 @@ pub fn verify_and_run_dcb(blob: &[u8]) -> Result<NativeVmReport, String> {
                 summary.e_bank_disputes += 1;
             }
             DclOpcode::OpRecall => summary.m_bank_recalls += 1,
+            DclOpcode::OpPlan => {
+                if summary.g_bank_proposals == 0 {
+                    return Err("DCVM-RS Trap: OP_PLAN requires a Proposal in G_BANK.".into());
+                }
+                summary.g_bank_plans += 1;
+            }
+            DclOpcode::OpRevoke => summary.g_bank_revocations += 1,
+            DclOpcode::OpReflect => {
+                if summary.e_bank_claims == 0 {
+                    return Err("DCVM-RS Trap: OP_REFLECT requires a Claim in E_BANK.".into());
+                }
+                summary.a_bank_affects += 1;
+                summary.a_bank_reflections += 1;
+            }
             DclOpcode::OpHalt => {
                 halted = true;
                 break;

@@ -18,9 +18,12 @@ from .ast_nodes import (
     GuardStmt,
     MemoryDecl,
     NodeDecl,
+    PlanStmt,
     ProposeStmt,
     RecallStmt,
+    ReflectStmt,
     ReflexDecl,
+    RevokeStmt,
     RouteStmt,
     SandboxDecl,
     SignalDecl,
@@ -279,6 +282,43 @@ def lower_to_ir(unit: UnitDecl) -> CognitiveIR:
                         "name": stmt.name,
                         "scope": stmt.scope,
                         "memory_class": stmt.memory_class,
+                    },
+                )
+            )
+        elif isinstance(stmt, PlanStmt):
+            insts.append(
+                IrInstruction(
+                    "DECLARE_PLAN",
+                    {
+                        "name": stmt.name,
+                        "goal_name": stmt.goal_name,
+                        "steps": list(stmt.steps),
+                        "rollback": stmt.rollback,
+                        "risk_class": stmt.risk_class,
+                    },
+                )
+            )
+        elif isinstance(stmt, RevokeStmt):
+            insts.append(
+                IrInstruction(
+                    "REVOKE_TARGET",
+                    {
+                        "name": stmt.name,
+                        "target_name": stmt.target_name,
+                        "reason": stmt.reason,
+                        "authority": stmt.authority,
+                    },
+                )
+            )
+        elif isinstance(stmt, ReflectStmt):
+            insts.append(
+                IrInstruction(
+                    "REFLECT_STATE",
+                    {
+                        "name": stmt.name,
+                        "claim_name": stmt.claim_name,
+                        "components": dict(stmt.components),
+                        "summary": stmt.summary,
                     },
                 )
             )
