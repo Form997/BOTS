@@ -2,6 +2,7 @@ use std::env;
 use std::fs;
 use std::process;
 
+use dcvm_rs::compiler::compile_dcog_to_dcb;
 use dcvm_rs::dcb::disassemble_dcb;
 use dcvm_rs::lexer::tokenize;
 use dcvm_rs::parser::check_dcl_source;
@@ -10,12 +11,40 @@ use dcvm_rs::vm::verify_and_run_dcb;
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
-        eprintln!("Usage: dcvm-rs <disasm|verify|lex|check> <path>");
+        eprintln!("Usage: dcvm-rs <compile|disasm|verify|lex|check> <path> [-o <out.dcb>]");
         process::exit(2);
     }
 
     let cmd = args[1].as_str();
     let path = &args[2];
+    if cmd == "compile" {
+        if args.len() < 5 || args[3] != "-o" {
+            eprintln!("Usage: dcvm-rs compile <in.dcog> -o <out.dcb>");
+            process::exit(2);
+        }
+        let out_path = &args[4];
+        let src = match fs::read_to_string(path) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("Failed to read '{}': {}", path, e);
+                process::exit(1);
+            }
+        };
+        match compile_dcog_to_dcb(&src) {
+            Ok(dcb) => {
+                if let Err(e) = fs::write(out_path, &dcb) {
+                    eprintln!("Failed to write '{}': {}", out_path, e);
+                    process::exit(1);
+                }
+                println!("DCVM-RS COMPILE OK {} -> {} ({} bytes)", path, out_path, dcb.len());
+                return;
+            }
+            Err(e) => {
+                eprintln!("Compile error: {}", e);
+                process::exit(1);
+            }
+        }
+    }
     if cmd == "lex" || cmd == "check" {
         let src = match fs::read_to_string(path) {
             Ok(s) => s,

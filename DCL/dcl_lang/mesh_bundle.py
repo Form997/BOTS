@@ -1,4 +1,4 @@
-"""DCL 0.4 Sealed Mesh Bundle (.dcm — DOTS Cognitive Mesh Archive).
+"""DCL 0.4 Sealed Mesh Bundle (.dcogm — DOTS Cognitive Mesh Archive).
 
 Binary layout (big-endian):
   [0..4)    Magic bytes: b"DCLM"

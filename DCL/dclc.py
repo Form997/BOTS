@@ -163,11 +163,11 @@ def main(argv: list[str] | None = None) -> int:
     p_mesh.add_argument("dcb_dir", type=Path)
     p_mesh.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
 
-    p_bundle = sub.add_parser("bundle", help="Pack linked .dcb units into a single sealed .dcm bundle")
+    p_bundle = sub.add_parser("bundle", help="Pack linked .dcb units into a single sealed .dcogm bundle")
     p_bundle.add_argument("dcb_dir", type=Path)
     p_bundle.add_argument("-o", "--output", type=Path, required=True)
 
-    p_boot = sub.add_parser("boot", help="Verify and boot a single sealed .dcm mesh bundle on DCVM")
+    p_boot = sub.add_parser("boot", help="Verify and boot a single sealed .dcogm mesh bundle on DCVM")
     p_boot.add_argument("bundle", type=Path)
     p_boot.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
 

@@ -1,3 +1,4 @@
+pub mod compiler;
 pub mod dcb;
 pub mod lexer;
 pub mod parser;

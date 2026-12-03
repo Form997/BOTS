@@ -21,11 +21,11 @@ jobs:
       - name: Compile and verify all .dcog modules on Stage-0 DCVM
         run: python DCL/dcl_build.py
 
-      - name: Link, pack single .dcm bundle, and boot full DOTS Cognitive Mesh
+      - name: Link, pack single .dcogm bundle, and boot full DOTS Cognitive Mesh
         run: |
           python DCL/dclc.py mesh build/dcb
-          python DCL/dclc.py bundle build/dcb -o build/dots.dcm
-          python DCL/dclc.py boot build/dots.dcm
+          python DCL/dclc.py bundle build/dcb -o build/dots.dcogm
+          python DCL/dclc.py boot build/dots.dcogm
 
       - name: Run automated security secret scan & release candidate gate
         run: python SECURITY/release_gate.py
@@ -62,3 +62,6 @@ jobs:
             echo "Checking $dcl with native Rust dcvm-rs..."
             DCL/dcvm-rs/target/release/dcvm-rs check "$dcl"
           done
+          DCL/dcvm-rs/target/release/dcvm-rs compile NEURAL_SYSTEM/dots_mesh_boot.dcog -o /tmp/rust_boot.dcb
+          DCL/dcvm-rs/target/release/dcvm-rs verify /tmp/rust_boot.dcb
+          python DCL/dclc.py run /tmp/rust_boot.dcb
