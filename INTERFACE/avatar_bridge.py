@@ -1,0 +1,209 @@
+"""HAI DAT DOTS — Local Live Bridge connecting 3D/VR Avatar Studio UI to DCVM/2.0 & SQLite.
+
+Binds strictly to 127.0.0.1 (loopback only) with zero third-party dependencies.
+Run: python INTERFACE/avatar_bridge.py
+Then open: http://127.0.0.1:8765/
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import threading
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from CORE.manager_console import ManagerGovernanceConsole
+from DCL.dcl_build import build_workspace
+from DCL.dcl_lang import pack_mesh_bundle
+
+STUDIO_HTML = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "index.html"
+
+
+class LiveBridgeRuntime:
+    """Holds the live ManagerGovernanceConsole booted from the 24-unit `.dcogm` bundle."""
+
+    def __init__(self, *, repo_root: Path = _REPO_ROOT, db_path: Optional[Path] = None) -> None:
+        self.repo_root = repo_root
+        self.build_dir = repo_root / "build"
+        self.db_path = db_path or (self.build_dir / "dots_live.sqlite")
+        self.bundle_path = self.build_dir / "dots.dcogm"
+        self.console: Optional[ManagerGovernanceConsole] = None
+        self.boot()
+
+    def boot(self) -> None:
+        if self.console is not None:
+            self.console.close()
+        dcb_dir = self.build_dir / "dcb"
+        build_workspace(repo_root=self.repo_root, out_dir=dcb_dir, verify_on_vm=False)
+        blobs = [p.read_bytes() for p in sorted(dcb_dir.glob("*.dcb"))]
+        self.bundle_path.parent.mkdir(parents=True, exist_ok=True)
+        self.bundle_path.write_bytes(pack_mesh_bundle(blobs))
+
+        self.console = ManagerGovernanceConsole(db_path=self.db_path)
+        self.console.boot_bundle(self.bundle_path)
+
+    def close(self) -> None:
+        if self.console is not None:
+            self.console.close()
+            self.console = None
+
+    def snapshot_state(self) -> Dict[str, Any]:
+        assert self.console is not None
+        rep = self.console.last_mesh_report
+        proposals = [
+            {
+                "goal_id": p.goal_id,
+                "desired_outcome": p.desired_outcome,
+                "risk_class": p.risk_class.value,
+                "status": p.status.value,
+                "evidence_count": len(p.evidence_claim_ids),
+            }
+            for p in self.console.list_proposals()
+        ]
+        commands = [
+            {
+                "command_id": c.command_id,
+                "command_type": c.command_type,
+                "target": c.target,
+                "risk_class": c.risk_class.value,
+                "approval_id": c.approval_id,
+            }
+            for c in self.console.list_staged_commands()
+        ]
+        recent_audit = [
+            {
+                "seq": r.sequence,
+                "event_type": r.event_type,
+                "actor_id": r.actor_id,
+                "outcome": r.outcome,
+            }
+            for r in self.console.audit.records()[-12:]
+        ]
+        return {
+            "mode": "DCVM_2.0_LIVE",
+            "unit_count": len(rep.execution_order) if rep else 0,
+            "total_ops": rep.total_instructions if rep else 0,
+            "routes": len(rep.routed_messages) if rep else 0,
+            "emergency_stopped": self.console.emergency_stopped,
+            "audit_integrity": self.console.verify_audit_integrity(),
+            "audit_count": len(self.console.audit.records()),
+            "proposals": proposals,
+            "commands": commands,
+            "recent_audit": recent_audit,
+        }
+
+
+def create_bridge_server(
+    *,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    repo_root: Path = _REPO_ROOT,
+    db_path: Optional[Path] = None,
+) -> tuple[ThreadingHTTPServer, LiveBridgeRuntime]:
+    runtime = LiveBridgeRuntime(repo_root=repo_root, db_path=db_path)
+    lock = threading.Lock()
+
+    class BridgeHandler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+            return  # Keep stdout clean during tests & CLI usage.
+
+        def _send_json(self, payload: Dict[str, Any], status: int = HTTPStatus.OK) -> None:
+            raw = json.dumps(payload).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _read_json(self) -> Dict[str, Any]:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0:
+                return {}
+            return json.loads(self.rfile.read(length).decode("utf-8"))
+
+        def do_GET(self) -> None:  # noqa: N802
+            if self.path in {"/", "/index.html"}:
+                html = STUDIO_HTML.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html)))
+                self.end_headers()
+                self.wfile.write(html)
+                return
+            if self.path == "/api/state":
+                with lock:
+                    self._send_json(runtime.snapshot_state())
+                return
+            self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
+
+        def do_POST(self) -> None:  # noqa: N802
+            assert runtime.console is not None
+            try:
+                body = self._read_json()
+                with lock:
+                    if self.path == "/api/proposals/approve":
+                        prop = runtime.console.approve_proposal(
+                            body["goal_id"], reason=body.get("reason", "Approved in Avatar Studio")
+                        )
+                        self._send_json({"ok": True, "status": prop.status.value, "state": runtime.snapshot_state()})
+                        return
+                    if self.path == "/api/proposals/reject":
+                        prop = runtime.console.reject_proposal(
+                            body["goal_id"], reason=body.get("reason", "Rejected in Avatar Studio")
+                        )
+                        self._send_json({"ok": True, "status": prop.status.value, "state": runtime.snapshot_state()})
+                        return
+                    if self.path == "/api/commands/execute":
+                        out = runtime.console.authorize_and_execute_command(
+                            body["command_id"],
+                            lambda c: f"executed:{c.command_type}->{c.target}",
+                        )
+                        self._send_json(
+                            {
+                                "ok": out.executed,
+                                "decision": out.decision.outcome.value,
+                                "reason": out.decision.reason,
+                                "state": runtime.snapshot_state(),
+                            }
+                        )
+                        return
+                    if self.path == "/api/emergency-stop":
+                        runtime.console.emergency_stop(
+                            reason=body.get("reason", "Emergency Stop pressed in Avatar Studio")
+                        )
+                        self._send_json({"ok": True, "state": runtime.snapshot_state()})
+                        return
+                    if self.path == "/api/reboot":
+                        runtime.boot()
+                        self._send_json({"ok": True, "state": runtime.snapshot_state()})
+                        return
+                self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
+            except Exception as exc:  # noqa: BLE001
+                self._send_json({"ok": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
+
+    server = ThreadingHTTPServer((host, port), BridgeHandler)
+    return server, runtime
+
+
+def main() -> int:
+    server, runtime = create_bridge_server(host="127.0.0.1", port=8765)
+    print("HAI DAT DOTS Live Avatar Bridge running at http://127.0.0.1:8765/ (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nShutting down Avatar Bridge...")
+    finally:
+        server.server_close()
+        runtime.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

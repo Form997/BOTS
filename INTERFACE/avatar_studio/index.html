@@ -206,7 +206,7 @@
   <header>
     <h1>
       <span>HAI ĐẤT DOTS — 3D/VR Embodied Avatar Studio</span>
-      <span class="pill">DCL (.dcog) • 21 Units</span>
+      <span class="pill" id="unitPill">DCL V2 (.dcog) • 24 Units</span>
       <span class="pill" id="statusPill">CNS ONLINE • GOVERNED</span>
     </h1>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -279,9 +279,17 @@
         </div>
       </section>
 
-      <!-- 4. Nhật ký quản trị DCL -->
+      <!-- 4. Hàng đợi phê duyệt Manager (Live DCVM/2.0) -->
       <section class="panel">
-        <h2><span>Nhật ký quản trị &amp; DCVM</span><span>Audit Chain</span></h2>
+        <h2><span>Hàng đợi Manager (DCVM/2.0)</span><span id="liveModeTag">Standalone</span></h2>
+        <div id="govQueue" class="log-box" style="max-height:150px; display:flex; flex-direction:column; gap:6px;">
+          <div>Chạy <code>python INTERFACE/avatar_bridge.py</code> để kết nối DCVM/2.0 &amp; SQLite sống.</div>
+        </div>
+      </section>
+
+      <!-- 5. Nhật ký quản trị DCL -->
+      <section class="panel">
+        <h2><span>Nhật ký quản trị &amp; DCVM</span><span id="auditTag">Audit Chain</span></h2>
         <div class="log-box" id="logBox"></div>
       </section>
     </aside>
@@ -631,7 +639,17 @@
     document.getElementById("resetCamBtn").onclick = () => {
       state.yaw = 0.15; state.pitch = 0.05;
     };
-    document.getElementById("estopBtn").onclick = (e) => {
+    document.getElementById("estopBtn").onclick = async (e) => {
+      if (liveConnected) {
+        if (!state.estop) {
+          const res = await postApi("/api/emergency-stop", { reason: "Manager pressed Emergency Stop in Avatar Studio" });
+          if (res && res.state) applyLiveState(res.state);
+        } else {
+          const res = await postApi("/api/reboot", {});
+          if (res && res.state) applyLiveState(res.state);
+        }
+        return;
+      }
       state.estop = !state.estop;
       if (state.estop && "speechSynthesis" in window) window.speechSynthesis.cancel();
       state.speaking = false;
@@ -641,6 +659,93 @@
       e.target.textContent = state.estop ? "RESUME SYSTEM" : "EMERGENCY STOP";
       logEvent(state.estop ? "EMERGENCY STOP activated (Foundation §7.4)" : "Manager resumed avatar rig");
     };
+
+    // Live DCVM/2.0 Bridge Integration
+    let liveConnected = false;
+    const govQueue = document.getElementById("govQueue");
+    const liveModeTag = document.getElementById("liveModeTag");
+    const auditTag = document.getElementById("auditTag");
+    const unitPill = document.getElementById("unitPill");
+
+    async function postApi(path, payload) {
+      try {
+        const resp = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload || {})
+        });
+        return await resp.json();
+      } catch (err) {
+        logEvent(`Bridge error: ${err}`);
+        return null;
+      }
+    }
+
+    function applyLiveState(s) {
+      liveConnected = true;
+      state.estop = Boolean(s.emergency_stopped);
+      unitPill.textContent = `DCL V2 (.dcog) • ${s.unit_count} Units • ${s.total_ops} Ops`;
+      liveModeTag.textContent = `LIVE • ${s.proposals.length} Proposals`;
+      auditTag.textContent = s.audit_integrity ? `SQLite SHA-256 OK (${s.audit_count})` : "AUDIT TAMPERED!";
+      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "DCVM/2.0 LIVE • GOVERNED";
+      statusPill.classList.toggle("danger", state.estop);
+      document.getElementById("estopBtn").textContent = state.estop ? "REBOOT MESH" : "EMERGENCY STOP";
+
+      govQueue.innerHTML = "";
+      s.proposals.slice(0, 6).forEach((p) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1px solid #1e2d4d; padding-bottom:4px;";
+        const label = document.createElement("span");
+        label.textContent = `[${p.risk_class}] (${p.status}) ${p.desired_outcome.slice(0, 44)}`;
+        row.appendChild(label);
+        if (p.status === "PROPOSED") {
+          const actions = document.createElement("span");
+          actions.style.cssText = "display:flex; gap:4px; flex-shrink:0;";
+          const bOk = document.createElement("button");
+          bOk.textContent = "Duyệt";
+          bOk.className = "ok";
+          bOk.style.padding = "3px 7px";
+          bOk.onclick = async () => {
+            const res = await postApi("/api/proposals/approve", { goal_id: p.goal_id });
+            if (res && res.state) {
+              state.waving = true;
+              setTimeout(() => { state.waving = false; }, 1800);
+              logEvent(`Manager APPROVED ${p.goal_id}`);
+              applyLiveState(res.state);
+            }
+          };
+          const bNo = document.createElement("button");
+          bNo.textContent = "Từ chối";
+          bNo.className = "danger";
+          bNo.style.padding = "3px 7px";
+          bNo.onclick = async () => {
+            const res = await postApi("/api/proposals/reject", { goal_id: p.goal_id });
+            if (res && res.state) {
+              logEvent(`Manager REJECTED ${p.goal_id}`);
+              applyLiveState(res.state);
+            }
+          };
+          actions.appendChild(bOk);
+          actions.appendChild(bNo);
+          row.appendChild(actions);
+        }
+        govQueue.appendChild(row);
+      });
+    }
+
+    async function syncLiveBridge() {
+      if (window.location.protocol === "file:") return;
+      try {
+        const resp = await fetch("/api/state");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        applyLiveState(data);
+        logEvent(`Connected to DCVM/2.0 Live Bridge (${data.unit_count} .dcog units, SQLite audit OK).`);
+      } catch (_e) {
+        // Standalone offline mode
+      }
+    }
+    syncLiveBridge();
 
     const langSelect = document.getElementById("langSelect");
     const speechText = document.getElementById("speechText");
