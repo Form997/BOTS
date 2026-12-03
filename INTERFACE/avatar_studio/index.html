@@ -3,29 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HAI ĐẤT DOTS V3 — VIP 3D/VR Virtual Human & Cognitive Studio</title>
+  <title>HAI ĐẤT DOTS V3 — Nhân Vật Miền Tây 3D/VR & Studio Tự Suy Nghĩ</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg-0: #06070d;
-      --bg-1: #0c0f1c;
-      --surface: rgba(15, 18, 32, 0.82);
-      --border: rgba(212, 185, 130, 0.18);
-      --border-strong: rgba(236, 198, 122, 0.48);
+      --bg-0: #090b14;
+      --surface: rgba(16, 18, 32, 0.84);
+      --border: rgba(232, 198, 134, 0.22);
+      --border-strong: rgba(236, 198, 122, 0.52);
       --gold: #ecc67a;
-      --gold-soft: rgba(236, 198, 122, 0.13);
+      --gold-soft: rgba(236, 198, 122, 0.14);
+      --purple: #a774ff;
       --accent: #38e2d0;
-      --accent-2: #6b9cff;
       --ok: #34e0a1;
       --danger: #ff5274;
-      --text: #f3f5fc;
-      --text-2: #b9c3dc;
-      --muted: #7d89a8;
+      --text: #f6f4fa;
+      --text-2: #c5c0d8;
+      --muted: #8a86a3;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
       --topbar-h: 52px;
-      --sidebar-w: 424px;
+      --sidebar-w: 420px;
     }
 
     * { box-sizing: border-box; }
@@ -39,8 +38,8 @@
       overflow: hidden;
       font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(900px 620px at 20% 15%, rgba(236, 198, 122, 0.08), transparent 60%),
-        radial-gradient(900px 620px at 85% 85%, rgba(107, 156, 255, 0.09), transparent 60%),
+        radial-gradient(900px 620px at 18% 15%, rgba(167, 116, 255, 0.12), transparent 60%),
+        radial-gradient(900px 620px at 85% 85%, rgba(236, 198, 122, 0.10), transparent 60%),
         var(--bg-0);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
@@ -54,84 +53,43 @@
       overflow: hidden;
     }
 
-    /* Luxury Studio Top Bar */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 0 18px;
-      background: rgba(9, 11, 20, 0.9);
+      background: rgba(11, 12, 22, 0.92);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 14px var(--gold);
-      flex-shrink: 0;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--purple); box-shadow: 0 0 14px var(--purple); flex-shrink: 0;
     }
-    .brand-dot.danger {
-      background: var(--danger);
-      box-shadow: 0 0 14px var(--danger);
-    }
-
+    .brand-dot.danger { background: var(--danger); box-shadow: 0 0 14px var(--danger); }
     .brand-title {
-      margin: 0;
-      font-size: 0.94rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
-      background: linear-gradient(90deg, #fff6df, var(--gold));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin: 0; font-size: 0.94rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+      background: linear-gradient(90deg, #fff4df, var(--gold), #d6b6ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
-    .pill-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow: hidden;
-    }
-
+    .pill-row { display: flex; align-items: center; gap: 6px; overflow: hidden; }
     .pill {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(236, 198, 122, 0.36);
-      color: var(--gold);
-      background: var(--gold-soft);
-      white-space: nowrap;
+      font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid rgba(236, 198, 122, 0.36); color: var(--gold); background: var(--gold-soft); white-space: nowrap;
     }
     .pill.teal {
-      border-color: rgba(56, 226, 208, 0.36);
-      color: var(--accent);
-      background: rgba(56, 226, 208, 0.11);
+      border-color: rgba(56, 226, 208, 0.36); color: var(--accent); background: rgba(56, 226, 208, 0.11);
     }
     .pill.danger {
-      border-color: rgba(255, 82, 116, 0.55);
-      color: #ff9ab0;
-      background: rgba(255, 82, 116, 0.16);
+      border-color: rgba(255, 82, 116, 0.55); color: #ff9ab0; background: rgba(255, 82, 116, 0.16);
     }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 
     /* Fixed-Corner Split Workspace */
     .workspace {
@@ -143,33 +101,30 @@
       height: 100%;
       overflow: hidden;
     }
-    .workspace.dock-right {
-      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    }
+    .workspace.dock-right { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
     .workspace.dock-right .stage-pane { order: 2; }
     .workspace.dock-right .control-pane { order: 1; }
 
     @media (max-width: 940px) {
       .workspace, .workspace.dock-right {
         grid-template-columns: 1fr;
-        grid-template-rows: 50% minmax(0, 1fr);
+        grid-template-rows: 52% minmax(0, 1fr);
       }
       .workspace.dock-right .stage-pane { order: 1; }
       .workspace.dock-right .control-pane { order: 2; }
       .pill-row { display: none; }
     }
 
-    /* Pinned VIP Human Stage */
+    /* Pinned Mekong Delta 3D Stage */
     .stage-pane {
       position: relative;
       height: 100%;
       min-height: 0;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
-      background:
-        radial-gradient(ellipse at 50% 34%, #1c223c 0%, #0d1020 55%, #06070e 100%);
+      background: #141c2c;
       overflow: hidden;
-      box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.08), 0 22px 55px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.12), 0 22px 55px rgba(0, 0, 0, 0.55);
     }
 
     canvas#avatarCanvas {
@@ -183,338 +138,195 @@
 
     .stage-hud-top {
       position: absolute;
-      top: 12px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      top: 12px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
       pointer-events: none;
     }
 
     .glass-chip {
       pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(10, 12, 24, 0.68);
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(14, 15, 28, 0.72);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(236, 198, 122, 0.22);
-      font-size: 0.73rem;
-      color: var(--text-2);
+      border: 1px solid rgba(236, 198, 122, 0.28);
+      font-size: 0.73rem; color: #f1ecff;
     }
 
-    /* CINEMATIC BOTTOM-LEFT SUBTITLE BOX (As requested by Manager HAI DAT) */
+    /* BOTTOM-LEFT CINEMATIC SUBTITLE FRAME */
     .subtitle-box {
       position: absolute;
       left: 16px;
-      bottom: 70px;
+      bottom: 68px;
       max-width: min(500px, 74%);
       min-width: 240px;
       padding: 11px 15px;
       border-radius: 14px;
-      background: rgba(8, 10, 20, 0.80);
+      background: rgba(12, 13, 24, 0.84);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(236, 198, 122, 0.34);
+      border: 1px solid rgba(236, 198, 122, 0.42);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
       pointer-events: none;
-      transition: border-color 0.2s, transform 0.2s;
+      transition: border-color 0.2s;
     }
     .subtitle-box.speaking {
-      border-color: rgba(56, 226, 208, 0.65);
-      box-shadow: 0 14px 38px rgba(56, 226, 208, 0.14);
+      border-color: rgba(167, 116, 255, 0.85);
+      box-shadow: 0 14px 38px rgba(167, 116, 255, 0.22);
     }
     .subtitle-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gold);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 5px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--gold);
     }
-    .sub-wave {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      height: 10px;
-    }
+    .sub-wave { display: inline-flex; align-items: center; gap: 3px; height: 10px; }
     .sub-wave i {
-      display: block;
-      width: 2.5px;
-      height: 4px;
-      border-radius: 2px;
-      background: var(--accent);
-      transition: height 0.15s;
+      display: block; width: 2.5px; height: 4px; border-radius: 2px; background: var(--purple);
     }
-    .subtitle-box.speaking .sub-wave i {
-      animation: wavePulse 0.65s ease-in-out infinite alternate;
-    }
+    .subtitle-box.speaking .sub-wave i { animation: wavePulse 0.65s ease-in-out infinite alternate; }
     .subtitle-box.speaking .sub-wave i:nth-child(2) { animation-delay: 0.14s; }
     .subtitle-box.speaking .sub-wave i:nth-child(3) { animation-delay: 0.28s; }
     .subtitle-box.speaking .sub-wave i:nth-child(4) { animation-delay: 0.18s; }
-    @keyframes wavePulse {
-      from { height: 3px; opacity: 0.5; }
-      to { height: 11px; opacity: 1; }
-    }
+    @keyframes wavePulse { from { height: 3px; opacity: 0.5; } to { height: 11px; opacity: 1; } }
     .subtitle-text {
-      font-size: 0.9rem;
-      line-height: 1.48;
-      color: #ffffff;
-      font-weight: 500;
+      font-size: 0.9rem; line-height: 1.48; color: #ffffff; font-weight: 500;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
     }
     .subtitle-thought {
-      margin-top: 5px;
-      font-size: 0.72rem;
-      color: var(--text-2);
-      font-style: italic;
-      opacity: 0.85;
+      margin-top: 5px; font-size: 0.72rem; color: var(--text-2); font-style: italic; opacity: 0.88;
     }
 
-    /* Bottom Floating Quick-Action Dock */
     .stage-dock-bottom {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      position: absolute; left: 14px; right: 14px; bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       pointer-events: none;
     }
 
     .quick-dock {
       pointer-events: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 6px 9px;
-      border-radius: 13px;
-      background: rgba(10, 12, 24, 0.80);
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 6px 9px; border-radius: 13px;
+      background: rgba(12, 13, 24, 0.82);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
     }
 
     .hud-mini {
       pointer-events: none;
-      padding: 6px 11px;
-      border-radius: 10px;
-      background: rgba(8, 10, 20, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 11px; border-radius: 10px;
+      background: rgba(10, 11, 20, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.68rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 0.68rem; color: var(--text-2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     /* Docked Control Sidebar */
     .control-pane {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      min-height: 0;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      overflow: hidden;
+      display: flex; flex-direction: column; height: 100%; min-height: 0;
+      border-radius: var(--radius-lg); border: 1px solid var(--border);
+      background: var(--surface); backdrop-filter: blur(18px); overflow: hidden;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
     }
 
     .tab-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      padding: 8px;
-      background: rgba(8, 10, 18, 0.8);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px;
+      background: rgba(9, 10, 19, 0.82); border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
-
     .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 8px 6px;
-      border-radius: 9px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s ease;
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 6px; border-radius: 9px; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
     }
-    .tab-btn:hover { color: var(--text); background: rgba(236, 198, 122, 0.07); }
+    .tab-btn:hover { color: var(--text); background: rgba(236, 198, 122, 0.08); }
     .tab-btn[aria-selected="true"] {
       color: #fff8e6;
-      background: linear-gradient(135deg, rgba(236, 198, 122, 0.22), rgba(56, 226, 208, 0.14));
+      background: linear-gradient(135deg, rgba(167, 116, 255, 0.25), rgba(236, 198, 122, 0.18));
       border-color: var(--border-strong);
     }
 
     .tab-body {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(236, 198, 122, 0.3) transparent;
+      flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+      padding: 12px; display: flex; flex-direction: column; gap: 12px;
+      scrollbar-width: thin; scrollbar-color: rgba(236, 198, 122, 0.3) transparent;
     }
-
     .tab-panel { display: none; flex-direction: column; gap: 12px; }
     .tab-panel.active { display: flex; }
 
     .card {
-      background: rgba(11, 14, 26, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(13, 15, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: var(--radius-md);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
-
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .card-title {
-      margin: 0;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--gold);
+      margin: 0; font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--gold);
     }
     .card-tag {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.67rem;
-      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.67rem; color: var(--muted);
     }
 
     button {
-      font-family: inherit;
-      background: rgba(24, 29, 50, 0.92);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: var(--radius-sm);
-      padding: 7px 11px;
-      font-size: 0.77rem;
-      font-weight: 500;
-      cursor: pointer;
+      font-family: inherit; background: rgba(28, 30, 52, 0.92); color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius-sm);
+      padding: 7px 11px; font-size: 0.77rem; font-weight: 500; cursor: pointer;
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
-    button:hover { background: rgba(36, 44, 74, 0.96); border-color: var(--gold); }
+    button:hover { background: rgba(42, 44, 78, 0.96); border-color: var(--gold); }
     button:active { transform: translateY(1px); }
-    button.active {
-      background: rgba(236, 198, 122, 0.2);
-      border-color: var(--gold);
-      color: #fff9ec;
-    }
+    button.active { background: rgba(167, 116, 255, 0.24); border-color: var(--purple); color: #ffffff; }
     button.ok {
       background: linear-gradient(135deg, rgba(52, 224, 161, 0.22), rgba(56, 226, 208, 0.18));
-      border-color: rgba(52, 224, 161, 0.55);
-      color: #e0fff3;
-      font-weight: 600;
+      border-color: rgba(52, 224, 161, 0.55); color: #e0fff3; font-weight: 600;
     }
     button.danger {
-      background: rgba(255, 82, 116, 0.16);
-      border-color: rgba(255, 82, 116, 0.55);
-      color: #ffd6df;
-      font-weight: 600;
+      background: rgba(255, 82, 116, 0.18); border-color: rgba(255, 82, 116, 0.55);
+      color: #ffd6df; font-weight: 600;
     }
     button.sm { padding: 5px 9px; font-size: 0.73rem; }
 
     .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-
     .voice-row { display: grid; grid-template-columns: 146px 1fr; gap: 8px; }
 
     select, textarea, input[type="text"] {
-      background: rgba(7, 9, 18, 0.92);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.81rem;
-      width: 100%;
-      outline: none;
-      transition: border-color 0.15s;
+      background: rgba(8, 10, 20, 0.92); color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius-sm);
+      padding: 8px 10px; font-family: inherit; font-size: 0.81rem; width: 100%; outline: none;
     }
     select:focus, textarea:focus, input[type="text"]:focus { border-color: var(--gold); }
     textarea { resize: none; height: 64px; line-height: 1.45; }
 
     .slider-group { display: flex; flex-direction: column; gap: 9px; }
     .slider-row {
-      display: grid;
-      grid-template-columns: 100px 1fr 44px;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.77rem;
-      color: var(--text-2);
+      display: grid; grid-template-columns: 100px 1fr 44px; align-items: center; gap: 8px;
+      font-size: 0.77rem; color: var(--text-2);
     }
     .slider-val {
-      text-align: right;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      color: var(--gold);
-      font-size: 0.74rem;
+      text-align: right; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--gold); font-size: 0.74rem;
     }
-    input[type="range"] { accent-color: var(--gold); width: 100%; cursor: pointer; }
+    input[type="range"] { accent-color: var(--purple); width: 100%; cursor: pointer; }
 
     .queue-list { display: flex; flex-direction: column; gap: 7px; }
     .queue-item {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(7, 9, 18, 0.76);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.75rem;
+      display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border-radius: 9px;
+      background: rgba(8, 10, 20, 0.78); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.75rem;
     }
-    .queue-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
+    .queue-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .badge {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.65rem;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(236, 198, 122, 0.16);
-      color: var(--gold);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.65rem;
+      padding: 2px 6px; border-radius: 5px; background: rgba(236, 198, 122, 0.16); color: var(--gold);
     }
     .badge.ok { background: rgba(52, 224, 161, 0.16); color: var(--ok); }
     .badge.danger { background: rgba(255, 82, 116, 0.16); color: var(--danger); }
 
     .log-box {
-      background: rgba(5, 7, 14, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.7rem;
-      line-height: 1.5;
-      max-height: 150px;
-      overflow-y: auto;
-      color: #a6b4d4;
-      scrollbar-width: thin;
+      background: rgba(6, 8, 16, 0.92); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-sm); padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.7rem;
+      line-height: 1.5; max-height: 150px; overflow-y: auto; color: #b1b8d8; scrollbar-width: thin;
     }
   </style>
 </head>
@@ -523,45 +335,45 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-dot" id="brandDot"></span>
-        <h1 class="brand-title">HAI ĐẤT DOTS V3 • VIP Virtual Human Studio</h1>
+        <h1 class="brand-title">HAI ĐẤT DOTS V3 • Cô Gái Miền Tây 3D/VR Studio</h1>
         <div class="pill-row">
-          <span class="pill" id="unitPill">DCL V3 • 26 Units</span>
+          <span class="pill" id="unitPill">DCL V3 • 27 Units</span>
           <span class="pill teal" id="statusPill">CNS ONLINE • SELF-THINKING</span>
         </div>
       </div>
       <div class="topbar-actions">
         <button id="dockSideBtn" type="button" class="sm">Ghim: Trái</button>
         <button id="vrToggleBtn" type="button" class="sm">VR Stereo</button>
-        <button id="resetCamBtn" type="button" class="sm">Reset 3D</button>
+        <button id="resetCamBtn" type="button" class="sm">Chính diện</button>
         <button id="estopBtn" type="button" class="sm danger">EMERGENCY STOP</button>
       </div>
     </header>
 
     <main class="workspace" id="workspace">
-      <!-- FIXED VIP VIRTUAL HUMAN STAGE -->
-      <section class="stage-pane" aria-label="3D VIP Virtual Human Viewport">
+      <!-- FIXED 3D MEKONG DELTA STAGE (True 360° back-hair & depth-sorted rendering) -->
+      <section class="stage-pane" aria-label="3D Mekong Delta Virtual Human Viewport">
         <canvas id="avatarCanvas"></canvas>
 
         <div class="stage-hud-top">
           <div class="glass-chip">
-            <span id="rigTelemetry">Eyes: OPEN • Mouth: 0% • Hands: IDLE • Legs: STANCE</span>
+            <span id="rigTelemetry">Góc nhìn: CHÍNH DIỆN • Mắt: MỞ • Miệng: 0%</span>
           </div>
           <div class="glass-chip">
-            <span>Kéo xoay 360° • Di chuột để mắt dõi theo</span>
+            <span>Kéo ngang xoay 360° (thấy tóc sau lưng khi quay lại)</span>
           </div>
         </div>
 
         <!-- BOTTOM-LEFT CINEMATIC SUBTITLE BOX -->
         <div class="subtitle-box" id="subtitleBox" aria-live="polite">
           <div class="subtitle-header">
-            <span id="subtitleSpeaker">DOTS V3 • VI-VN</span>
+            <span id="subtitleSpeaker">DOTS MIỀN TÂY • VI-VN</span>
             <span class="sub-wave"><i></i><i></i><i></i><i></i></span>
           </div>
           <div class="subtitle-text" id="subtitleText">
-            Xin chào Manager HAI ĐẤT. Tôi đã sẵn sàng tự suy nghĩ, ghi nhớ bền vững và trò chuyện cùng bạn.
+            Chào Manager HAI ĐẤT! Em đang ngồi bên bàn sách nhìn ra dòng sông miền Tây, sẵn sàng tự suy nghĩ, ghi nhớ và trò chuyện cùng anh.
           </div>
           <div class="subtitle-thought" id="subtitleThought">
-            Suy nghĩ nội tâm: 26 module DCL đang đồng bộ • Affect ≠ Truth (DCL-G-04)
+            Suy nghĩ nội tâm: 27 module DCL V3 đang đồng bộ • Affect ≠ Truth (DCL-G-04)
           </div>
         </div>
 
@@ -571,12 +383,11 @@
             <button id="btnCloseEyes" type="button" class="sm">Nhắm mắt</button>
             <button id="btnOpenMouth" type="button" class="sm">Mở miệng</button>
             <button id="btnWave" type="button" class="sm">Vẫy tay</button>
-            <button id="btnFist" type="button" class="sm">Nắm tay</button>
-            <button id="btnWalk" type="button" class="sm">Đi bộ</button>
+            <button id="btnHat" type="button" class="sm active">Nón lá: BẬT</button>
             <button id="btnAutoBlink" type="button" class="sm active">Auto-Blink</button>
           </div>
           <div class="hud-mini" id="hudOverlay">
-            E_BANK: 26 .dcog | A_BANK: V=+0.60 R=0.45
+            E_BANK: 27 .dcog | A_BANK: V=+0.72 R=0.42
           </div>
         </div>
       </section>
@@ -585,12 +396,12 @@
       <aside class="control-pane" aria-label="Bảng điều khiển DOTS V3">
         <div class="tab-bar" role="tablist">
           <button class="tab-btn" role="tab" aria-selected="true" data-tab="tab-think">Tự suy nghĩ &amp; Nhớ</button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-style">VIP Style &amp; 4D</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-style">Áo Bà Ba &amp; Góc 360°</button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-gov">Quản trị DCVM</button>
         </div>
 
         <div class="tab-body">
-          <!-- TAB 1: V3 AUTONOMOUS THINKING & PERSISTENT MEMORY -->
+          <!-- TAB 1: V3 AUTONOMOUS THINKING & MEMORY -->
           <div class="tab-panel active" id="tab-think">
             <section class="card">
               <div class="card-head">
@@ -634,51 +445,56 @@
                 </select>
                 <button id="btnSpeak" type="button" class="ok">Đọc &amp; Phụ đề</button>
               </div>
-              <textarea id="speechText">Xin chào Manager HAI ĐẤT! Tôi là nhân vật ảo VIP của hệ thống HAI ĐẤT DOTS V3, sẵn sàng tự suy nghĩ và ghi nhớ bền vững.</textarea>
+              <textarea id="speechText">Chào Manager HAI ĐẤT! Em đang ngồi bên bàn sách nhìn ra dòng sông miền Tây, sẵn sàng tự suy nghĩ và ghi nhớ bền vững cùng anh.</textarea>
             </section>
           </div>
 
-          <!-- TAB 2: VIP WARDROBE, CAMERA & 4D AFFECT -->
+          <!-- TAB 2: AO BA BA, CAMERA 360° & SCENERY -->
           <div class="tab-panel" id="tab-style">
             <section class="card">
               <div class="card-head">
-                <h2 class="card-title">Trang phục VIP Couture</h2>
-                <span class="card-tag">Virtual Human</span>
+                <h2 class="card-title">Áo Bà Ba Truyền Thống</h2>
+                <span class="card-tag">Theo ảnh mẫu</span>
               </div>
               <div class="btn-grid-3">
-                <button type="button" class="sm outfit-btn active" data-outfit="obsidian">Obsidian Gold</button>
-                <button type="button" class="sm outfit-btn" data-outfit="ivory">Royal Ivory</button>
-                <button type="button" class="sm outfit-btn" data-outfit="sapphire">Sapphire Silk</button>
+                <button type="button" class="sm outfit-btn active" data-outfit="purple">Tím Miền Tây</button>
+                <button type="button" class="sm outfit-btn" data-outfit="lotus">Hồng Sen</button>
+                <button type="button" class="sm outfit-btn" data-outfit="white">Trắng Tinh Khôi</button>
               </div>
             </section>
 
             <section class="card">
               <div class="card-head">
-                <h2 class="card-title">Góc máy 3D điện ảnh</h2>
-                <span class="card-tag">Studio Camera</span>
+                <h2 class="card-title">Xoay góc nhìn 360° (Kiểm tra tóc &amp; mặt)</h2>
+                <span class="card-tag">True 3D Yaw</span>
               </div>
-              <div class="btn-grid-3">
-                <button type="button" class="sm cam-preset" data-yaw="0" data-pitch="0.02">Chính diện</button>
-                <button type="button" class="sm cam-preset" data-yaw="0.34" data-pitch="0.05">Góc 3/4 VIP</button>
-                <button type="button" class="sm cam-preset" data-yaw="-0.48" data-pitch="0.03">Góc nghiêng</button>
+              <div class="btn-grid">
+                <button type="button" class="sm cam-preset" data-yaw="0" data-pitch="0.03">Chính diện (0°)</button>
+                <button type="button" class="sm cam-preset" data-yaw="0.52" data-pitch="0.04">Nghiêng phải (+30°)</button>
+                <button type="button" class="sm cam-preset" data-yaw="-0.52" data-pitch="0.04">Nghiêng trái (-30°)</button>
+                <button type="button" class="sm cam-preset" data-yaw="3.14159" data-pitch="0.04">Quay lưng (180° thấy tóc)</button>
               </div>
             </section>
 
             <section class="card">
               <div class="card-head">
-                <h2 class="card-title">Cảm xúc A=(V,R,I,N,S) &amp; 4D</h2>
+                <h2 class="card-title">Ánh sáng Miền Tây &amp; Cảm xúc 4D</h2>
                 <span class="card-tag">Affect ≠ Truth</span>
+              </div>
+              <div class="btn-grid">
+                <button type="button" class="sm scene-btn active" data-scene="sunset">Hoàng hôn sông nước</button>
+                <button type="button" class="sm scene-btn" data-scene="morning">Bình minh đồng sen</button>
               </div>
               <div class="slider-group">
                 <div class="slider-row">
                   <label for="slValence">Valence (V)</label>
-                  <input id="slValence" type="range" min="-1" max="1" step="0.05" value="0.6" />
-                  <span class="slider-val" id="valV">0.60</span>
+                  <input id="slValence" type="range" min="-1" max="1" step="0.05" value="0.72" />
+                  <span class="slider-val" id="valV">0.72</span>
                 </div>
                 <div class="slider-row">
                   <label for="slArousal">Arousal (R)</label>
-                  <input id="slArousal" type="range" min="0" max="1" step="0.05" value="0.45" />
-                  <span class="slider-val" id="valR">0.45</span>
+                  <input id="slArousal" type="range" min="0" max="1" step="0.05" value="0.42" />
+                  <span class="slider-val" id="valR">0.42</span>
                 </div>
                 <div class="slider-row">
                   <label for="slTime4d">4D Time Flow</label>
@@ -689,15 +505,15 @@
             </section>
           </div>
 
-          <!-- TAB 3: LIVE GOVERNANCE DCVM/2.0 -->
+          <!-- TAB 3: LIVE GOVERNANCE DCVM/3.0 -->
           <div class="tab-panel" id="tab-gov">
             <section class="card">
               <div class="card-head">
-                <h2 class="card-title">Hàng đợi Manager (DCVM)</h2>
+                <h2 class="card-title">Hàng đợi Manager (DCVM/3.0)</h2>
                 <span class="card-tag" id="liveModeTag">Standalone</span>
               </div>
               <div id="govQueue" class="queue-list">
-                <div class="queue-item"><span>Chạy <code>python INTERFACE/avatar_bridge.py</code> để kết nối DCVM &amp; SQLite sống.</span></div>
+                <div class="queue-item"><span>Chạy <code>python INTERFACE/avatar_bridge.py</code> để kết nối DCVM/3.0 &amp; SQLite sống.</span></div>
               </div>
             </section>
 
@@ -726,38 +542,23 @@
 
   <script>
     const SAMPLE_PHRASES = {
-      "vi-VN": "Xin chào Manager HAI ĐẤT! Tôi là nhân vật ảo VIP của hệ thống HAI ĐẤT DOTS V3, sẵn sàng tự suy nghĩ và ghi nhớ bền vững.",
-      "en-US": "Hello Manager HAI DAT! I am the VIP virtual human of HAI DAT DOTS V3, ready for autonomous reflection and persistent memory.",
-      "ja-JP": "こんにちは、HAI DATマネージャー。V3の自律思考と永続メモリが稼働しています。",
-      "fr-FR": "Bonjour Manager HAI DAT. Je suis l'humain virtuel VIP de DOTS V3, prêt à réfléchir et mémoriser.",
-      "zh-CN": "你好，HAI DAT 管理员。DOTS V3 虚拟人物已上线，具备自主思考与持久记忆能力。",
-      "ko-KR": "안녕하세요 HAI DAT 관리자님. DOTS V3 VIP 버추얼 휴먼이 준비되었습니다."
+      "vi-VN": "Chào Manager HAI ĐẤT! Em đang ngồi bên bàn sách nhìn ra dòng sông miền Tây, sẵn sàng tự suy nghĩ và ghi nhớ bền vững cùng anh.",
+      "en-US": "Hello Manager HAI DAT! Seated by my wooden book desk overlooking the Mekong River, I am ready to think and remember with you.",
+      "ja-JP": "こんにちは、HAI DATマネージャー。メコン川のほとりの机で、自律思考と記憶の準備ができています。",
+      "fr-FR": "Bonjour Manager HAI DAT. Assise près de mon bureau de livres face au Mékong, je suis prête à réfléchir avec vous.",
+      "zh-CN": "你好，HAI DAT 管理员。我正坐在湄公河畔的书桌前，准备与您一起思考和记忆。",
+      "ko-KR": "안녕하세요 HAI DAT 관리자님. 메콩강이 보이는 책상 앞에서 함께 생각하고 기억할 준비가 되었습니다."
     };
 
-    const OUTFITS = {
-      obsidian: {
-        jacketTop: "#2c3248", jacketMid: "#191d2d", jacketDark: "#0c0f19",
-        shirt: "#f4efe6", trim: "#ecc67a", pants: "#141826", shoe: "#0b0d15",
-        hairTop: "#33292d", hairMid: "#1d171c", hairDark: "#0f0c10",
-        iris: "#c98b42", aura: "#ecc67a", bokeh2: "#38e2d0"
-      },
-      ivory: {
-        jacketTop: "#f7f2ea", jacketMid: "#dcd2c4", jacketDark: "#a89c8d",
-        shirt: "#1f2436", trim: "#d4a654", pants: "#27232c", shoe: "#1b161a",
-        hairTop: "#4f372d", hairMid: "#2f1f1a", hairDark: "#1a110e",
-        iris: "#4a8c7b", aura: "#ecc67a", bokeh2: "#ffb470"
-      },
-      sapphire: {
-        jacketTop: "#294270", jacketMid: "#18294a", jacketDark: "#0c162b",
-        shirt: "#e6f0ff", trim: "#68e1d6", pants: "#111c33", shoe: "#0a101f",
-        hairTop: "#242b3d", hairMid: "#141926", hairDark: "#0a0d16",
-        iris: "#5298e8", aura: "#38e2d0", bokeh2: "#6b9cff"
-      }
+    const AO_BA_BA = {
+      purple: { top: "#8c4ef0", mid: "#6c2bd9", dark: "#46189c", ribbon: "#6d28d9", flower: "#ffbfd3", center: "#ffd54f" },
+      lotus:  { top: "#f28cb1", mid: "#d85c8a", dark: "#9e335c", ribbon: "#c24174", flower: "#fff0f5", center: "#ffd54f" },
+      white:  { top: "#ffffff", mid: "#eae6f2", dark: "#c7c0d6", ribbon: "#7c3aed", flower: "#f48fb1", center: "#ffb300" }
     };
 
     const state = {
-      yaw: 0.12, targetYaw: 0.12,
-      pitch: 0.03, targetPitch: 0.03,
+      yaw: 0.08, targetYaw: 0.08,
+      pitch: 0.04, targetPitch: 0.04,
       vrStereo: false,
       eyesClosed: false,
       autoBlink: true,
@@ -767,26 +568,19 @@
       speaking: false,
       thinking: false,
       waving: false, waveBlend: 0,
-      walking: false, walkBlend: 0,
-      fistsClosed: false, fistBlend: 0,
+      wearHat: true,
       nodTimer: 0,
       estop: false,
-      valence: 0.62, targetValence: 0.62,
-      arousal: 0.45, targetArousal: 0.45,
+      valence: 0.72, targetValence: 0.72,
+      arousal: 0.42, targetArousal: 0.42,
       timeScale: 1.0,
-      outfit: "obsidian",
+      outfit: "purple",
+      scene: "sunset",
       lookX: 0, lookY: 0,
       smoothLookX: 0, smoothLookY: 0,
-      unitCount: 26,
+      unitCount: 27,
       t: 0
     };
-
-    const bokehLights = Array.from({ length: 18 }, (_, i) => ({
-      x: (Math.sin(i * 9.1) * 0.5 + 0.5),
-      y: (Math.cos(i * 5.7) * 0.5 + 0.5) * 0.78,
-      r: 16 + (i % 5) * 14,
-      phase: i * 1.3
-    }));
 
     const canvas = document.getElementById("avatarCanvas");
     const ctx = canvas.getContext("2d");
@@ -802,8 +596,6 @@
     const subtitleThought = document.getElementById("subtitleThought");
     const memoryList = document.getElementById("memoryList");
     const memCountTag = document.getElementById("memCountTag");
-
-    // Local offline fallback memory list when bridge isn't running
     const localFallbackMemories = [];
 
     function logEvent(msg) {
@@ -824,7 +616,6 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.setAttribute("aria-selected", "false"));
@@ -834,7 +625,6 @@
       });
     });
 
-    // Dock Left / Right
     const dockSideBtn = document.getElementById("dockSideBtn");
     dockSideBtn.onclick = () => {
       const right = workspace.classList.toggle("dock-right");
@@ -842,7 +632,7 @@
       resize();
     };
 
-    // 3D Orbit & Gaze
+    // 360° 3D Orbit & Gaze
     let dragging = false, lastX = 0, lastY = 0;
     canvas.addEventListener("pointerdown", (e) => {
       dragging = true; lastX = e.clientX; lastY = e.clientY;
@@ -854,8 +644,8 @@
       state.lookX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
       state.lookY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
       if (dragging) {
-        state.targetYaw += (e.clientX - lastX) * 0.0085;
-        state.targetPitch = Math.max(-0.42, Math.min(0.42, state.targetPitch + (e.clientY - lastY) * 0.0055));
+        state.targetYaw += (e.clientX - lastX) * 0.011;
+        state.targetPitch = Math.max(-0.32, Math.min(0.36, state.targetPitch + (e.clientY - lastY) * 0.005));
         lastX = e.clientX; lastY = e.clientY;
       }
     });
@@ -869,396 +659,594 @@
       const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       const y2 = y * cp - z1 * sp;
       const z2 = y * sp + z1 * cp;
-      const camDist = 580;
-      const persp = scale / Math.max(150, camDist + z2);
+      const camDist = 600;
+      const persp = scale / Math.max(160, camDist + z2);
       return { x: cx + (x1 + eyeOffsetX) * persp, y: cy + y2 * persp, s: persp, z: z2 };
     }
 
-    function drawLuxuryStage(vx, vw, vh, cx, cy, scale, eyeOffsetX, style) {
-      // Soft cinematic bokeh lights in background
-      for (const b of bokehLights) {
-        const bx = vx + (b.x + Math.sin(state.t * 0.2 + b.phase) * 0.015) * vw;
-        const by = (b.y + Math.cos(state.t * 0.18 + b.phase) * 0.012) * vh;
-        const col = b.phase % 2 > 1 ? style.aura : style.bokeh2;
-        const g = ctx.createRadialGradient(bx, by, 1, bx, by, b.r);
-        g.addColorStop(0, col + "1c");
-        g.addColorStop(1, "transparent");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Polished Reflective Studio Pedestal Floor
-      const floorY = 236;
-      const c = project(0, floorY, 0, cx, cy, scale, eyeOffsetX);
-      const rad = Math.max(70, 175 * c.s);
-      const fg = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, rad);
-      fg.addColorStop(0, style.aura + "30");
-      fg.addColorStop(0.5, "rgba(255,255,255,0.05)");
-      fg.addColorStop(1, "transparent");
-      ctx.fillStyle = fg;
+    function drawPoly(pts, fill, stroke, lw = 1.2) {
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y, rad, rad * 0.30, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle luxury gold rim ring on floor
-      ctx.strokeStyle = style.aura + "45";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      for (let i = 0; i <= 56; i++) {
-        const ang = (i / 56) * Math.PI * 2;
-        const p = project(Math.cos(ang) * 135, floorY, Math.sin(ang) * 135, cx, cy, scale, eyeOffsetX);
-        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-      }
-      ctx.stroke();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
     }
 
+    // 1. MEKONG DELTA RIVER SCENERY (Sông nước, dừa nước, xuồng ba lá, hoa sen, hiên gỗ)
+    function drawMekongScenery(vx, vw, vh) {
+      const isSunset = state.scene === "sunset";
+      const horizonY = vh * 0.52;
+
+      // Sky gradient (Hoàng hôn vàng cam tím dịu / Bình minh xanh ngọc hồng phấn)
+      const sky = ctx.createLinearGradient(vx, 0, vx, horizonY);
+      if (isSunset) {
+        sky.addColorStop(0, "#1c2345");
+        sky.addColorStop(0.45, "#6b4770");
+        sky.addColorStop(0.8, "#d98463");
+        sky.addColorStop(1, "#f7c782");
+      } else {
+        sky.addColorStop(0, "#24557a");
+        sky.addColorStop(0.5, "#6fb0c8");
+        sky.addColorStop(0.85, "#c9e6df");
+        sky.addColorStop(1, "#fde6be");
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(vx, 0, vw, horizonY + 4);
+
+      // Warm low sun over the Mekong River
+      const sunX = vx + vw * 0.68;
+      const sunY = horizonY - vh * 0.08;
+      const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, vw * 0.16);
+      sunGrad.addColorStop(0, "rgba(255, 245, 210, 0.92)");
+      sunGrad.addColorStop(0.3, "rgba(255, 198, 120, 0.45)");
+      sunGrad.addColorStop(1, "transparent");
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath(); ctx.arc(sunX, sunY, vw * 0.16, 0, Math.PI * 2); ctx.fill();
+
+      // Distant coconut palm grove silhouette along far riverbank
+      ctx.fillStyle = isSunset ? "#223034" : "#265242";
+      ctx.beginPath();
+      ctx.moveTo(vx, horizonY + 2);
+      for (let x = 0; x <= vw; x += 28) {
+        const h = 10 + Math.sin(x * 0.045) * 8 + Math.cos(x * 0.11) * 5;
+        ctx.lineTo(vx + x, horizonY - h);
+      }
+      ctx.lineTo(vx + vw, horizonY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Flowing Mekong River with shimmering sunlight ripples
+      const riverGrad = ctx.createLinearGradient(vx, horizonY, vx, vh * 0.80);
+      if (isSunset) {
+        riverGrad.addColorStop(0, "#d89a6e");
+        riverGrad.addColorStop(0.4, "#5c6878");
+        riverGrad.addColorStop(1, "#1e2e3d");
+      } else {
+        riverGrad.addColorStop(0, "#a8d8d4");
+        riverGrad.addColorStop(0.5, "#46898c");
+        riverGrad.addColorStop(1, "#1e4b52");
+      }
+      ctx.fillStyle = riverGrad;
+      ctx.fillRect(vx, horizonY, vw, vh * 0.30);
+
+      // Animated shimmering water ripples
+      ctx.strokeStyle = isSunset ? "rgba(255, 224, 166, 0.32)" : "rgba(255, 255, 245, 0.35)";
+      ctx.lineWidth = 1.4;
+      for (let r = 0; r < 14; r++) {
+        const ry = horizonY + 10 + r * (vh * 0.019);
+        const rx = vx + vw * 0.50 + Math.sin(state.t * 0.9 + r * 1.4) * 24;
+        const rw = 26 + (r % 4) * 18;
+        ctx.beginPath(); ctx.moveTo(rx - rw, ry); ctx.lineTo(rx + rw, ry); ctx.stroke();
+      }
+
+      // Traditional Sampan Boat (Xuồng ba lá) drifting gently in distance
+      const boatX = vx + ((vw * 0.22 + state.t * 5) % (vw * 0.65));
+      const boatY = horizonY + vh * 0.065 + Math.sin(state.t * 1.6) * 1.8;
+      ctx.fillStyle = "#3a2518";
+      ctx.beginPath();
+      ctx.moveTo(boatX - 24, boatY);
+      ctx.quadraticCurveTo(boatX, boatY + 9, boatX + 24, boatY);
+      ctx.quadraticCurveTo(boatX, boatY + 2, boatX - 24, boatY);
+      ctx.fill();
+
+      // Floating Lotus Pads & Pink Lotus Blossoms near bank
+      const lotusSpots = [0.14, 0.23, 0.80, 0.89];
+      for (let i = 0; i < lotusSpots.length; i++) {
+        const lx = vx + vw * lotusSpots[i];
+        const ly = vh * 0.72 + (i % 2) * 14 + Math.sin(state.t * 1.3 + i) * 2;
+        ctx.fillStyle = "#2d6a4f";
+        ctx.beginPath(); ctx.ellipse(lx, ly, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ff9ebb";
+        ctx.beginPath(); ctx.arc(lx, ly - 5, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffe066";
+        ctx.beginPath(); ctx.arc(lx, ly - 5, 2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Swaying Water Coconut Fronds (Tàu dừa nước) framing left & right corners
+      function drawPalmFrond(originX, dir) {
+        const sway = Math.sin(state.t * 1.1 + dir) * 8;
+        ctx.strokeStyle = isSunset ? "#1b3a2e" : "#215c3e";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(originX, vh * 0.05);
+        ctx.quadraticCurveTo(originX + dir * 70 + sway, vh * 0.14, originX + dir * 135 + sway, vh * 0.30);
+        ctx.stroke();
+        ctx.lineWidth = 1.8;
+        for (let k = 1; k <= 9; k++) {
+          const t = k / 10;
+          const fx = originX + dir * (135 * t) + sway * t;
+          const fy = vh * (0.05 + 0.25 * t * t + 0.08 * t);
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + dir * 16, fy + 26);
+          ctx.stroke();
+        }
+      }
+      drawPalmFrond(vx - 10, 1);
+      drawPalmFrond(vx + vw + 10, -1);
+
+      // Warm Wooden Riverfront Veranda Floor (Sàn gỗ hiên nhà miền Tây)
+      const deckY = vh * 0.78;
+      const deckGrad = ctx.createLinearGradient(vx, deckY, vx, vh);
+      deckGrad.addColorStop(0, "#4a2e1d");
+      deckGrad.addColorStop(1, "#21130b");
+      ctx.fillStyle = deckGrad;
+      ctx.fillRect(vx, deckY, vw, vh - deckY);
+      ctx.strokeStyle = "rgba(0,0,0,0.32)";
+      ctx.lineWidth = 1.2;
+      for (let py = deckY + 14; py < vh; py += 18) {
+        ctx.beginPath(); ctx.moveTo(vx, py); ctx.lineTo(vx + vw, py); ctx.stroke();
+      }
+    }
+
+    // 2. TRUE 3D DEPTH-SORTED SCENE: CHAIR, SEATED CHARACTER (AO BA BA + NON LA), BOOK DESK
     function drawAvatarViewport(vx, vw, vh, eyeOffsetX) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(vx, 0, vw, vh);
       ctx.clip();
 
-      const style = OUTFITS[state.outfit] || OUTFITS.obsidian;
+      drawMekongScenery(vx, vw, vh);
+
+      const dress = AO_BA_BA[state.outfit] || AO_BA_BA.purple;
       const cx = vx + vw * 0.5;
-      const cy = vh * 0.42;
-      const scale = Math.min(vw, vh) * 0.88;
-      const walkPhase = state.t * 4.6;
-      const walkBob = state.estop ? 0 : Math.abs(Math.sin(walkPhase)) * 4.5 * state.walkBlend;
-      const breathe = state.estop ? 0 : Math.sin(state.t * (1.5 + state.arousal * 1.4)) * 2.2;
-      const nodOffset = state.nodTimer > 0 ? Math.sin(state.nodTimer * 12) * 5 : 0;
-      const bodyY = -walkBob;
+      const cy = vh * 0.50;
+      const scale = Math.min(vw, vh) * 0.90;
+      const breathe = state.estop ? 0 : Math.sin(state.t * (1.5 + state.arousal * 1.2)) * 2.0;
+      const nod = state.nodTimer > 0 ? Math.sin(state.nodTimer * 12) * 4.5 : 0;
 
-      drawLuxuryStage(vx, vw, vh, cx, cy, scale, eyeOffsetX, style);
+      // True 3D facing direction from yaw:
+      // facingFront > 0 => front face visible; facingFront <= 0.08 => turned around, ONLY back hair & back of head!
+      const facingFront = Math.cos(state.yaw);
+      const facingBack = facingFront <= 0.08;
 
-      // 1. TAILORED HUMAN LEGS & SLEEK SHOES (Natural proportions)
-      function drawHumanLeg(side) {
-        const phase = walkPhase + (side > 0 ? Math.PI : 0);
-        const strideZ = state.estop ? 0 : Math.sin(phase) * 26 * state.walkBlend;
-        const lift = state.estop ? 0 : Math.max(0, -Math.cos(phase)) * 16 * state.walkBlend;
-
-        const hip = project(side * 21, 96 + bodyY, 0, cx, cy, scale, eyeOffsetX);
-        const knee = project(side * 22, 162 + bodyY * 0.6 - lift * 0.4, strideZ * 0.55 - 5 * state.walkBlend, cx, cy, scale, eyeOffsetX);
-        const ankle = project(side * 22, 224 - lift, strideZ, cx, cy, scale, eyeOffsetX);
-        const toe = project(side * 24, 234 - lift * 0.85, strideZ - 24, cx, cy, scale, eyeOffsetX);
-
-        // Tailored trousers (thigh + calf)
-        ctx.lineCap = "round";
-        ctx.strokeStyle = style.pants;
-        ctx.lineWidth = Math.max(10, 23 * hip.s);
-        ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(knee.x, knee.y); ctx.stroke();
-
-        ctx.lineWidth = Math.max(8, 17 * knee.s);
-        ctx.beginPath(); ctx.moveTo(knee.x, knee.y); ctx.lineTo(ankle.x, ankle.y); ctx.stroke();
-
-        // Subtle crease highlight
-        ctx.strokeStyle = "rgba(255,255,255,0.08)";
-        ctx.lineWidth = Math.max(1.2, 2.2 * hip.s);
-        ctx.beginPath(); ctx.moveTo(hip.x - 2, hip.y); ctx.lineTo(knee.x - 1, knee.y); ctx.lineTo(ankle.x, ankle.y); ctx.stroke();
-
-        // Sleek Dress Shoe / Boot
-        const sw = Math.max(6, 13 * ankle.s);
-        ctx.fillStyle = style.shoe;
-        ctx.strokeStyle = style.trim + "55";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.ellipse((ankle.x + toe.x) * 0.5, toe.y - 2, sw * 0.95, sw * 0.52, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      drawHumanLeg(-1);
-      drawHumanLeg(1);
-
-      // 2. BACK HAIR VOLUME (Sways gently with motion)
-      const hairSway = Math.sin(state.t * 1.4) * 4;
-      const headC = project(0, -108 + breathe + bodyY + nodOffset, 0, cx, cy, scale, eyeOffsetX);
-      const hW = Math.max(22, 44 * headC.s);
-      const hH = Math.max(26, 54 * headC.s);
-
-      const hairGrad = ctx.createLinearGradient(headC.x, headC.y - hH * 1.3, headC.x, headC.y + hH * 1.5);
-      hairGrad.addColorStop(0, style.hairTop);
-      hairGrad.addColorStop(0.5, style.hairMid);
-      hairGrad.addColorStop(1, style.hairDark);
-      ctx.fillStyle = hairGrad;
-      ctx.beginPath();
-      ctx.moveTo(headC.x - hW * 1.18, headC.y - hH * 0.25);
-      ctx.quadraticCurveTo(headC.x - hW * 1.32 + hairSway, headC.y + hH * 1.15, headC.x - hW * 0.72 + hairSway, headC.y + hH * 1.42);
-      ctx.lineTo(headC.x + hW * 0.72 + hairSway, headC.y + hH * 1.42);
-      ctx.quadraticCurveTo(headC.x + hW * 1.32 + hairSway, headC.y + hH * 1.15, headC.x + hW * 1.18, headC.y - hH * 0.25);
-      ctx.closePath();
-      ctx.fill();
-
-      // 3. VIP TAILORED COUTURE BLAZER & SILK TURTLENECK
-      const lSh = project(-56, -34 + breathe + bodyY, 2, cx, cy, scale, eyeOffsetX);
-      const rSh = project(56, -34 + breathe + bodyY, 2, cx, cy, scale, eyeOffsetX);
-      const lWaist = project(-34, 64 + breathe + bodyY, 2, cx, cy, scale, eyeOffsetX);
-      const rWaist = project(34, 64 + breathe + bodyY, 2, cx, cy, scale, eyeOffsetX);
-      const lHem = project(-44, 112 + breathe + bodyY, 0, cx, cy, scale, eyeOffsetX);
-      const rHem = project(44, 112 + breathe + bodyY, 0, cx, cy, scale, eyeOffsetX);
-      const colL = project(-22, -46 + breathe + bodyY, -4, cx, cy, scale, eyeOffsetX);
-      const colR = project(22, -46 + breathe + bodyY, -4, cx, cy, scale, eyeOffsetX);
-      const vNeck = project(0, 14 + breathe + bodyY, -12, cx, cy, scale, eyeOffsetX);
-
-      const jGrad = ctx.createLinearGradient(cx, colL.y, cx, lHem.y);
-      jGrad.addColorStop(0, style.jacketTop);
-      jGrad.addColorStop(0.5, style.jacketMid);
-      jGrad.addColorStop(1, style.jacketDark);
-
-      // Main tailored blazer silhouette
-      ctx.fillStyle = jGrad;
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(colL.x, colL.y);
-      ctx.lineTo(lSh.x, lSh.y);
-      ctx.quadraticCurveTo(lWaist.x - 6, lWaist.y, lHem.x, lHem.y);
-      ctx.lineTo(rHem.x, rHem.y);
-      ctx.quadraticCurveTo(rWaist.x + 6, rWaist.y, rSh.x, rSh.y);
-      ctx.lineTo(colR.x, colR.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Inner crisp silk turtleneck
-      ctx.fillStyle = style.shirt;
-      ctx.beginPath();
-      ctx.moveTo(colL.x, colL.y);
-      ctx.lineTo(colR.x, colR.y);
-      ctx.lineTo(vNeck.x, vNeck.y);
-      ctx.closePath();
-      ctx.fill();
-
-      // Couture Gold/Cyan Lapels & Center Button
-      ctx.strokeStyle = style.trim + "cc";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(colL.x - 4, colL.y + 2);
-      ctx.lineTo(vNeck.x, vNeck.y);
-      ctx.lineTo(colR.x + 4, colR.y + 2);
-      ctx.stroke();
-
-      const btnP = project(0, 46 + breathe + bodyY, -12, cx, cy, scale, eyeOffsetX);
-      ctx.fillStyle = style.trim;
-      ctx.beginPath();
-      ctx.arc(btnP.x, btnP.y, Math.max(2.5, 4.2 * btnP.s), 0, Math.PI * 2);
-      ctx.fill();
-
-      // Natural Human Neck with soft skin shading
-      const neckTop = project(0, -64 + breathe + bodyY + nodOffset * 0.4, -2, cx, cy, scale, eyeOffsetX);
-      const neckBot = project(0, -40 + breathe + bodyY, -2, cx, cy, scale, eyeOffsetX);
-      const skinGradNeck = ctx.createLinearGradient(neckTop.x, neckTop.y, neckBot.x, neckBot.y);
-      skinGradNeck.addColorStop(0, "#e2b59c");
-      skinGradNeck.addColorStop(1, "#f7d4be");
-      ctx.strokeStyle = skinGradNeck;
-      ctx.lineWidth = Math.max(9, 21 * neckTop.s);
-      ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(neckBot.x, neckBot.y); ctx.lineTo(neckTop.x, neckTop.y); ctx.stroke();
-
-      // 4. NATURAL ARMS & SCULPTED HUMAN HANDS (5 Realistic Fingers)
-      function drawHumanArm(side) {
-        const isRight = side > 0;
-        const wb = isRight ? state.waveBlend : 0;
-        const armSwing = (!state.estop && wb < 0.2) ? Math.sin(walkPhase + (isRight ? 0 : Math.PI)) * 18 * state.walkBlend : 0;
-        const waveOsc = (!state.estop && wb > 0.05) ? Math.sin(state.t * 7.5) * 24 * wb : 0;
-
-        const pSh = project(side * 56, -28 + breathe + bodyY, 2, cx, cy, scale, eyeOffsetX);
-        const pEl = project(side * lerp(72, 96, wb), lerp(30, -14, wb) + breathe + bodyY, lerp(-2, -10, wb) + armSwing * 0.4, cx, cy, scale, eyeOffsetX);
-        const pHd = project(side * lerp(74, 102, wb) + waveOsc, lerp(88, -86, wb) + breathe + bodyY, lerp(-10, -24, wb) + armSwing, cx, cy, scale, eyeOffsetX);
-
-        // Tailored Jacket Sleeve
-        ctx.lineCap = "round";
-        ctx.strokeStyle = style.jacketMid;
-        ctx.lineWidth = Math.max(9, 20 * pSh.s);
-        ctx.beginPath(); ctx.moveTo(pSh.x, pSh.y); ctx.lineTo(pEl.x, pEl.y); ctx.stroke();
-
-        ctx.lineWidth = Math.max(7, 16 * pEl.s);
-        ctx.beginPath(); ctx.moveTo(pEl.x, pEl.y); ctx.lineTo(pHd.x, pHd.y); ctx.stroke();
-
-        // Delicate cuff trim at wrist
-        const cuffX = lerp(pEl.x, pHd.x, 0.88), cuffY = lerp(pEl.y, pHd.y, 0.88);
-        ctx.strokeStyle = style.trim;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(cuffX, cuffY, Math.max(4, 7 * pHd.s), 0, Math.PI * 2); ctx.stroke();
-
-        // Warm Natural Skin Hand & 5 Fingers
-        const palmR = Math.max(5.5, lerp(11.5, 9.5, state.fistBlend) * pHd.s);
-        ctx.fillStyle = "#f5cfb8";
-        ctx.strokeStyle = "#d9a98e";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(pHd.x, pHd.y, palmR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        const baseDir = wb > 0.4 ? -Math.PI / 2 : Math.PI / 2;
-        const reach = lerp(1.9, 0.65, state.fistBlend);
-        ctx.strokeStyle = "#f2c5aa";
-        ctx.lineWidth = Math.max(2, 3.2 * pHd.s);
-        for (let f = -2; f <= 2; f++) {
-          const ang = baseDir + f * (f === -2 ? 0.36 : 0.21);
-          const fLen = f === -2 ? reach * 0.76 : reach;
-          ctx.beginPath();
-          ctx.moveTo(pHd.x + Math.cos(ang) * palmR * 0.55, pHd.y + Math.sin(ang) * palmR * 0.55);
-          ctx.lineTo(pHd.x + Math.cos(ang) * palmR * fLen, pHd.y + Math.sin(ang) * palmR * fLen);
-          ctx.stroke();
+      // Helper: Draw Wooden Chair Backrest
+      function drawChairBack() {
+        const tl = project(-46, -24, 34, cx, cy, scale, eyeOffsetX);
+        const tr = project(46, -24, 34, cx, cy, scale, eyeOffsetX);
+        const br = project(46, 84, 34, cx, cy, scale, eyeOffsetX);
+        const bl = project(-46, 84, 34, cx, cy, scale, eyeOffsetX);
+        // Back frame posts & slats
+        drawPoly([tl, tr, project(46, -10, 34, cx, cy, scale, eyeOffsetX), project(-46, -10, 34, cx, cy, scale, eyeOffsetX)], "#6b4226", "#3d2211", 1.5);
+        for (const sx of [-38, -14, 14, 38]) {
+          const topP = project(sx, -18, 34, cx, cy, scale, eyeOffsetX);
+          const botP = project(sx, 84, 34, cx, cy, scale, eyeOffsetX);
+          ctx.strokeStyle = "#5c361d";
+          ctx.lineWidth = Math.max(4, (Math.abs(sx) > 30 ? 8 : 5) * topP.s);
+          ctx.beginPath(); ctx.moveTo(topP.x, topP.y); ctx.lineTo(botP.x, botP.y); ctx.stroke();
+        }
+        // Chair Seat & 4 Legs
+        const sFL = project(-48, 84, -22, cx, cy, scale, eyeOffsetX);
+        const sFR = project(48, 84, -22, cx, cy, scale, eyeOffsetX);
+        drawPoly([bl, br, sFR, sFL], "#7c4e2e", "#3d2211", 1.5);
+        for (const [lx, lz] of [[-42, 30], [42, 30], [-42, -18], [42, -18]]) {
+          const pTop = project(lx, 84, lz, cx, cy, scale, eyeOffsetX);
+          const pBot = project(lx, 178, lz, cx, cy, scale, eyeOffsetX);
+          ctx.strokeStyle = "#4d2c17";
+          ctx.lineWidth = Math.max(4, 7 * pTop.s);
+          ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
         }
       }
-      drawHumanArm(-1);
-      drawHumanArm(1);
 
-      // 5. VIP REALISTIC STYLIZED HUMAN FACE & HEAD
-      // Delicate Ears with subtle gold earring glint
-      for (const side of [-1, 1]) {
-        const ear = project(side * 42, -104 + breathe + bodyY + nodOffset, 2, cx, cy, scale, eyeOffsetX);
-        ctx.fillStyle = "#ecc0a8";
+      // Helper: Draw Wooden Book Desk (Bàn gỗ đặt chồng sách + sách mở + tách trà sen)
+      function drawBookDesk() {
+        const yTop = 58;
+        const fl = project(-112, yTop, -118, cx, cy, scale, eyeOffsetX);
+        const fr = project(112, yTop, -118, cx, cy, scale, eyeOffsetX);
+        const br = project(112, yTop, -48, cx, cy, scale, eyeOffsetX);
+        const bl = project(-112, yTop, -48, cx, cy, scale, eyeOffsetX);
+
+        // Desk legs
+        for (const [lx, lz] of [[-102, -112], [102, -112], [-102, -54], [102, -54]]) {
+          const pT = project(lx, yTop + 6, lz, cx, cy, scale, eyeOffsetX);
+          const pB = project(lx, 178, lz, cx, cy, scale, eyeOffsetX);
+          ctx.strokeStyle = "#4a2a16";
+          ctx.lineWidth = Math.max(5, 8.5 * pT.s);
+          ctx.beginPath(); ctx.moveTo(pT.x, pT.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+        }
+
+        // Desk tabletop + front apron thickness
+        drawPoly([bl, br, fr, fl], "#8a5836", "#422411", 1.6);
+        const fl2 = project(-112, yTop + 10, -118, cx, cy, scale, eyeOffsetX);
+        const fr2 = project(112, yTop + 10, -118, cx, cy, scale, eyeOffsetX);
+        drawPoly([fl, fr, fr2, fl2], "#633c22", "#3b200f", 1.2);
+
+        // Stack of 3 Books on left side of desk (Chồng sách)
+        const books = [
+          { y: yTop - 2, h: 9, w: 38, d: 28, col: "#2d5a4c", spine: "#1b3a30" },
+          { y: yTop - 11, h: 8, w: 35, d: 26, col: "#8c2f39", spine: "#5e1c24" },
+          { y: yTop - 19, h: 7, w: 32, d: 24, col: "#3d5a80", spine: "#243752" }
+        ];
+        for (const bk of books) {
+          const bx = -74, bz = -82;
+          const b1 = project(bx - bk.w / 2, bk.y - bk.h, bz - bk.d / 2, cx, cy, scale, eyeOffsetX);
+          const b2 = project(bx + bk.w / 2, bk.y - bk.h, bz - bk.d / 2, cx, cy, scale, eyeOffsetX);
+          const b3 = project(bx + bk.w / 2, bk.y - bk.h, bz + bk.d / 2, cx, cy, scale, eyeOffsetX);
+          const b4 = project(bx - bk.w / 2, bk.y - bk.h, bz + bk.d / 2, cx, cy, scale, eyeOffsetX);
+          const bf1 = project(bx - bk.w / 2, bk.y, bz - bk.d / 2, cx, cy, scale, eyeOffsetX);
+          const bf2 = project(bx + bk.w / 2, bk.y, bz - bk.d / 2, cx, cy, scale, eyeOffsetX);
+          drawPoly([b1, b2, bf2, bf1], "#f3ead8", bk.spine, 1);
+          drawPoly([b1, b2, b3, b4], bk.col, bk.spine, 1.2);
+        }
+
+        // Open Book in the center of the desk (Cuốn sách đang mở đọc)
+        const obL = project(-26, yTop - 3, -84, cx, cy, scale, eyeOffsetX);
+        const obC = project(0, yTop - 1, -84, cx, cy, scale, eyeOffsetX);
+        const obR = project(26, yTop - 3, -84, cx, cy, scale, eyeOffsetX);
+        const obLB = project(-26, yTop - 3, -62, cx, cy, scale, eyeOffsetX);
+        const obCB = project(0, yTop - 1, -62, cx, cy, scale, eyeOffsetX);
+        const obRB = project(26, yTop - 3, -62, cx, cy, scale, eyeOffsetX);
+        drawPoly([obL, obC, obCB, obLB], "#fbf6ec", "#c4b69d", 1);
+        drawPoly([obC, obR, obRB, obCB], "#f5eedf", "#c4b69d", 1);
+
+        // Warm Lotus Teacup on right side of desk
+        const cup = project(74, yTop - 8, -82, cx, cy, scale, eyeOffsetX);
+        ctx.fillStyle = "#f2ebe1";
+        ctx.strokeStyle = "#b59d82";
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.ellipse(ear.x, ear.y, Math.max(3, 6 * ear.s), Math.max(6, 11 * ear.s), 0, 0, Math.PI * 2);
-        ctx.fill();
-        // VIP gold stud earring
-        ctx.fillStyle = style.trim;
-        ctx.beginPath();
-        ctx.arc(ear.x, ear.y + 7 * ear.s, Math.max(1.5, 2.4 * ear.s), 0, Math.PI * 2);
-        ctx.fill();
+        ctx.ellipse(cup.x, cup.y, Math.max(5, 9 * cup.s), Math.max(4, 7 * cup.s), 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
       }
 
-      // Sculpted Human Face Oval with Warm Subsurface Lighting
-      const faceGrad = ctx.createRadialGradient(
-        headC.x - hW * 0.22, headC.y - hH * 0.24, hW * 0.08,
-        headC.x, headC.y + hH * 0.1, hH * 1.15
-      );
-      faceGrad.addColorStop(0, "#ffe5d4");
-      faceGrad.addColorStop(0.55, "#f5cbb3");
-      faceGrad.addColorStop(1, "#d9a58b");
+      // Helper: Draw Seated Character (Áo bà ba tím, tóc đen dài, khuôn mặt tự nhiên, nón lá)
+      function drawCharacter() {
+        // Seated Legs (Quần lụa đen truyền thống, gập gối ngồi trên ghế)
+        for (const side of [-1, 1]) {
+          const hip = project(side * 19, 76, 4, cx, cy, scale, eyeOffsetX);
+          const knee = project(side * 22, 86, -42, cx, cy, scale, eyeOffsetX);
+          const foot = project(side * 22, 168, -46, cx, cy, scale, eyeOffsetX);
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#181822";
+          ctx.lineWidth = Math.max(10, 21 * hip.s);
+          ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(knee.x, knee.y); ctx.stroke();
+          ctx.lineWidth = Math.max(8, 16 * knee.s);
+          ctx.beginPath(); ctx.moveTo(knee.x, knee.y); ctx.lineTo(foot.x, foot.y); ctx.stroke();
+          // Traditional sandal/shoe
+          ctx.fillStyle = "#2b1c15";
+          ctx.beginPath(); ctx.ellipse(foot.x, foot.y + 4, Math.max(6, 11 * foot.s), Math.max(3, 5 * foot.s), 0, 0, Math.PI * 2); ctx.fill();
+        }
 
-      ctx.fillStyle = faceGrad;
-      ctx.beginPath();
-      ctx.moveTo(headC.x, headC.y - hH);
-      ctx.bezierCurveTo(headC.x + hW * 1.04, headC.y - hH * 0.92, headC.x + hW * 0.96, headC.y + hH * 0.28, headC.x + hW * 0.52, headC.y + hH * 0.78);
-      ctx.quadraticCurveTo(headC.x, headC.y + hH * 1.06, headC.x - hW * 0.52, headC.y + hH * 0.78);
-      ctx.bezierCurveTo(headC.x - hW * 0.96, headC.y + hH * 0.28, headC.x - hW * 1.04, headC.y - hH * 0.92, headC.x, headC.y - hH);
-      ctx.closePath();
-      ctx.fill();
+        // Head anchor
+        const headC = project(0, -86 + breathe + nod, 0, cx, cy, scale, eyeOffsetX);
+        const hW = Math.max(20, 38 * headC.s);
+        const hH = Math.max(24, 46 * headC.s);
+        const hairSway = Math.sin(state.t * 1.4) * 3.5;
 
-      // Soft peach cheek blush (enhances warmth)
-      for (const side of [-1, 1]) {
-        const ch = project(side * 22, -96 + breathe + bodyY + nodOffset, -38, cx, cy, scale, eyeOffsetX);
-        const cg = ctx.createRadialGradient(ch.x, ch.y, 1, ch.x, ch.y, Math.max(6, 14 * ch.s));
-        cg.addColorStop(0, "rgba(240, 128, 128, 0.22)");
-        cg.addColorStop(1, "transparent");
-        ctx.fillStyle = cg;
-        ctx.beginPath(); ctx.arc(ch.x, ch.y, Math.max(6, 14 * ch.s), 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Expressive Lifelike Human Eyes (Sclera, Luminous Iris, Pupil, Catchlights, Lashes & Brows)
-      const eyeClose = state.eyesClosed ? 1 : state.blinkAmt;
-      const gazeX = state.estop ? 0 : state.smoothLookX * 4.8;
-      const gazeY = state.estop ? 0 : state.smoothLookY * 3.0;
-      const browLift = state.valence * 3.5;
-
-      for (const side of [-1, 1]) {
-        const ep = project(side * 16.5, -110 + breathe + bodyY + nodOffset, -42, cx, cy, scale, eyeOffsetX);
-        const ew = Math.max(5.5, 10.5 * ep.s);
-        const eh = Math.max(1.2, 7.6 * ep.s * (1 - eyeClose * 0.95));
-
-        if (eyeClose < 0.82) {
-          // White sclera
-          ctx.fillStyle = "#ffffff";
+        // Back hair drawn BEHIND torso when facing front
+        function drawLongBackHair() {
+          const hairG = ctx.createLinearGradient(headC.x, headC.y - hH, headC.x, headC.y + hH * 2.7);
+          hairG.addColorStop(0, "#1d181e");
+          hairG.addColorStop(0.5, "#120f14");
+          hairG.addColorStop(1, "#09070b");
+          ctx.fillStyle = hairG;
           ctx.beginPath();
-          ctx.ellipse(ep.x, ep.y, ew, eh, 0, 0, Math.PI * 2);
+          ctx.moveTo(headC.x - hW * 1.06, headC.y - hH * 0.25);
+          ctx.quadraticCurveTo(headC.x - hW * 1.25 + hairSway, headC.y + hH * 1.4, headC.x - hW * 0.85 + hairSway, headC.y + hH * 2.55);
+          ctx.quadraticCurveTo(headC.x + hairSway, headC.y + hH * 2.8, headC.x + hW * 0.85 + hairSway, headC.y + hH * 2.55);
+          ctx.quadraticCurveTo(headC.x + hW * 1.25 + hairSway, headC.y + hH * 1.4, headC.x + hW * 1.06, headC.y - hH * 0.25);
+          ctx.closePath();
           ctx.fill();
 
-          // Luminous Iris
-          const ix = ep.x + gazeX * 0.45 * ep.s;
-          const iy = ep.y + gazeY * 0.45 * ep.s;
-          const ir = Math.min(ew * 0.56, eh * 0.88);
-          ctx.fillStyle = style.iris;
-          ctx.beginPath(); ctx.arc(ix, iy, Math.max(2, ir), 0, Math.PI * 2); ctx.fill();
-
-          // Dark Pupil
-          ctx.fillStyle = "#12131c";
-          ctx.beginPath(); ctx.arc(ix, iy, Math.max(1.2, ir * 0.52), 0, Math.PI * 2); ctx.fill();
-
-          // Dual Studio Catchlights (gives real soul & life!)
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath(); ctx.arc(ix - ir * 0.32, iy - ir * 0.32, Math.max(1, ir * 0.25), 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(ix + ir * 0.28, iy + ir * 0.22, Math.max(0.7, ir * 0.12), 0, Math.PI * 2); ctx.fill();
+          // Glossy silky sheen across back hair
+          ctx.strokeStyle = "rgba(255, 245, 255, 0.16)";
+          ctx.lineWidth = Math.max(2, 3.8 * headC.s);
+          ctx.beginPath();
+          ctx.arc(headC.x, headC.y + hH * 0.2, hW * 0.72, -Math.PI * 0.75, -Math.PI * 0.25);
+          ctx.stroke();
         }
 
-        // Graceful Upper Eyelash Arch
-        ctx.strokeStyle = "#1b1417";
-        ctx.lineWidth = Math.max(1.6, 2.5 * ep.s);
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(ep.x - ew * 1.05, ep.y + (eyeClose > 0.8 ? 1 : -eh * 0.1));
-        ctx.quadraticCurveTo(ep.x, ep.y + (eyeClose > 0.8 ? 3.5 * ep.s : -eh * 1.25), ep.x + ew * 1.05, ep.y + (eyeClose > 0.8 ? 1 : -eh * 0.1));
-        ctx.stroke();
+        if (!facingBack) drawLongBackHair();
 
-        // Natural Expressive Eyebrow
-        const br = project(side * 17, -123 - browLift + breathe + bodyY + nodOffset, -42, cx, cy, scale, eyeOffsetX);
-        ctx.strokeStyle = style.hairMid;
-        ctx.lineWidth = Math.max(1.6, 2.7 * br.s);
-        ctx.beginPath();
-        ctx.moveTo(br.x - ew * 0.95, br.y + (side > 0 ? 1 : 0));
-        ctx.quadraticCurveTo(br.x, br.y - 3.2 * br.s, br.x + ew * 0.95, br.y + (side < 0 ? 1 : 0));
-        ctx.stroke();
+        // Torso: Áo bà ba tím miền Tây
+        const colL = project(-18, -32 + breathe, 0, cx, cy, scale, eyeOffsetX);
+        const colR = project(18, -32 + breathe, 0, cx, cy, scale, eyeOffsetX);
+        const shL = project(-46, -20 + breathe, 2, cx, cy, scale, eyeOffsetX);
+        const shR = project(46, -20 + breathe, 2, cx, cy, scale, eyeOffsetX);
+        const wL = project(-32, 46 + breathe, 4, cx, cy, scale, eyeOffsetX);
+        const wR = project(32, 46 + breathe, 4, cx, cy, scale, eyeOffsetX);
+        const hemL = project(-38, 84 + breathe, 2, cx, cy, scale, eyeOffsetX);
+        const hemR = project(38, 84 + breathe, 2, cx, cy, scale, eyeOffsetX);
+
+        const aoGrad = ctx.createLinearGradient(cx, colL.y, cx, hemL.y);
+        aoGrad.addColorStop(0, dress.top);
+        aoGrad.addColorStop(0.5, dress.mid);
+        aoGrad.addColorStop(1, dress.dark);
+        drawPoly([colL, colR, shR, wR, hemR, hemL, wL, shL], aoGrad, "rgba(255,255,255,0.12)", 1.2);
+
+        // Front-only Ao Ba Ba embroidery & traditional buttons (HIDDEN when turned around!)
+        if (!facingBack) {
+          // Center button placket
+          const bTop = project(0, -28 + breathe, -16, cx, cy, scale, eyeOffsetX);
+          const bBot = project(0, 62 + breathe, -16, cx, cy, scale, eyeOffsetX);
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(bTop.x, bTop.y); ctx.lineTo(bBot.x, bBot.y); ctx.stroke();
+
+          // Delicate pink-white embroidered blossoms on chest (matching reference photo!)
+          const blossoms = [
+            [-14, 0, -17, 6.2],
+            [-6, 18, -17, 7.2],
+            [-18, 28, -17, 5.2],
+            [-10, 38, -17, 4.5]
+          ];
+          for (const [fx, fy, fz, fr] of blossoms) {
+            const fp = project(fx, fy + breathe, fz, cx, cy, scale, eyeOffsetX);
+            const r = Math.max(2.5, fr * fp.s);
+            ctx.fillStyle = dress.flower;
+            for (let p = 0; p < 5; p++) {
+              const a = (p / 5) * Math.PI * 2;
+              ctx.beginPath(); ctx.arc(fp.x + Math.cos(a) * r * 0.65, fp.y + Math.sin(a) * r * 0.65, r * 0.48, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = dress.center;
+            ctx.beginPath(); ctx.arc(fp.x, fp.y, r * 0.36, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Natural Human Neck
+        const nkTop = project(0, -50 + breathe + nod * 0.4, 0, cx, cy, scale, eyeOffsetX);
+        const nkBot = project(0, -28 + breathe, 0, cx, cy, scale, eyeOffsetX);
+        ctx.strokeStyle = "#f2c6ae";
+        ctx.lineWidth = Math.max(8, 18 * nkTop.s);
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(nkBot.x, nkBot.y); ctx.lineTo(nkTop.x, nkTop.y); ctx.stroke();
+
+        // Arms: Right arm gently rests near desk or waves/touches conical hat brim; Left rests on desk
+        function drawArm(side) {
+          const isRight = side > 0;
+          const wb = isRight ? state.waveBlend : 0;
+          const waveOsc = (!state.estop && wb > 0.05) ? Math.sin(state.t * 7.5) * 20 * wb : 0;
+          const pSh = project(side * 45, -18 + breathe, 2, cx, cy, scale, eyeOffsetX);
+          const pEl = project(side * lerp(58, 76, wb), lerp(28, -18, wb) + breathe, lerp(-14, -18, wb), cx, cy, scale, eyeOffsetX);
+          const pHd = project(side * lerp(42, 72, wb) + waveOsc, lerp(52, -74, wb) + breathe, lerp(-56, -30, wb), cx, cy, scale, eyeOffsetX);
+
+          ctx.lineCap = "round";
+          ctx.strokeStyle = dress.mid;
+          ctx.lineWidth = Math.max(8, 16 * pSh.s);
+          ctx.beginPath(); ctx.moveTo(pSh.x, pSh.y); ctx.lineTo(pEl.x, pEl.y); ctx.lineTo(pHd.x, pHd.y); ctx.stroke();
+
+          // Warm skin hand & 5 slender fingers
+          const palmR = Math.max(4.5, 9 * pHd.s);
+          ctx.fillStyle = "#f7d1bc";
+          ctx.beginPath(); ctx.arc(pHd.x, pHd.y, palmR, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#f2c5aa";
+          ctx.lineWidth = Math.max(1.6, 2.5 * pHd.s);
+          const dir = wb > 0.4 ? -Math.PI / 2 : 0.4 * side;
+          for (let f = -2; f <= 2; f++) {
+            const a = dir + f * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(pHd.x + Math.cos(a) * palmR * 0.5, pHd.y + Math.sin(a) * palmR * 0.5);
+            ctx.lineTo(pHd.x + Math.cos(a) * palmR * 1.75, pHd.y + Math.sin(a) * palmR * 1.75);
+            ctx.stroke();
+          }
+        }
+        drawArm(-1);
+        drawArm(1);
+
+        // HEAD: STRICT 3D BACK vs FRONT RENDERING (Fixes face-dragging bug!)
+        if (facingBack) {
+          // Turned away (> 85°): Draw ONLY back of cranium & full flowing dark hair — NO FACE!
+          drawLongBackHair();
+          ctx.fillStyle = "#151117";
+          ctx.beginPath();
+          ctx.ellipse(headC.x, headC.y - hH * 0.05, hW * 1.04, hH * 1.05, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,245,255,0.18)";
+          ctx.lineWidth = Math.max(2, 3.5 * headC.s);
+          ctx.beginPath();
+          ctx.arc(headC.x, headC.y - hH * 0.35, hW * 0.72, -Math.PI * 0.8, -Math.PI * 0.2);
+          ctx.stroke();
+        } else {
+          // Front or comfortable 3/4 side angle: Draw ears, natural face, and 3D-projected features
+          for (const side of [-1, 1]) {
+            const ear = project(side * 36, -84 + breathe + nod, 2, cx, cy, scale, eyeOffsetX);
+            ctx.fillStyle = "#edc1a8";
+            ctx.beginPath(); ctx.ellipse(ear.x, ear.y, Math.max(2.5, 5 * ear.s), Math.max(5, 9 * ear.s), 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ecc67a";
+            ctx.beginPath(); ctx.arc(ear.x, ear.y + 6 * ear.s, Math.max(1.3, 2 * ear.s), 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Natural glowing face oval
+          const fGrad = ctx.createRadialGradient(headC.x - hW * 0.2, headC.y - hH * 0.2, hW * 0.1, headC.x, headC.y, hH * 1.15);
+          fGrad.addColorStop(0, "#ffe9dc");
+          fGrad.addColorStop(0.55, "#f7cfb9");
+          fGrad.addColorStop(1, "#dfa98e");
+          ctx.fillStyle = fGrad;
+          ctx.beginPath();
+          ctx.moveTo(headC.x, headC.y - hH);
+          ctx.bezierCurveTo(headC.x + hW * 1.03, headC.y - hH * 0.9, headC.x + hW * 0.95, headC.y + hH * 0.3, headC.x + hW * 0.5, headC.y + hH * 0.78);
+          ctx.quadraticCurveTo(headC.x, headC.y + hH * 1.04, headC.x - hW * 0.5, headC.y + hH * 0.78);
+          ctx.bezierCurveTo(headC.x - hW * 0.95, headC.y + hH * 0.3, headC.x - hW * 1.03, headC.y - hH * 0.9, headC.x, headC.y - hH);
+          ctx.closePath();
+          ctx.fill();
+
+          // Soft rosy cheeks (projected on 3D face sphere)
+          const featScaleX = Math.max(0.35, facingFront);
+          for (const side of [-1, 1]) {
+            const ch = project(side * 19, -76 + breathe + nod, -32, cx, cy, scale, eyeOffsetX);
+            if (ch.z > headC.z + 4) continue; // cull far-side cheek when turned sharply
+            const cg = ctx.createRadialGradient(ch.x, ch.y, 1, ch.x, ch.y, Math.max(5, 12 * ch.s));
+            cg.addColorStop(0, "rgba(242, 120, 132, 0.26)");
+            cg.addColorStop(1, "transparent");
+            ctx.fillStyle = cg;
+            ctx.beginPath(); ctx.arc(ch.x, ch.y, Math.max(5, 12 * ch.s), 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Expressive Asian-Vietnamese Eyes (depth-culled naturally on profile turns)
+          const eyeClose = state.eyesClosed ? 1 : state.blinkAmt;
+          const gazeX = state.estop ? 0 : state.smoothLookX * 3.8;
+          const gazeY = state.estop ? 0 : state.smoothLookY * 2.4;
+          const browLift = state.valence * 2.8;
+
+          for (const side of [-1, 1]) {
+            const ep = project(side * 14.5, -88 + breathe + nod, -36, cx, cy, scale, eyeOffsetX);
+            if (ep.z > headC.z + 2) continue; // comfortable side profile culling
+            const ew = Math.max(4, 9.2 * ep.s * featScaleX);
+            const eh = Math.max(1.2, 6.4 * ep.s * (1 - eyeClose * 0.95));
+
+            if (eyeClose < 0.82) {
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath(); ctx.ellipse(ep.x, ep.y, ew, eh, 0, 0, Math.PI * 2); ctx.fill();
+
+              const ix = ep.x + gazeX * 0.4 * ep.s * featScaleX;
+              const iy = ep.y + gazeY * 0.4 * ep.s;
+              const ir = Math.min(ew * 0.62, eh * 0.88);
+              ctx.fillStyle = "#2b1d18";
+              ctx.beginPath(); ctx.arc(ix, iy, Math.max(1.8, ir), 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#0b080a";
+              ctx.beginPath(); ctx.arc(ix, iy, Math.max(1.0, ir * 0.5), 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.beginPath(); ctx.arc(ix - ir * 0.3, iy - ir * 0.3, Math.max(0.9, ir * 0.28), 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Soft eyelashes & eyebrows
+            ctx.strokeStyle = "#1a1316";
+            ctx.lineWidth = Math.max(1.5, 2.3 * ep.s);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(ep.x - ew * 1.04, ep.y + (eyeClose > 0.8 ? 1 : -eh * 0.08));
+            ctx.quadraticCurveTo(ep.x, ep.y + (eyeClose > 0.8 ? 3 * ep.s : -eh * 1.25), ep.x + ew * 1.04, ep.y + (eyeClose > 0.8 ? 1 : -eh * 0.08));
+            ctx.stroke();
+
+            const br = project(side * 15, -100 - browLift + breathe + nod, -36, cx, cy, scale, eyeOffsetX);
+            ctx.strokeStyle = "#221a1e";
+            ctx.lineWidth = Math.max(1.4, 2.2 * br.s);
+            ctx.beginPath();
+            ctx.moveTo(br.x - ew * 0.92, br.y + 1);
+            ctx.quadraticCurveTo(br.x, br.y - 2.6 * br.s, br.x + ew * 0.92, br.y + 1);
+            ctx.stroke();
+          }
+
+          // Nose & Warm Bright Smile / Lip-Sync
+          const nose = project(0, -76 + breathe + nod, -40, cx, cy, scale, eyeOffsetX);
+          ctx.strokeStyle = "rgba(176, 118, 96, 0.55)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(nose.x - 2.5 * nose.s * featScaleX, nose.y);
+          ctx.quadraticCurveTo(nose.x, nose.y + 2.8 * nose.s, nose.x + 2.5 * nose.s * featScaleX, nose.y);
+          ctx.stroke();
+
+          const mp = project(0, -63 + breathe + nod, -38, cx, cy, scale, eyeOffsetX);
+          const mw = Math.max(6, 13.5 * mp.s * featScaleX);
+          const mh = Math.max(1.2, 9.2 * mp.s * state.mouthOpen);
+          if (state.mouthOpen > 0.08) {
+            ctx.fillStyle = "#66202e";
+            ctx.strokeStyle = "#e05a6b";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.ellipse(mp.x, mp.y, mw, mh, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(255, 252, 250, 0.94)";
+            ctx.beginPath(); ctx.roundRect(mp.x - mw * 0.62, mp.y - mh * 0.78, mw * 1.24, Math.min(3.5, mh * 0.48), 2); ctx.fill();
+          } else {
+            // Warm radiant smile like reference photo!
+            const smile = Math.max(0.2, state.valence) * 6.2 * mp.s;
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#d95365";
+            ctx.lineWidth = Math.max(1.8, 2.8 * mp.s);
+            ctx.beginPath();
+            ctx.moveTo(mp.x - mw * 0.9, mp.y);
+            ctx.quadraticCurveTo(mp.x, mp.y + smile * 1.15, mp.x + mw * 0.9, mp.y);
+            ctx.quadraticCurveTo(mp.x, mp.y + smile * 0.22, mp.x - mw * 0.9, mp.y);
+            ctx.fill(); ctx.stroke();
+          }
+
+          // Natural Soft Wispy Bangs framing forehead
+          ctx.fillStyle = "#161218";
+          ctx.beginPath();
+          ctx.moveTo(headC.x - hW * 1.04, headC.y - hH * 0.08);
+          ctx.bezierCurveTo(headC.x - hW * 1.1, headC.y - hH * 1.2, headC.x + hW * 1.1, headC.y - hH * 1.2, headC.x + hW * 1.04, headC.y - hH * 0.08);
+          ctx.quadraticCurveTo(headC.x + hW * 0.65, headC.y - hH * 0.56, headC.x + hW * 0.15, headC.y - hH * 0.52);
+          ctx.quadraticCurveTo(headC.x - hW * 0.3, headC.y - hH * 0.44, headC.x - hW * 0.75, headC.y - hH * 0.58);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 3D VIETNAMESE CONICAL HAT (NÓN LÁ) + PURPLE SILK RIBBON STRAP & BOWS (Like reference photo!)
+        if (state.wearHat) {
+          const hatApex = project(0, -162 + breathe + nod, 6, cx, cy, scale, eyeOffsetX);
+          const rimY = -114 + breathe + nod;
+          const rimR = 86;
+          const rimPts = [];
+          for (let i = 0; i <= 32; i++) {
+            const a = (i / 32) * Math.PI * 2;
+            rimPts.push(project(Math.cos(a) * rimR, rimY, Math.sin(a) * rimR + 6, cx, cy, scale, eyeOffsetX));
+          }
+
+          // Purple silk chin ribbon (visible when facing front)
+          if (!facingBack) {
+            const ribL = project(-44, -96 + breathe + nod, -8, cx, cy, scale, eyeOffsetX);
+            const ribC = project(0, -48 + breathe + nod, -26, cx, cy, scale, eyeOffsetX);
+            const ribR = project(44, -96 + breathe + nod, -8, cx, cy, scale, eyeOffsetX);
+            ctx.strokeStyle = dress.ribbon;
+            ctx.lineWidth = Math.max(3, 5.2 * ribC.s);
+            ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(ribL.x, ribL.y); ctx.quadraticCurveTo(ribC.x, ribC.y, ribR.x, ribR.y); ctx.stroke();
+            // Cute purple ribbon bow on left inner rim
+            ctx.fillStyle = dress.ribbon;
+            ctx.beginPath(); ctx.ellipse(ribL.x - 4, ribL.y + 4, 7 * ribL.s, 4.5 * ribL.s, -0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(ribL.x + 5, ribL.y + 6, 7 * ribL.s, 4.5 * ribL.s, 0.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Woven Straw Cone Outer Surface
+          const coneGrad = ctx.createLinearGradient(hatApex.x, hatApex.y, hatApex.x, rimPts[8].y);
+          coneGrad.addColorStop(0, "#f5e3ba");
+          coneGrad.addColorStop(0.55, "#d8b473");
+          coneGrad.addColorStop(1, "#a87e42");
+          ctx.fillStyle = coneGrad;
+          ctx.strokeStyle = "#8a622e";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(hatApex.x, hatApex.y);
+          // Outer silhouette left-to-right arc
+          let minX = rimPts[0], maxX = rimPts[0];
+          for (const p of rimPts) {
+            if (p.x < minX.x) minX = p;
+            if (p.x > maxX.x) maxX = p;
+          }
+          ctx.lineTo(minX.x, minX.y);
+          ctx.quadraticCurveTo(headC.x, minX.y - 16 * headC.s, maxX.x, maxX.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Bamboo rib rings along the conical hat
+          ctx.strokeStyle = "rgba(122, 86, 38, 0.45)";
+          ctx.lineWidth = 1;
+          for (const frac of [0.32, 0.56, 0.78]) {
+            const lx = lerp(hatApex.x, minX.x, frac), ly = lerp(hatApex.y, minX.y, frac);
+            const rx = lerp(hatApex.x, maxX.x, frac), ry = lerp(hatApex.y, maxX.y, frac);
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.quadraticCurveTo(headC.x, ly - 10 * frac * headC.s, rx, ry); ctx.stroke();
+          }
+        }
       }
 
-      // Delicate Nose Bridge & Tip
-      const nose = project(0, -96 + breathe + bodyY + nodOffset, -46, cx, cy, scale, eyeOffsetX);
-      ctx.strokeStyle = "rgba(180, 122, 98, 0.55)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(nose.x - 3 * nose.s, nose.y);
-      ctx.quadraticCurveTo(nose.x, nose.y + 3.2 * nose.s, nose.x + 3 * nose.s, nose.y);
-      ctx.stroke();
-
-      // Natural Sculpted Rose Lips & Smooth Speech Lip-Sync
-      const mp = project(0, -81 + breathe + bodyY + nodOffset, -44, cx, cy, scale, eyeOffsetX);
-      const mw = Math.max(7, 15 * mp.s);
-      const mh = Math.max(1.2, 10.5 * mp.s * state.mouthOpen);
-
-      if (state.mouthOpen > 0.08) {
-        // Open speaking mouth with warm inner tone & subtle upper teeth
-        ctx.fillStyle = "#5c222d";
-        ctx.strokeStyle = "#d97a7e";
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.ellipse(mp.x, mp.y, mw, mh, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "rgba(255, 250, 248, 0.88)";
-        ctx.beginPath();
-        ctx.roundRect(mp.x - mw * 0.62, mp.y - mh * 0.78, mw * 1.24, Math.min(3.5, mh * 0.45), 2);
-        ctx.fill();
-      } else {
-        // Natural resting / smiling sculpted lips
-        const smile = state.valence * 5.8 * mp.s;
-        ctx.strokeStyle = "#c96870";
-        ctx.lineWidth = Math.max(2, 3.2 * mp.s);
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(mp.x - mw * 0.88, mp.y);
-        ctx.quadraticCurveTo(mp.x, mp.y + smile, mp.x + mw * 0.88, mp.y);
-        ctx.stroke();
-      }
-
-      // 6. STYLISH LAYERED FRONT HAIR & GLOSSY SHEEN ARC
-      ctx.fillStyle = hairGrad;
-      ctx.beginPath();
-      ctx.moveTo(headC.x - hW * 1.08, headC.y - hH * 0.1);
-      ctx.bezierCurveTo(headC.x - hW * 1.15, headC.y - hH * 1.28, headC.x + hW * 1.15, headC.y - hH * 1.28, headC.x + hW * 1.08, headC.y - hH * 0.1);
-      // Graceful side-swept bangs framing forehead
-      ctx.quadraticCurveTo(headC.x + hW * 0.72, headC.y - hH * 0.56, headC.x + hW * 0.25, headC.y - hH * 0.52);
-      ctx.quadraticCurveTo(headC.x - hW * 0.22, headC.y - hH * 0.42, headC.x - hW * 0.78, headC.y - hH * 0.55);
-      ctx.closePath();
-      ctx.fill();
-
-      // Glossy studio hair highlight arc
-      ctx.strokeStyle = "rgba(255, 248, 235, 0.24)";
-      ctx.lineWidth = Math.max(2, 4 * headC.s);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.arc(headC.x, headC.y - hH * 0.45, hW * 0.74, -Math.PI * 0.78, -Math.PI * 0.22);
-      ctx.stroke();
+      // DEPTH-SORTED ORDER: Chair Back, Character, Book Desk (back-to-front by Z!)
+      const items = [
+        { z: project(0, 30, 34, cx, cy, scale, eyeOffsetX).z, draw: drawChairBack },
+        { z: project(0, 0, 0, cx, cy, scale, eyeOffsetX).z, draw: drawCharacter },
+        { z: project(0, 60, -84, cx, cy, scale, eyeOffsetX).z, draw: drawBookDesk }
+      ];
+      items.sort((a, b) => b.z - a.z);
+      for (const it of items) it.draw();
 
       ctx.restore();
     }
@@ -1274,12 +1262,10 @@
       state.yaw = lerp(state.yaw, state.targetYaw, Math.min(1, dt * 10));
       state.pitch = lerp(state.pitch, state.targetPitch, Math.min(1, dt * 10));
       const dLookX = state.thinking ? 0.5 : state.lookX;
-      const dLookY = state.thinking ? -0.42 : state.lookY;
+      const dLookY = state.thinking ? -0.4 : state.lookY;
       state.smoothLookX = lerp(state.smoothLookX, dLookX, Math.min(1, dt * 8));
       state.smoothLookY = lerp(state.smoothLookY, dLookY, Math.min(1, dt * 8));
       state.waveBlend = lerp(state.waveBlend, (state.waving && !state.estop) ? 1 : 0, Math.min(1, dt * 7));
-      state.walkBlend = lerp(state.walkBlend, (state.walking && !state.estop) ? 1 : 0, Math.min(1, dt * 6));
-      state.fistBlend = lerp(state.fistBlend, state.fistsClosed ? 1 : 0, Math.min(1, dt * 9));
       state.valence = lerp(state.valence, state.targetValence, Math.min(1, dt * 4));
       state.arousal = lerp(state.arousal, state.targetArousal, Math.min(1, dt * 4));
 
@@ -1311,10 +1297,10 @@
         drawAvatarViewport(0, canvas.width, canvas.height, 0);
       }
 
-      const eyeLbl = state.eyesClosed ? "CLOSED" : (state.blinkAmt > 0.4 ? "BLINK" : "OPEN");
-      const handLbl = state.estop ? "LOCKED" : (state.waving ? "WAVING" : (state.fistsClosed ? "FIST" : "OPEN"));
-      const legLbl = state.estop ? "LOCKED" : (state.walking ? "WALKING" : "STANCE");
-      rigTelemetry.textContent = `Eyes: ${eyeLbl} • Mouth: ${Math.round(state.mouthOpen * 100)}% • Hands: ${handLbl} • Legs: ${legLbl}`;
+      const cosY = Math.cos(state.yaw);
+      const viewLbl = cosY <= 0.08 ? "SAU LƯNG (TÓC)" : (cosY < 0.78 ? (Math.sin(state.yaw) > 0 ? "NGHIÊNG PHẢI" : "NGHIÊNG TRÁI") : "CHÍNH DIỆN");
+      const eyeLbl = state.eyesClosed ? "NHẮM" : (state.blinkAmt > 0.4 ? "CHỚP" : "MỞ");
+      rigTelemetry.textContent = `Góc nhìn: ${viewLbl} • Mắt: ${eyeLbl} • Miệng: ${Math.round(state.mouthOpen * 100)}%`;
       hudOverlay.textContent = `E_BANK: ${state.unitCount} .dcog | A_BANK: V=${state.valence >= 0 ? "+" : ""}${state.valence.toFixed(2)} R=${state.arousal.toFixed(2)}`;
       requestAnimationFrame(tick);
     }
@@ -1336,15 +1322,10 @@
       state.waving = !state.waving;
       e.target.classList.toggle("active", state.waving);
     };
-    document.getElementById("btnFist").onclick = (e) => {
-      if (state.estop) return;
-      state.fistsClosed = !state.fistsClosed;
-      e.target.classList.toggle("active", state.fistsClosed);
-    };
-    document.getElementById("btnWalk").onclick = (e) => {
-      if (state.estop) return;
-      state.walking = !state.walking;
-      e.target.classList.toggle("active", state.walking);
+    document.getElementById("btnHat").onclick = (e) => {
+      state.wearHat = !state.wearHat;
+      e.target.classList.toggle("active", state.wearHat);
+      e.target.textContent = state.wearHat ? "Nón lá: BẬT" : "Nón lá: TẮT";
     };
     document.getElementById("btnAutoBlink").onclick = (e) => {
       state.autoBlink = !state.autoBlink;
@@ -1355,7 +1336,7 @@
       e.target.classList.toggle("active", state.vrStereo);
     };
     document.getElementById("resetCamBtn").onclick = () => {
-      state.targetYaw = 0.12; state.targetPitch = 0.03;
+      state.targetYaw = 0.08; state.targetPitch = 0.04;
     };
 
     document.querySelectorAll(".outfit-btn").forEach((b) => {
@@ -1363,6 +1344,13 @@
         document.querySelectorAll(".outfit-btn").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         state.outfit = b.dataset.outfit;
+      };
+    });
+    document.querySelectorAll(".scene-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".scene-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        state.scene = b.dataset.scene;
       };
     });
     document.querySelectorAll(".cam-preset").forEach((b) => {
@@ -1375,20 +1363,16 @@
     // Subtitle + Speech Sync
     let subtitleTimer = null;
     function showSubtitle(text, thought, lang) {
-      subtitleSpeaker.textContent = `DOTS V3 • ${lang.toUpperCase()}`;
+      subtitleSpeaker.textContent = `DOTS MIỀN TÂY • ${lang.toUpperCase()}`;
       subtitleThought.textContent = thought ? `Suy nghĩ nội tâm: ${thought}` : "";
       if (subtitleTimer) clearInterval(subtitleTimer);
-      // Smooth word-by-word cinematic subtitle reveal
       const words = text.split(/\s+/);
       let idx = 0;
       subtitleText.textContent = "";
       subtitleTimer = setInterval(() => {
         idx += 2;
         subtitleText.textContent = words.slice(0, idx).join(" ");
-        if (idx >= words.length) {
-          clearInterval(subtitleTimer);
-          subtitleTimer = null;
-        }
+        if (idx >= words.length) { clearInterval(subtitleTimer); subtitleTimer = null; }
       }, 65);
     }
 
@@ -1404,35 +1388,19 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = lang;
-        utter.onstart = () => {
-          state.speaking = true;
-          subtitleBox.classList.add("speaking");
-        };
-        utter.onend = () => {
-          state.speaking = false;
-          state.targetMouth = 0;
-          subtitleBox.classList.remove("speaking");
-        };
-        utter.onerror = () => {
-          state.speaking = false;
-          subtitleBox.classList.remove("speaking");
-        };
+        utter.onstart = () => { state.speaking = true; subtitleBox.classList.add("speaking"); };
+        utter.onend = () => { state.speaking = false; state.targetMouth = 0; subtitleBox.classList.remove("speaking"); };
+        utter.onerror = () => { state.speaking = false; subtitleBox.classList.remove("speaking"); };
         window.speechSynthesis.speak(utter);
       } else {
-        state.speaking = true;
-        subtitleBox.classList.add("speaking");
-        setTimeout(() => {
-          state.speaking = false;
-          state.targetMouth = 0;
-          subtitleBox.classList.remove("speaking");
-        }, 3600);
+        state.speaking = true; subtitleBox.classList.add("speaking");
+        setTimeout(() => { state.speaking = false; state.targetMouth = 0; subtitleBox.classList.remove("speaking"); }, 3600);
       }
     }
     document.getElementById("btnSpeak").onclick = () => {
       speakUtterance(speechText.value.trim(), langSelect.value, "Phát âm đa ngôn ngữ theo yêu cầu Manager");
     };
 
-    // Render Persistent SQLite Memories
     function renderMemories(mems) {
       memCountTag.textContent = `${mems.length} ký ức`;
       if (!mems.length) {
@@ -1452,8 +1420,7 @@
         const body = document.createElement("div");
         body.style.color = "var(--text-2)";
         body.textContent = m.content;
-        item.appendChild(top);
-        item.appendChild(body);
+        item.appendChild(top); item.appendChild(body);
         memoryList.appendChild(item);
       });
     }
@@ -1467,7 +1434,7 @@
       document.getElementById("valR").textContent = state.targetArousal.toFixed(2);
     }
 
-    // Live Bridge + V3 /api/chat & /api/memories
+    // Live Bridge + V3 /api/chat & /api/memories + Governed Mic
     let liveConnected = false;
     const govQueue = document.getElementById("govQueue");
     const cmdQueue = document.getElementById("cmdQueue");
@@ -1512,37 +1479,34 @@
           thinkTag.textContent = t.source_engine;
           if (t.affect) setAffectSmooth(t.affect.V, t.affect.R);
           if (t.gesture === "wave") { state.waving = true; setTimeout(() => { state.waving = false; }, 1900); }
-          if (t.gesture === "walk") { state.walking = !state.walking; document.getElementById("btnWalk").classList.toggle("active", state.walking); }
           if (t.gesture === "nod") { state.nodTimer = 0.7; }
           if (res.memories) renderMemories(res.memories);
           if (res.state) applyLiveState(res.state);
           speakUtterance(t.reply, langSelect.value, t.thought);
-          logEvent(`V3 Chat [${t.source_engine}] recalled=${(t.memories_recalled || []).length}`);
           return;
         }
       }
 
-      // Offline standalone fallback with in-memory recall
       setTimeout(() => {
         state.thinking = false;
         thinkTag.textContent = "Standalone R0/R1";
         let reply = "";
-        let thought = "Suy luận cục bộ R0/R1 (khởi chạy avatar_bridge.py để lưu SQLite vĩnh viễn).";
+        const thought = "Suy luận cục bộ R0/R1 (khởi chạy avatar_bridge.py để lưu SQLite vĩnh viễn).";
         if (/hãy nhớ|tên tôi là|remember/i.test(msg)) {
           localFallbackMemories.unshift({ memory_class: "semantic", important: true, content: msg });
           renderMemories(localFallbackMemories);
-          setAffectSmooth(0.78, 0.52);
+          setAffectSmooth(0.82, 0.50);
           state.waving = true; setTimeout(() => { state.waving = false; }, 1600);
-          reply = `Tôi đã ghi nhớ: "${msg}".`;
+          reply = `Em đã ghi nhớ: "${msg}".`;
         } else if (/nhớ gì|ký ức|tên tôi/i.test(msg)) {
           reply = localFallbackMemories.length
-            ? `Tôi đang nhớ: ${localFallbackMemories.map((m) => m.content).join("; ")}.`
-            : "Hiện tôi chưa có ký ức nào. Bạn hãy nói 'Hãy nhớ ...' để tôi lưu nhé!";
+            ? `Em đang nhớ: ${localFallbackMemories.map((m) => m.content).join("; ")}.`
+            : "Hiện em chưa có ký ức nào. Anh hãy nói 'Hãy nhớ ...' để em lưu nhé!";
         } else {
           localFallbackMemories.unshift({ memory_class: "episodic", important: false, content: `User: ${msg}` });
           renderMemories(localFallbackMemories);
           state.nodTimer = 0.6;
-          reply = `Tôi đã suy nghĩ về "${msg}" và lưu vào ký ức phiên làm việc.`;
+          reply = `Em đã suy nghĩ về "${msg}" và lưu vào ký ức hội thoại.`;
         }
         speakUtterance(reply, langSelect.value, thought);
       }, 420);
@@ -1550,48 +1514,33 @@
 
     document.getElementById("btnAskDots").onclick = () => askDots();
     chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") askDots(); });
-    document.querySelectorAll(".quick-prompt").forEach((b) => {
-      b.onclick = () => askDots(b.dataset.q);
-    });
+    document.querySelectorAll(".quick-prompt").forEach((b) => { b.onclick = () => askDots(b.dataset.q); });
 
     // Governed 2-Way Voice Microphone Input (OFF by default — Governance Principle #6)
     const btnMic = document.getElementById("btnMic");
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let micActive = false;
+    let recognition = null, micActive = false;
     btnMic.onclick = () => {
       if (state.estop) return logEvent("BLOCKED: Mic denied under Emergency Stop");
       if (!SpeechRec) {
         showSubtitle("Trình duyệt hiện tại chưa hỗ trợ Web Speech Recognition. Hãy dùng Chrome/Edge hoặc gõ câu hỏi trực tiếp.", "Fallback nhập văn bản an toàn", langSelect.value);
         return;
       }
-      if (micActive && recognition) {
-        recognition.stop();
-        return;
-      }
+      if (micActive && recognition) { recognition.stop(); return; }
       recognition = new SpeechRec();
       recognition.lang = langSelect.value;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
       recognition.onstart = () => {
-        micActive = true;
-        btnMic.textContent = "MIC: ĐANG THU...";
-        btnMic.classList.add("danger");
+        micActive = true; btnMic.textContent = "MIC: ĐANG THU..."; btnMic.classList.add("danger");
         thinkTag.textContent = "Đang nghe Micro...";
-        logEvent(`Mic enabled explicitly by user [${langSelect.value}]`);
       };
       recognition.onresult = (ev) => {
         const transcript = ev.results[0][0].transcript;
-        chatInput.value = transcript;
-        askDots(transcript);
-      };
-      recognition.onerror = (ev) => {
-        logEvent(`Mic error: ${ev.error}`);
+        chatInput.value = transcript; askDots(transcript);
       };
       recognition.onend = () => {
-        micActive = false;
-        btnMic.textContent = "Micro: TẮT";
-        btnMic.classList.remove("danger");
+        micActive = false; btnMic.textContent = "Micro: TẮT"; btnMic.classList.remove("danger");
         thinkTag.textContent = "CNS V3 • R0/R1";
       };
       recognition.start();
@@ -1607,8 +1556,7 @@
       }
       state.estop = !state.estop;
       if (state.estop && "speechSynthesis" in window) window.speechSynthesis.cancel();
-      state.speaking = false;
-      state.waving = false;
+      state.speaking = false; state.waving = false;
       statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "CNS ONLINE • SELF-THINKING";
       statusPill.classList.toggle("danger", state.estop);
       brandDot.classList.toggle("danger", state.estop);
@@ -1618,73 +1566,54 @@
     function applyLiveState(s) {
       liveConnected = true;
       state.estop = Boolean(s.emergency_stopped);
-      state.unitCount = s.unit_count || 26;
+      state.unitCount = s.unit_count || 27;
       unitPill.textContent = `DCL V3 • ${s.unit_count} Units • ${s.total_ops} Ops`;
       liveModeTag.textContent = `LIVE • ${s.proposals.length} Proposals`;
       cmdCountTag.textContent = `${(s.commands || []).length} staged`;
       auditTag.textContent = s.audit_integrity ? `SQLite SHA-256 OK (${s.audit_count})` : "AUDIT TAMPERED!";
-      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "DCVM LIVE • SELF-THINKING";
+      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "DCVM/3.0 LIVE • SELF-THINKING";
       statusPill.classList.toggle("danger", state.estop);
       brandDot.classList.toggle("danger", state.estop);
       document.getElementById("estopBtn").textContent = state.estop ? "REBOOT MESH" : "EMERGENCY STOP";
 
       govQueue.innerHTML = "";
       s.proposals.slice(0, 8).forEach((p) => {
-        const item = document.createElement("div");
-        item.className = "queue-item";
-        const top = document.createElement("div");
-        top.className = "queue-item-top";
+        const item = document.createElement("div"); item.className = "queue-item";
+        const top = document.createElement("div"); top.className = "queue-item-top";
         const badge = document.createElement("span");
         badge.className = "badge" + (p.status === "PLANNABLE" ? " ok" : (p.status === "REJECTED" ? " danger" : ""));
         badge.textContent = `${p.risk_class} • ${p.status}`;
         top.appendChild(badge);
-
         if (p.status === "PROPOSED") {
-          const acts = document.createElement("span");
-          acts.style.cssText = "display:flex; gap:5px;";
-          const bOk = document.createElement("button");
-          bOk.textContent = "Duyệt"; bOk.className = "sm ok";
+          const acts = document.createElement("span"); acts.style.cssText = "display:flex; gap:5px;";
+          const bOk = document.createElement("button"); bOk.textContent = "Duyệt"; bOk.className = "sm ok";
           bOk.onclick = async () => {
             const res = await postApi("/api/proposals/approve", { goal_id: p.goal_id });
-            if (res && res.state) {
-              state.waving = true; setTimeout(() => { state.waving = false; }, 1600);
-              applyLiveState(res.state);
-            }
+            if (res && res.state) { state.waving = true; setTimeout(() => { state.waving = false; }, 1600); applyLiveState(res.state); }
           };
-          const bNo = document.createElement("button");
-          bNo.textContent = "Từ chối"; bNo.className = "sm danger";
+          const bNo = document.createElement("button"); bNo.textContent = "Từ chối"; bNo.className = "sm danger";
           bNo.onclick = async () => {
             const res = await postApi("/api/proposals/reject", { goal_id: p.goal_id });
             if (res && res.state) applyLiveState(res.state);
           };
-          acts.appendChild(bOk); acts.appendChild(bNo);
-          top.appendChild(acts);
+          acts.appendChild(bOk); acts.appendChild(bNo); top.appendChild(acts);
         }
-
-        const desc = document.createElement("div");
-        desc.style.color = "var(--text-2)";
-        desc.textContent = p.desired_outcome;
-        item.appendChild(top); item.appendChild(desc);
-        govQueue.appendChild(item);
+        const desc = document.createElement("div"); desc.style.color = "var(--text-2)"; desc.textContent = p.desired_outcome;
+        item.appendChild(top); item.appendChild(desc); govQueue.appendChild(item);
       });
 
       cmdQueue.innerHTML = "";
       (s.commands || []).slice(0, 6).forEach((c) => {
-        const item = document.createElement("div");
-        item.className = "queue-item";
-        const top = document.createElement("div");
-        top.className = "queue-item-top";
-        const label = document.createElement("span");
-        label.className = "badge";
+        const item = document.createElement("div"); item.className = "queue-item";
+        const top = document.createElement("div"); top.className = "queue-item-top";
+        const label = document.createElement("span"); label.className = "badge";
         label.textContent = `${c.risk_class} • ${c.command_type || c.action || "cmd"}`;
-        const runBtn = document.createElement("button");
-        runBtn.className = "sm ok"; runBtn.textContent = "Thực thi";
+        const runBtn = document.createElement("button"); runBtn.className = "sm ok"; runBtn.textContent = "Thực thi";
         runBtn.onclick = async () => {
           const res = await postApi("/api/commands/execute", { command_id: c.command_id });
           if (res && res.state) applyLiveState(res.state);
         };
-        top.appendChild(label); top.appendChild(runBtn);
-        item.appendChild(top); cmdQueue.appendChild(item);
+        top.appendChild(label); top.appendChild(runBtn); item.appendChild(top); cmdQueue.appendChild(item);
       });
     }
 
@@ -1693,17 +1622,10 @@
       try {
         const resp = await fetch("/api/state");
         if (!resp.ok) return;
-        const data = await resp.json();
-        applyLiveState(data);
+        applyLiveState(await resp.json());
         const memResp = await fetch("/api/memories");
-        if (memResp.ok) {
-          const memData = await memResp.json();
-          if (memData.memories) renderMemories(memData.memories);
-        }
-        logEvent(`Connected to DOTS V3 Live Bridge (${data.unit_count} .dcog units).`);
-      } catch (_e) {
-        // Standalone mode
-      }
+        if (memResp.ok) { const d = await memResp.json(); if (d.memories) renderMemories(d.memories); }
+      } catch (_e) {}
     }
     syncLiveBridge();
 
@@ -1720,7 +1642,7 @@
       document.getElementById("val4d").textContent = `${state.timeScale.toFixed(1)}x`;
     };
 
-    logEvent("Booted HAI DAT DOTS V3 VIP Virtual Human Studio (26 .dcog units).");
+    logEvent("Booted HAI DAT DOTS V3 — Cô Gái Miền Tây 3D/VR Studio (27 .dcog units).");
   </script>
 </body>
 </html>
