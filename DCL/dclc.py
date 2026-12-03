@@ -1,0 +1,81 @@
+"""DCL Stage-0 Toolchain CLI (`dclc`): compile .dcl -> .dcb, disassemble, and run on DCVM."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+# Allow direct execution from repository root.
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from CORE.dots_foundation import AuditLog, EvidenceRegistry
+from DCL.dcl_lang import (
+    DclVirtualMachine,
+    compile_to_dcb,
+    disassemble_dcb,
+    lower_to_ir,
+    parse_dcl,
+)
+from MEMORY.dots_memory import MemoryStore
+
+
+def cmd_compile(src_path: Path, out_path: Path) -> int:
+    source = src_path.read_text(encoding="utf-8")
+    unit = parse_dcl(source)
+    ir = lower_to_ir(unit)
+    dcb = compile_to_dcb(ir)
+    out_path.write_bytes(dcb)
+    print(f"Compiled {src_path} -> {out_path} ({len(dcb)} bytes, ir_digest={ir.ir_digest[:16]}...)")
+    return 0
+
+
+def cmd_disasm(dcb_path: Path) -> int:
+    for line in disassemble_dcb(dcb_path.read_bytes()):
+        print(line)
+    return 0
+
+
+def cmd_run(dcb_path: Path) -> int:
+    audit = AuditLog()
+    evidence = EvidenceRegistry()
+    memory = MemoryStore(manager_ids={"hd-dots:manager:haidat"}, audit_log=audit)
+    vm = DclVirtualMachine(evidence=evidence, memory=memory, audit=audit)
+    report = vm.execute_dcb(dcb_path.read_bytes())
+    print(
+        f"DCVM halted={report.halted_cleanly} unit={report.unit_name} v{report.unit_version} "
+        f"ops={report.instructions_executed} claims={len(report.banks.e_bank_claims)} "
+        f"proposals={len(report.banks.g_bank_proposals)} staged_cmds={len(report.banks.g_bank_commands)} "
+        f"memories={len(report.banks.m_bank_memories)}"
+    )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="dclc", description="HAI DAT DOTS DCL Stage-0 Toolchain")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_comp = sub.add_parser("compile", help="Compile a .dcl source file into .dcb binary bytecode")
+    p_comp.add_argument("source", type=Path)
+    p_comp.add_argument("-o", "--output", type=Path, required=True)
+
+    p_dis = sub.add_parser("disasm", help="Disassemble a .dcb binary bytecode file")
+    p_dis.add_argument("bytecode", type=Path)
+
+    p_run = sub.add_parser("run", help="Execute a .dcb binary bytecode file on DCVM")
+    p_run.add_argument("bytecode", type=Path)
+
+    args = parser.parse_args(argv)
+    if args.command == "compile":
+        return cmd_compile(args.source, args.output)
+    if args.command == "disasm":
+        return cmd_disasm(args.bytecode)
+    if args.command == "run":
+        return cmd_run(args.bytecode)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

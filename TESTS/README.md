@@ -21,5 +21,6 @@ python -m unittest discover -s TESTS -v
 | `test_world_model_and_planner.py` | `CNS-AC-04` (World Model), `CNS-AC-08`, `CNS-AC-09`, `G-FND-10` (snapshot/restore) |
 | `test_memory_and_nodes.py` | `G-FND-10` (backup/restore), `CNS-AC-10`, `CNS-AC-12`, `CNS-AC-15`, `CNS-AC-16` |
 | `test_dcl.py` | `DCL-AC-01`..`DCL-AC-06` (lexer, parser, static governance validator, Cognitive IR, runtime bridge) |
+| `test_dcl_vm.py` | `.dcb` binary bytecode format, SHA-256 sealing, and `DCVM` `E_BANK`/`A_BANK` register isolation |
 
 > All 12 Foundation gates (`G-FND-01..12`) and all 16 CNS gates (`CNS-AC-01..16`) have executable unit/integration tests in the **development** profile. Production acceptance (`VALIDATED` / `RELEASED`) still requires resolving open decisions (`ODR-001..010`, `ODR-CNS-01..12`), independent security review, and manager approval.
