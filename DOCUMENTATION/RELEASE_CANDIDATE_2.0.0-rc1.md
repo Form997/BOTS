@@ -3,7 +3,7 @@
 - **Repository:** `Form997/BOTS`
 - **Release Line:** **V2 (`DCL 2.0.0` / `DCLB/2.0` / `DCVM/2.0` / `dcvm-rs 2.0.0`)**
 - **Profile:** Development / Local-First Edge Baseline
-- **Approval State:** **PENDING HUMAN MANAGER APPROVAL (HAI ĐẤT)**
+- **Approval State:** **APPROVED BY HUMAN MANAGER (HAI ĐẤT) — Development / Local-First Edge Baseline (`v2.0.0`)**
 - **Rollback Reference:** Approved V1 tag `v0.1.0-rc1` (`f0a7d15`) or prior `main` commit `ee5be96`.
 
 ---
@@ -59,7 +59,7 @@ cargo test --verbose
 | Field | Value |
 |---|---|
 | Reviewer / Authority | HAI ĐẤT (Human Manager) |
-| Decision | `PENDING` |
-| Date | `TBD` |
-| Approval Reference | `TBD` |
-| Notes | Awaiting Human Manager approval to promote `2.0.0-rc1` to tag `v2.0.0` (Development / Local-First Edge Baseline). |
+| Decision | `APPROVED` (Development / Local-First Edge Baseline) |
+| Date | `2026-12-03T16:06:08+07:00` |
+| Approval Reference | `hd-dots:approval:MGR-RC-200-APPROVED-2026-12-03` |
+| Notes | Approved for Development & Local-First Edge baseline and promoted to Git tag `v2.0.0`. Production deployment remains gated on `ODR-001/004/005/006/007`. |
