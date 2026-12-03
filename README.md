@@ -1,36 +1,36 @@
 # HAI ĐẤT DOTS
 
-![Primary Language: DCL 2.0 (.dcog)](https://img.shields.io/badge/Language-DCL%202.0%20(.dcog)-00B8A9?style=flat-square)
-![Bytecode: DCLB/2.0](https://img.shields.io/badge/Bytecode-DCLB%2F2.0%20%7C%20DCLM%2F0.1-2B5B84?style=flat-square)
-![VM: DCVM/2.0 + dcvm-rs 2.0.0](https://img.shields.io/badge/VM-DCVM%2F2.0%20%2B%20dcvm--rs%202.0.0-DEA584?style=flat-square)
-![Release: v2.0.0](https://img.shields.io/badge/Release-v2.0.0%20(Dev%2FEdge)-2EA44F?style=flat-square)
+![Primary Language: DCL 3.0 (.dcog)](https://img.shields.io/badge/Language-DCL%203.0%20(.dcog)-00B8A9?style=flat-square)
+![Bytecode: DCLB/3.0](https://img.shields.io/badge/Bytecode-DCLB%2F3.0%20%7C%20DCLM%2F0.1-2B5B84?style=flat-square)
+![VM: DCVM/3.0 + dcvm-rs 3.0.0](https://img.shields.io/badge/VM-DCVM%2F3.0%20%2B%20dcvm--rs%203.0.0-DEA584?style=flat-square)
+![Release Candidate: 3.0.0-rc1](https://img.shields.io/badge/Release-3.0.0--rc1%20(Dev%2FEdge%20%7C%20Pending%20Manager)-F59E0B?style=flat-square)
 
 **Official monorepository for the complete HAI ĐẤT DOTS system.**
 
-> **Language architecture note:** HAI ĐẤT DOTS cognitive and governance modules (**24 pure `.dcog` modules** in `dots.dcog.json`) are authored in **DCL 2.0 (`.dcog`)** — an original cognitive programming language compiled to sealed `.dcb` (`DCLB/2.0`) bytecode and `.dcogm` (`DCLM/0.1`) mesh bundles. Python (`DCL/dcl_lang/`) serves as the zero-dependency Stage-0 bootstrap compiler/VM (`DCVM/2.0`), and Rust (`DCL/dcvm-rs/`) provides the zero-dependency Stage-1 native compiler/verifier/VM (`dcvm-rs 2.0.0`). TextMate grammar for `.dcog` is located at `DCL/syntax/dcl.tmLanguage.json`.
+> **Language architecture note:** HAI ĐẤT DOTS cognitive and governance modules (**27 pure `.dcog` modules** in `dots.dcog.json`) are authored in **DCL 3.0 (`.dcog`)** — an original cognitive programming language (`plan`, `revoke`, `reflect`, `agent`, `delegate`, `dispute`, `recall`) compiled to sealed `.dcb` (`DCLB/3.0`) bytecode and `.dcogm` (`DCLM/0.1`) mesh bundles. Python (`DCL/dcl_lang/`) serves as the zero-dependency Stage-0 bootstrap compiler/VM (`DCVM/3.0`), and Rust (`DCL/dcvm-rs/`) provides the zero-dependency Stage-1 native compiler/verifier/VM (`dcvm-rs 3.0.0`). TextMate grammar for `.dcog` is located at `DCL/syntax/dcl.tmLanguage.json`.
 >
-> - **Giáo trình ngôn ngữ DCL (Cơ bản → Nâng cao):** [`DOCUMENTATION/DCL_TEXTBOOK/README.md`](DOCUMENTATION/DCL_TEXTBOOK/README.md)
+> - **Giáo trình ngôn ngữ DCL V3 (Chương 1 → 5):** [`DOCUMENTATION/DCL_TEXTBOOK/README.md`](DOCUMENTATION/DCL_TEXTBOOK/README.md)
 > - **Báo cáo kiểm chuẩn 6 trụ cột DCL:** [`DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md`](DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md)
 > - **Quy tắc ưu tiên DCL (DCL-First):** [`DOCUMENTATION/DCL_FIRST_RULE.md`](DOCUMENTATION/DCL_FIRST_RULE.md)
-> - **Hồ sơ phát hành V2 (`2.0.0-rc1`):** [`DOCUMENTATION/RELEASE_CANDIDATE_2.0.0-rc1.md`](DOCUMENTATION/RELEASE_CANDIDATE_2.0.0-rc1.md)
+> - **Hồ sơ phát hành V3 (`3.0.0-rc1`):** [`DOCUMENTATION/RELEASE_CANDIDATE_3.0.0-rc1.md`](DOCUMENTATION/RELEASE_CANDIDATE_3.0.0-rc1.md)
 
 - Repository: https://github.com/Form997/BOTS
 - Project owner: HAI ĐẤT
-- Architecture baseline: Master Architecture 0.1 + DCL V2 (`2.0.0`)
+- Architecture baseline: Master Architecture 0.1 + DCL V3 (`3.0.0`)
 - Repository model: Monorepo — one source of truth for all DOTS modules
-- Current stage: **V2 (`v2.0.0`, Manager-approved for Development / Local-First Edge)** — 76/76 executable tests PASS locally on Python 3.11.9; Stage-1 Rust `dcvm-rs 2.0.0` cross-verified in GitHub Actions CI; production remains gated on `ODR-001/004/005/006/007`.
+- Current stage: **V3 (`3.0.0-rc1`, awaiting Manager approval; prior approved baseline: `v2.0.0`)** — 79/79 executable tests PASS locally on Python 3.11.9; Stage-1 Rust `dcvm-rs 3.0.0` cross-verified in GitHub Actions CI; production remains gated on `ODR-001/004/005/006/007`.
 
 ## Quickstart (Local-First Edge)
 
 ```bash
-# 1. Run automated security & SBOM release gate (24 .dcog modules)
+# 1. Run automated security & SBOM release gate (27 .dcog modules)
 python SECURITY/release_gate.py
 
-# 2. Run full test suite (76 tests) & reproducible benchmark
+# 2. Run full test suite (79 tests) & reproducible benchmark
 python -m unittest discover -s TESTS -v
 python TESTS/dcl_benchmark.py
 
-# 3. Launch 3D/VR Embodied Avatar connected live to DCVM/2.0 (127.0.0.1:8765)
+# 3. Launch VIP 3D/VR Virtual Human Studio with live SQLite memory & DCVM/3.0 (127.0.0.1:8765)
 python INTERFACE/avatar_bridge.py
 ```
 

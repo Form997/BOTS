@@ -74,7 +74,7 @@ def _git_head_commit(repo_root: Path) -> str:
 def generate_release_candidate(
     repo_root: Path = _REPO_ROOT,
     *,
-    rc_version: str = "2.0.0-rc1",
+    rc_version: str = "3.0.0-rc1",
     out_dir: Path | None = None,
 ) -> Dict[str, Any]:
     secret_findings = scan_repository_secrets(repo_root)
