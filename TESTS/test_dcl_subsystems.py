@@ -1,4 +1,4 @@
-"""Tests compiling and running DOTS subsystem modules authored directly in DCL (.dcl -> .dcb -> DCVM)."""
+"""Tests compiling and running DOTS subsystem modules authored directly in DCL (.dcog -> .dcb -> DCVM)."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class TestDclSubsystemModules(unittest.TestCase):
         return report, memory
 
     def test_sandbox_self_improve_guard_dcl(self) -> None:
-        report, memory = self._compile_and_run_file("SANDBOX/self_improve_guard.dcl")
+        report, memory = self._compile_and_run_file("SANDBOX/self_improve_guard.dcog")
         self.assertIn("exp_branch", report.banks.g_bank_sandboxes)
         self.assertEqual(report.banks.g_bank_sandboxes["exp_branch"]["release_gate"], "manager")
         self.assertEqual(report.banks.g_bank_sandboxes["exp_branch"]["net_policy"], "isolated")
@@ -43,20 +43,20 @@ class TestDclSubsystemModules(unittest.TestCase):
         self.assertEqual(len(memory.retrieve(requester_scope="scope:sandbox")), 1)
 
     def test_security_reflex_thermal_cutoff_dcl(self) -> None:
-        report, _ = self._compile_and_run_file("SECURITY/reflex_thermal_cutoff.dcl")
+        report, _ = self._compile_and_run_file("SECURITY/reflex_thermal_cutoff.dcog")
         self.assertIn("thermal_cutoff", report.banks.g_bank_reflexes)
         self.assertEqual(report.banks.g_bank_reflexes["thermal_cutoff"]["risk_class"], "R4")
         self.assertIn("hardware_fault_diag", report.banks.e_bank_abstentions)
 
     def test_pns_node_enrollment_dcl(self) -> None:
-        report, _ = self._compile_and_run_file("NEURAL_SYSTEM/pns_node_enrollment.dcl")
+        report, _ = self._compile_and_run_file("NEURAL_SYSTEM/pns_node_enrollment.dcog")
         node = report.banks.g_bank_nodes["env_sensor_07"]
         self.assertEqual(node["granted_caps"], ["sensor.temp.read"])
         self.assertNotIn("sensor.camera.stream", node["granted_caps"])
         self.assertNotIn("sensor.mic.stream", node["granted_caps"])
 
     def test_affect_salience_prioritizer_dcl(self) -> None:
-        report, _ = self._compile_and_run_file("AFFECT/salience_prioritizer.dcl")
+        report, _ = self._compile_and_run_file("AFFECT/salience_prioritizer.dcog")
         hyp = report.banks.e_bank_claims["degradation_hyp"]
         self.assertEqual(hyp.epistemic_state, EpistemicState.HYPOTHESIZED)
         self.assertIsNotNone(hyp.affect)

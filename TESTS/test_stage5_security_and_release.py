@@ -1,4 +1,4 @@
-"""Stage 5 tests: Security secret scanner, release_gate_policy.dcl, and RC manifest gate."""
+"""Stage 5 tests: Security secret scanner, release_gate_policy.dcog, and RC manifest gate."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class TestStage5SecurityAndRelease(unittest.TestCase):
         self.assertEqual(repo_findings, [], f"Unexpected secret findings: {repo_findings}")
 
     def test_release_gate_policy_dcl_compiles_and_runs_on_dcvm(self) -> None:
-        src = (REPO_ROOT / "SECURITY" / "release_gate_policy.dcl").read_text(encoding="utf-8")
+        src = (REPO_ROOT / "SECURITY" / "release_gate_policy.dcog").read_text(encoding="utf-8")
         dcb = compile_to_dcb(lower_to_ir(parse_dcl(src)))
         audit = AuditLog()
         vm = DclVirtualMachine(

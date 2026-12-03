@@ -1,0 +1,23 @@
+{
+  "project": "HAI DAT DOTS",
+  "repository": "Form997/BOTS",
+  "dcl_version": "0.3.0",
+  "bytecode_format": "DCLB/0.3",
+  "vm": "DCVM/0.3",
+  "modules": [
+    "AFFECT/salience_prioritizer.dcog",
+    "DCL/examples/thermal_guard.dcog",
+    "DCL/programs/cns_signal_guard.dcog",
+    "DCL/programs/memory_retention_policy.dcog",
+    "INFRASTRUCTURE/resource_governor.dcog",
+    "INTELLIGENCE/model_registry_gate.dcog",
+    "MEMORY/durable_backup_policy.dcog",
+    "MODEL_GATEWAY/inference_boundary.dcog",
+    "NEURAL_SYSTEM/cns_orchestrator.dcog",
+    "NEURAL_SYSTEM/dots_mesh_boot.dcog",
+    "NEURAL_SYSTEM/pns_node_enrollment.dcog",
+    "SANDBOX/self_improve_guard.dcog",
+    "SECURITY/reflex_thermal_cutoff.dcog",
+    "SECURITY/release_gate_policy.dcog"
+  ]
+}

@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class TestDclStage2(unittest.TestCase):
     def test_cns_orchestrator_dcl_03_use_route_guard_and_vm_trace(self) -> None:
-        src = (REPO_ROOT / "NEURAL_SYSTEM" / "cns_orchestrator.dcl").read_text(encoding="utf-8")
+        src = (REPO_ROOT / "NEURAL_SYSTEM" / "cns_orchestrator.dcog").read_text(encoding="utf-8")
         dcb = compile_to_dcb(lower_to_ir(parse_dcl(src)))
 
         audit = AuditLog()

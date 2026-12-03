@@ -21,7 +21,7 @@ from DCL.dcl_lang import (
 from MEMORY.dots_memory import MemoryStore
 from NEURAL_SYSTEM.cns_core import GoalStatus
 
-EXAMPLE_DCL = Path(__file__).resolve().parents[1] / "DCL" / "examples" / "thermal_guard.dcl"
+EXAMPLE_DCL = Path(__file__).resolve().parents[1] / "DCL" / "examples" / "thermal_guard.dcog"
 
 
 class TestDclLanguage(unittest.TestCase):

@@ -24,7 +24,7 @@ _SECRET_PATTERNS = [
 ]
 
 _SKIP_DIRS = {".git", "build", "target", "__pycache__", ".venv", "venv"}
-_SCAN_EXTS = {".dcl", ".py", ".rs", ".json", ".md", ".yml", ".yaml", ".toml"}
+_SCAN_EXTS = {".dcog", ".py", ".rs", ".json", ".md", ".yml", ".yaml", ".toml"}
 
 
 def scan_text_for_secrets(text: str, *, source_label: str) -> List[Dict[str, Any]]:

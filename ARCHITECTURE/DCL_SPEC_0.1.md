@@ -26,7 +26,7 @@ DCL is **not** a renamed version of AL, Python, or Rust. The initial bootstrap t
 
 ## 2. Lexical Structure
 
-- File extension: `.dcl`
+- File extension: `.dcog`
 - Encoding: UTF-8
 - Comments: `# ...` to end of line
 - Keywords:
@@ -91,7 +91,7 @@ ident_list     = IDENT { "," IDENT } ;
 
 ## 4. Static Type & Governance Validation Rules
 
-A `.dcl` unit MUST fail compilation if any of the following rules are violated:
+A `.dcog` unit MUST fail compilation if any of the following rules are violated:
 
 | Rule ID | Normative Constraint | Compile-Time Enforcement |
 |---|---|---|
@@ -119,9 +119,9 @@ Validated DCL ASTs lower into **Cognitive IR (`dcl-ir/0.1`)**:
 
 | Gate | Pass Condition |
 |---|---|
-| DCL-AC-01 Lex/Parse | Valid `.dcl` units parse into typed ASTs; malformed syntax reports line/column errors. |
+| DCL-AC-01 Lex/Parse | Valid `.dcog` units parse into typed ASTs; malformed syntax reports line/column errors. |
 | DCL-AC-02 Epistemic safety | Direct `state verified` declarations are rejected at compile time. |
 | DCL-AC-03 Affect isolation | Using an `affect` symbol as evidence in `verify` or `propose` is rejected at compile time. |
 | DCL-AC-04 Governance static gate | `R3` commands with `approval none` are rejected at compile time. |
-| DCL-AC-05 Deterministic IR | Identical `.dcl` units produce identical Cognitive IR and SHA-256 digests. |
+| DCL-AC-05 Deterministic IR | Identical `.dcog` units produce identical Cognitive IR and SHA-256 digests. |
 | DCL-AC-06 Runtime bridge | Executing Cognitive IR populates `EvidenceRegistry`, `GoalProposal`, `MemoryStore`, and `AuditLog` without bypassing authorization. |

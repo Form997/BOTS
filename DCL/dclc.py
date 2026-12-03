@@ -1,4 +1,4 @@
-"""DCL Stage-0 Toolchain CLI (`dclc`): compile .dcl -> .dcb, disassemble, and run on DCVM."""
+"""DCL Stage-0 Toolchain CLI (`dclc`): compile .dcog -> .dcb, disassemble, and run on DCVM."""
 
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dclc", description="HAI DAT DOTS DCL Stage-0 Toolchain")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_comp = sub.add_parser("compile", help="Compile a .dcl source file into .dcb binary bytecode")
+    p_comp = sub.add_parser("compile", help="Compile a .dcog source file into .dcb binary bytecode")
     p_comp.add_argument("source", type=Path)
     p_comp.add_argument("-o", "--output", type=Path, required=True)
 

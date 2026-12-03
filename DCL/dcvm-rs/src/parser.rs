@@ -1,4 +1,4 @@
-//! Native Rust Stage-1 `.dcl` Parser & Static Governance Validator (DCL-G-01..DCL-G-12).
+//! Native Rust Stage-1 `.dcog` Parser & Static Governance Validator (DCL-G-01..DCL-G-12).
 
 use std::collections::{HashMap, HashSet};
 

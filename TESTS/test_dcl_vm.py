@@ -26,9 +26,9 @@ from NEURAL_SYSTEM.cns_core import GoalStatus
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PROGRAMS = [
-    REPO_ROOT / "DCL" / "examples" / "thermal_guard.dcl",
-    REPO_ROOT / "DCL" / "programs" / "cns_signal_guard.dcl",
-    REPO_ROOT / "DCL" / "programs" / "memory_retention_policy.dcl",
+    REPO_ROOT / "DCL" / "examples" / "thermal_guard.dcog",
+    REPO_ROOT / "DCL" / "programs" / "cns_signal_guard.dcog",
+    REPO_ROOT / "DCL" / "programs" / "memory_retention_policy.dcog",
 ]
 
 
@@ -62,7 +62,7 @@ class TestDclBytecodeAndVm(unittest.TestCase):
             self.assertTrue(audit.verify_integrity())
 
     def test_cns_signal_guard_dcl_executes_governed_r3_flow_on_dcvm(self) -> None:
-        src = (REPO_ROOT / "DCL" / "programs" / "cns_signal_guard.dcl").read_text(encoding="utf-8")
+        src = (REPO_ROOT / "DCL" / "programs" / "cns_signal_guard.dcog").read_text(encoding="utf-8")
         dcb = compile_to_dcb(lower_to_ir(parse_dcl(src)))
 
         audit = AuditLog()

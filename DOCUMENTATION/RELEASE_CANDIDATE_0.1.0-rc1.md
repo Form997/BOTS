@@ -11,11 +11,11 @@
 
 | Stage | Scope | Status |
 |---|---|---|
-| Stage 1 | Foundation 0.1 schemas/primitives, CNS 0.1 core, Memory Governance, 10 `.dcl` subsystem units, reproducible builder & CI | **TESTED** |
+| Stage 1 | Foundation 0.1 schemas/primitives, CNS 0.1 core, Memory Governance, 10 `.dcog` subsystem units, reproducible builder & CI | **TESTED** |
 | Stage 2 | DCL 0.3 (`use`, classification-safe `route`, epistemic `guard`), `DCLB/0.3`, `DCVM/0.3` step-by-step `trace` debugger | **TESTED** |
 | Stage 3 | `ADR-008`, durable SQLite WAL `SqliteAuditLog` & `SqliteMemoryStore`, atomic backup/restore, `dclc --db` | **TESTED** |
 | Stage 4 | Zero-dependency native Rust Stage-1 VM (`DCL/dcvm-rs/`), opcode byte-parity tests, GitHub Actions `rust-dcvm` cross-verification | **IMPLEMENTED** (CI-verified) |
-| Stage 5 | `SECURITY/THREAT_MODEL_0.1.md`, `SECURITY/release_gate_policy.dcl`, automated secret/SBOM release gate (`SECURITY/release_gate.py`) | **TESTED** |
+| Stage 5 | `SECURITY/THREAT_MODEL_0.1.md`, `SECURITY/release_gate_policy.dcog`, automated secret/SBOM release gate (`SECURITY/release_gate.py`) | **TESTED** |
 
 ## 2. Verification Commands
 

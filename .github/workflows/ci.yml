@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Compile and verify all .dcl modules on Stage-0 DCVM
+      - name: Compile and verify all .dcog modules on Stage-0 DCVM
         run: python DCL/dcl_build.py
 
       - name: Link, pack single .dcm bundle, and boot full DOTS Cognitive Mesh
@@ -39,7 +39,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11 to compile .dcl -> .dcb artifacts
+      - name: Set up Python 3.11 to compile .dcog -> .dcb artifacts
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -57,8 +57,8 @@ jobs:
             echo "Verifying $f with dcvm-rs..."
             DCL/dcvm-rs/target/release/dcvm-rs verify "$f"
           done
-          DCL/dcvm-rs/target/release/dcvm-rs lex NEURAL_SYSTEM/dots_mesh_boot.dcl
-          for dcl in $(python -c "import json; print('\n'.join(json.load(open('dots.dcl.json'))['modules']))"); do
+          DCL/dcvm-rs/target/release/dcvm-rs lex NEURAL_SYSTEM/dots_mesh_boot.dcog
+          for dcl in $(python -c "import json; print('\n'.join(json.load(open('dots.dcog.json'))['modules']))"); do
             echo "Checking $dcl with native Rust dcvm-rs..."
             DCL/dcvm-rs/target/release/dcvm-rs check "$dcl"
           done

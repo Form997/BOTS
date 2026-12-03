@@ -1,6 +1,6 @@
 """HAI DAT DOTS Monorepo DCL Builder & Reproducible Manifest Generator (Foundation Spec §16).
 
-Compiles every `.dcl` module declared in `dots.dcl.json` into sealed `.dcb` bytecode,
+Compiles every `.dcog` module declared in `dots.dcog.json` into sealed `.dcb` bytecode,
 optionally executes each artifact on `DCVM`, and emits a deterministic build manifest.
 """
 
@@ -28,7 +28,7 @@ def build_workspace(
     out_dir: Path | None = None,
     verify_on_vm: bool = True,
 ) -> Dict[str, Any]:
-    config_path = repo_root / "dots.dcl.json"
+    config_path = repo_root / "dots.dcog.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
     target_dir = out_dir or (repo_root / "build" / "dcb")
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -93,7 +93,7 @@ def build_workspace(
 
 
 def main(argv: List[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build all HAI DAT DOTS .dcl modules")
+    parser = argparse.ArgumentParser(description="Build all HAI DAT DOTS .dcog modules")
     parser.add_argument(
         "--no-verify",
         action="store_true",

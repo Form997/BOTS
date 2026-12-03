@@ -1,4 +1,4 @@
-//! Native Rust Stage-1 Lexer for `.dcl` source files (zero external crates).
+//! Native Rust Stage-1 Lexer for `.dcog` source files (zero external crates).
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TokenKind {

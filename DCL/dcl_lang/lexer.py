@@ -1,4 +1,4 @@
-"""DCL 0.1 Lexer — tokenizes `.dcl` source files with line and column positions."""
+"""DCL 0.1 Lexer — tokenizes `.dcog` source files with line and column positions."""
 
 from __future__ import annotations
 

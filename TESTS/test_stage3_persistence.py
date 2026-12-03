@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class TestStage3Persistence(unittest.TestCase):
     def test_dcvm_persists_dcl_memories_and_audit_chain_across_sqlite_reopen(self) -> None:
-        src = (REPO_ROOT / "MEMORY" / "durable_backup_policy.dcl").read_text(encoding="utf-8")
+        src = (REPO_ROOT / "MEMORY" / "durable_backup_policy.dcog").read_text(encoding="utf-8")
         dcb = compile_to_dcb(lower_to_ir(parse_dcl(src)))
         manager = "hd-dots:manager:haidat"
 
@@ -83,7 +83,7 @@ class TestStage3Persistence(unittest.TestCase):
                 reopened.close()
 
     def test_sqlite_memory_backup_and_restore_drill_g_fnd_10(self) -> None:
-        src = (REPO_ROOT / "MEMORY" / "durable_backup_policy.dcl").read_text(encoding="utf-8")
+        src = (REPO_ROOT / "MEMORY" / "durable_backup_policy.dcog").read_text(encoding="utf-8")
         dcb = compile_to_dcb(lower_to_ir(parse_dcl(src)))
         manager = "hd-dots:manager:haidat"
         corr = generate_canonical_id("workflow")
