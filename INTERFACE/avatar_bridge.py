@@ -26,7 +26,7 @@ from MODEL_GATEWAY.cognitive_chat import CognitiveChatEngine
 
 STUDIO_HTML = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "index.html"
 MODELS_DIR = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "models"
-_ALLOWED_MODEL_EXTS = {".glb", ".gltf", ".vrm"}
+_ALLOWED_MODEL_EXTS = {".glb", ".gltf", ".vrm", ".jpg", ".jpeg", ".png"}
 
 
 class LiveBridgeRuntime:
@@ -156,7 +156,7 @@ def create_bridge_server(
                 files = sorted(
                     p.name
                     for p in MODELS_DIR.iterdir()
-                    if p.is_file() and p.suffix.lower() in _ALLOWED_MODEL_EXTS
+                    if p.is_file() and p.suffix.lower() in {".glb", ".gltf", ".vrm"}
                 )
                 self._send_json({"ok": True, "models": files})
                 return
@@ -175,8 +175,14 @@ def create_bridge_server(
                     self._send_json({"error": "Model not found"}, HTTPStatus.NOT_FOUND)
                     return
                 data = target.read_bytes()
+                ext = target.suffix.lower()
+                ctype = (
+                    "image/jpeg"
+                    if ext in {".jpg", ".jpeg"}
+                    else ("image/png" if ext == ".png" else "model/gltf-binary")
+                )
                 self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", "model/gltf-binary")
+                self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)

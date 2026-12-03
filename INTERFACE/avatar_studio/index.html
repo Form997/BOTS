@@ -638,6 +638,12 @@
     const memCountTag = document.getElementById("memCountTag");
     const localFallbackMemories = [];
 
+    // Load user's real reference photo for authentic face rendering in Canvas mode too
+    const avatarPhoto = new Image();
+    let avatarPhotoReady = false;
+    avatarPhoto.onload = () => { avatarPhotoReady = true; };
+    avatarPhoto.src = window.location.protocol === "file:" ? "models/avatar_photo.jpg" : "/models/avatar_photo.jpg";
+
     function logEvent(msg) {
       const ts = new Date().toISOString().slice(11, 19);
       const div = document.createElement("div");
@@ -1106,7 +1112,7 @@
             ctx.beginPath(); ctx.arc(ear.x, ear.y + 6 * ear.s, Math.max(1.3, 2 * ear.s), 0, Math.PI * 2); ctx.fill();
           }
 
-          // Natural glowing face oval
+          // Natural glowing face oval (clips real uploaded photo when available!)
           const fGrad = ctx.createRadialGradient(headC.x - hW * 0.2, headC.y - hH * 0.2, hW * 0.1, headC.x, headC.y, hH * 1.15);
           fGrad.addColorStop(0, "#ffe9dc");
           fGrad.addColorStop(0.55, "#f7cfb9");
@@ -1120,8 +1126,44 @@
           ctx.closePath();
           ctx.fill();
 
-          // Soft rosy cheeks (projected on 3D face sphere)
           const featScaleX = Math.max(0.35, facingFront);
+          if (avatarPhotoReady) {
+            ctx.save();
+            ctx.clip();
+            const iw = avatarPhoto.naturalWidth;
+            const ih = avatarPhoto.naturalHeight;
+            const sx = iw * 0.39, sy = ih * 0.12, sw = iw * 0.25, sh = ih * 0.32;
+            const shiftX = Math.sin(state.yaw) * hW * 0.22;
+            ctx.drawImage(
+              avatarPhoto,
+              sx, sy, sw, sh,
+              headC.x - hW * 1.06 + shiftX,
+              headC.y - hH * 1.02,
+              hW * 2.12,
+              hH * 2.08
+            );
+            // Subtle blink eyelid & speaking lip-sync overlay on real photo face
+            const eyeClose = state.eyesClosed ? 1 : state.blinkAmt;
+            if (eyeClose > 0.15) {
+              ctx.fillStyle = `rgba(236, 192, 168, ${Math.min(0.95, eyeClose)})`;
+              for (const side of [-1, 1]) {
+                const ep = project(side * 14.5, -88 + breathe + nod, -36, cx, cy, scale, eyeOffsetX);
+                ctx.beginPath();
+                ctx.ellipse(ep.x, ep.y, Math.max(6, 11 * ep.s * featScaleX), Math.max(4, 7 * ep.s), 0, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            if (state.mouthOpen > 0.10) {
+              const mp = project(0, -63 + breathe + nod, -38, cx, cy, scale, eyeOffsetX);
+              const mw = Math.max(6, 12 * mp.s * featScaleX);
+              const mh = Math.max(2, 8.5 * mp.s * state.mouthOpen);
+              ctx.fillStyle = "rgba(92, 28, 42, 0.88)";
+              ctx.strokeStyle = "#d95a6b";
+              ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.ellipse(mp.x, mp.y, mw, mh, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+          } else {
           for (const side of [-1, 1]) {
             const ch = project(side * 19, -76 + breathe + nod, -32, cx, cy, scale, eyeOffsetX);
             if (ch.z > headC.z + 4) continue; // cull far-side cheek when turned sharply
@@ -1208,6 +1250,7 @@
             ctx.quadraticCurveTo(mp.x, mp.y + smile * 0.22, mp.x - mw * 0.9, mp.y);
             ctx.fill(); ctx.stroke();
           }
+          } // end else (fallback vector face)
 
           // Natural Soft Wispy Bangs framing forehead
           ctx.fillStyle = "#161218";
