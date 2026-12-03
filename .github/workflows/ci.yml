@@ -21,8 +21,11 @@ jobs:
       - name: Compile and verify all .dcl modules on Stage-0 DCVM
         run: python DCL/dcl_build.py
 
-      - name: Link and execute full DOTS Cognitive Mesh
-        run: python DCL/dclc.py mesh build/dcb
+      - name: Link, pack single .dcm bundle, and boot full DOTS Cognitive Mesh
+        run: |
+          python DCL/dclc.py mesh build/dcb
+          python DCL/dclc.py bundle build/dcb -o build/dots.dcm
+          python DCL/dclc.py boot build/dots.dcm
 
       - name: Run automated security secret scan & release candidate gate
         run: python SECURITY/release_gate.py
@@ -55,3 +58,7 @@ jobs:
             DCL/dcvm-rs/target/release/dcvm-rs verify "$f"
           done
           DCL/dcvm-rs/target/release/dcvm-rs lex NEURAL_SYSTEM/dots_mesh_boot.dcl
+          for dcl in $(python -c "import json; print('\n'.join(json.load(open('dots.dcl.json'))['modules']))"); do
+            echo "Checking $dcl with native Rust dcvm-rs..."
+            DCL/dcvm-rs/target/release/dcvm-rs check "$dcl"
+          done

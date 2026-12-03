@@ -18,7 +18,9 @@ from DCL.dcl_lang import (
     compile_to_dcb,
     disassemble_dcb,
     lower_to_ir,
+    pack_mesh_bundle,
     parse_dcl,
+    unpack_mesh_bundle,
 )
 from MEMORY.dots_memory import MemoryStore, SqliteAuditLog, SqliteMemoryStore
 
@@ -96,6 +98,48 @@ def cmd_mesh(dcb_dir: Path, *, db_path: Path | None = None) -> int:
             audit.close()  # type: ignore[union-attr]
 
 
+def cmd_bundle(dcb_dir: Path, out_path: Path) -> int:
+    blobs = [p.read_bytes() for p in sorted(dcb_dir.glob("*.dcb"))]
+    if not blobs:
+        print(f"No .dcb files found in {dcb_dir}", file=sys.stderr)
+        return 1
+    dcm = pack_mesh_bundle(blobs)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(dcm)
+    decoded = unpack_mesh_bundle(dcm)
+    print(
+        f"Bundled {len(decoded.unit_names)} units -> {out_path} ({len(dcm)} bytes, "
+        f"DCLM/{decoded.version[0]}.{decoded.version[1]}, sha256={decoded.sha256_hex[:16]}...)"
+    )
+    return 0
+
+
+def cmd_boot(dcm_path: Path, *, db_path: Path | None = None) -> int:
+    decoded = unpack_mesh_bundle(dcm_path.read_bytes())
+    evidence = EvidenceRegistry()
+    if db_path is not None:
+        audit = SqliteAuditLog(db_path)
+        memory = SqliteMemoryStore(
+            db_path, manager_ids={"hd-dots:manager:haidat"}, audit_log=audit
+        )
+    else:
+        audit = AuditLog()
+        memory = MemoryStore(manager_ids={"hd-dots:manager:haidat"}, audit_log=audit)
+    try:
+        mesh = DclMesh(evidence=evidence, memory=memory, audit=audit)
+        report = mesh.execute_mesh(list(decoded.dcb_blobs))
+        print(
+            f"DCVM Boot OK bundle={dcm_path.name} sha256={decoded.sha256_hex[:16]}... "
+            f"units={len(report.execution_order)} total_ops={report.total_instructions} "
+            f"routes={len(report.routed_messages)}"
+        )
+        return 0
+    finally:
+        if db_path is not None:
+            memory.close()  # type: ignore[union-attr]
+            audit.close()  # type: ignore[union-attr]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dclc", description="HAI DAT DOTS DCL Stage-0 Toolchain")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -119,6 +163,14 @@ def main(argv: list[str] | None = None) -> int:
     p_mesh.add_argument("dcb_dir", type=Path)
     p_mesh.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
 
+    p_bundle = sub.add_parser("bundle", help="Pack linked .dcb units into a single sealed .dcm bundle")
+    p_bundle.add_argument("dcb_dir", type=Path)
+    p_bundle.add_argument("-o", "--output", type=Path, required=True)
+
+    p_boot = sub.add_parser("boot", help="Verify and boot a single sealed .dcm mesh bundle on DCVM")
+    p_boot.add_argument("bundle", type=Path)
+    p_boot.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
+
     args = parser.parse_args(argv)
     if args.command == "compile":
         return cmd_compile(args.source, args.output)
@@ -130,6 +182,10 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_run(args.bytecode, trace=True, db_path=args.db)
     if args.command == "mesh":
         return cmd_mesh(args.dcb_dir, db_path=args.db)
+    if args.command == "bundle":
+        return cmd_bundle(args.dcb_dir, args.output)
+    if args.command == "boot":
+        return cmd_boot(args.bundle, db_path=args.db)
     return 1
 
 

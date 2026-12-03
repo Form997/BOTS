@@ -1,0 +1,439 @@
+//! Native Rust Stage-1 `.dcl` Parser & Static Governance Validator (DCL-G-01..DCL-G-12).
+
+use std::collections::{HashMap, HashSet};
+
+use crate::lexer::{tokenize, Token, TokenKind};
+
+#[derive(Debug, Clone)]
+pub struct ParsedUnitSummary {
+    pub unit_name: String,
+    pub version: String,
+    pub statement_count: usize,
+    pub symbol_count: usize,
+}
+
+fn classif_rank(c: &str) -> Option<u8> {
+    match c {
+        "public" => Some(0),
+        "internal" => Some(1),
+        "confidential" => Some(2),
+        "restricted" => Some(3),
+        _ => None,
+    }
+}
+
+fn is_valid_epistemic(s: &str) -> bool {
+    matches!(
+        s,
+        "observed" | "inferred" | "hypothesized" | "verified" | "disputed" | "superseded" | "revoked"
+    )
+}
+
+fn is_valid_risk(r: &str) -> bool {
+    matches!(r, "R0" | "R1" | "R2" | "R3" | "R4")
+}
+
+struct Parser {
+    tokens: Vec<Token>,
+    pos: usize,
+    symbols: HashMap<String, &'static str>,
+    signal_classif: HashMap<String, String>,
+    diagnostics: Vec<String>,
+}
+
+impl Parser {
+    fn new(tokens: Vec<Token>) -> Self {
+        Self {
+            tokens,
+            pos: 0,
+            symbols: HashMap::new(),
+            signal_classif: HashMap::new(),
+            diagnostics: Vec::new(),
+        }
+    }
+
+    fn peek(&self) -> &Token {
+        &self.tokens[self.pos]
+    }
+
+    fn advance(&mut self) -> Token {
+        let tok = self.tokens[self.pos].clone();
+        self.pos += 1;
+        tok
+    }
+
+    fn expect(&mut self, kind: TokenKind, val: Option<&str>) -> Result<Token, String> {
+        let tok = self.peek().clone();
+        if tok.kind != kind || val.map_or(false, |v| tok.value != v) {
+            return Err(format!(
+                "Parse error at {}:{}: expected {:?} {:?}, got {:?} '{}'",
+                tok.line, tok.column, kind, val, tok.kind, tok.value
+            ));
+        }
+        Ok(self.advance())
+    }
+
+    fn declare(&mut self, name: String, ty: &'static str, line: usize) {
+        if self.symbols.contains_key(&name) {
+            self.diagnostics.push(format!("[DCL-G-01 line {}] Duplicate symbol '{}'", line, name));
+        } else {
+            self.symbols.insert(name, ty);
+        }
+    }
+
+    fn parse_ident_list(&mut self) -> Result<Vec<String>, String> {
+        self.expect(TokenKind::LBracket, None)?;
+        let mut items = Vec::new();
+        if self.peek().kind != TokenKind::RBracket {
+            items.push(self.expect(TokenKind::Ident, None)?.value);
+            while self.peek().kind == TokenKind::Comma {
+                self.advance();
+                items.push(self.expect(TokenKind::Ident, None)?.value);
+            }
+        }
+        self.expect(TokenKind::RBracket, None)?;
+        Ok(items)
+    }
+
+    fn parse_string_list(&mut self) -> Result<Vec<String>, String> {
+        self.expect(TokenKind::LBracket, None)?;
+        let mut items = Vec::new();
+        if self.peek().kind != TokenKind::RBracket {
+            items.push(self.expect(TokenKind::StringLit, None)?.value);
+            while self.peek().kind == TokenKind::Comma {
+                self.advance();
+                items.push(self.expect(TokenKind::StringLit, None)?.value);
+            }
+        }
+        self.expect(TokenKind::RBracket, None)?;
+        Ok(items)
+    }
+
+    fn parse_unit(&mut self) -> Result<ParsedUnitSummary, String> {
+        self.expect(TokenKind::Ident, Some("unit"))?;
+        let unit_name = self.expect(TokenKind::Ident, None)?.value;
+        let version = self.expect(TokenKind::Version, None)?.value;
+        self.expect(TokenKind::LBrace, None)?;
+
+        let mut stmt_count = 0usize;
+        while self.peek().kind != TokenKind::RBrace {
+            if self.peek().kind == TokenKind::Eof {
+                return Err("Unexpected EOF inside unit block.".into());
+            }
+            self.parse_statement()?;
+            stmt_count += 1;
+        }
+        self.expect(TokenKind::RBrace, None)?;
+        self.expect(TokenKind::Eof, None)?;
+
+        if !self.diagnostics.is_empty() {
+            return Err(format!(
+                "DCL Governance Validation Failed: {}",
+                self.diagnostics.join("; ")
+            ));
+        }
+
+        Ok(ParsedUnitSummary {
+            unit_name,
+            version,
+            statement_count: stmt_count,
+            symbol_count: self.symbols.len(),
+        })
+    }
+
+    fn parse_statement(&mut self) -> Result<(), String> {
+        let kw = self.expect(TokenKind::Ident, None)?;
+        let line = kw.line;
+        match kw.value.as_str() {
+            "signal" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Colon, None)?;
+                let _modality = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Ident, Some("from"))?;
+                let _src = self.expect(TokenKind::StringLit, None)?;
+                let cls = self.expect(TokenKind::Classif, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if classif_rank(&cls).is_none() {
+                    self.diagnostics.push(format!("[DCL-G-02 line {}] Invalid classification '@{}'", line, cls));
+                } else {
+                    self.signal_classif.insert(name.clone(), cls);
+                }
+                self.declare(name, "Signal", line);
+            }
+            "claim" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Assign, None)?;
+                let _prop = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("state"))?;
+                let st = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("from"))?;
+                let sources = self.parse_ident_list()?;
+                self.expect(TokenKind::Ident, Some("conf"))?;
+                if self.peek().kind == TokenKind::Ident && self.peek().value == "uncalibrated" {
+                    self.advance();
+                } else {
+                    let _num = self.expect(TokenKind::Number, None)?;
+                }
+                self.expect(TokenKind::Semicolon, None)?;
+                if !is_valid_epistemic(&st) {
+                    self.diagnostics.push(format!("[DCL-G-02 line {}] Unknown epistemic state '{}'", line, st));
+                }
+                if st == "verified" {
+                    self.diagnostics.push(format!("[DCL-G-03 line {}] Claim '{}' cannot be declared directly as verified", line, name));
+                }
+                for s in &sources {
+                    match self.symbols.get(s) {
+                        None => self.diagnostics.push(format!("[DCL-G-02 line {}] Undeclared source '{}'", line, s)),
+                        Some(&ty) if ty != "Signal" && ty != "Claim" => {
+                            self.diagnostics.push(format!("[DCL-G-04 line {}] Invalid claim source '{}' ({})", line, s, ty));
+                        }
+                        _ => {}
+                    }
+                }
+                self.declare(name, "Claim", line);
+            }
+            "affect" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Assign, None)?;
+                self.expect(TokenKind::LParen, None)?;
+                loop {
+                    let axis = self.expect(TokenKind::Ident, None)?.value;
+                    self.expect(TokenKind::Equals, None)?;
+                    let val: f64 = self.expect(TokenKind::Number, None)?.value.parse().unwrap_or(99.0);
+                    if !matches!(axis.as_str(), "V" | "R" | "I" | "N" | "S") {
+                        self.diagnostics.push(format!("[DCL-G-07 line {}] Unknown affect axis '{}'", line, axis));
+                    } else if (axis == "V" && !(-1.0..=1.0).contains(&val)) || (axis != "V" && !(0.0..=1.0).contains(&val)) {
+                        self.diagnostics.push(format!("[DCL-G-07 line {}] Affect {}={} out of range", line, axis, val));
+                    }
+                    if self.peek().kind == TokenKind::Comma {
+                        self.advance();
+                    } else {
+                        break;
+                    }
+                }
+                self.expect(TokenKind::RParen, None)?;
+                self.expect(TokenKind::Ident, Some("on"))?;
+                let target = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if !self.symbols.contains_key(&target) {
+                    self.diagnostics.push(format!("[DCL-G-02 line {}] Undeclared affect target '{}'", line, target));
+                }
+                self.declare(name, "Affect", line);
+            }
+            "verify" => {
+                let clm = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("via"))?;
+                let _proc = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("using"))?;
+                let evs = self.parse_ident_list()?;
+                self.expect(TokenKind::Semicolon, None)?;
+                if self.symbols.get(&clm) != Some(&"Claim") {
+                    self.diagnostics.push(format!("[DCL-G-02 line {}] verify target '{}' must be Claim", line, clm));
+                }
+                for ev in &evs {
+                    match self.symbols.get(ev) {
+                        None => self.diagnostics.push(format!("[DCL-G-02 line {}] Undeclared evidence '{}'", line, ev)),
+                        Some(&"Affect") => self.diagnostics.push(format!("[DCL-G-04 line {}] Affect '{}' cannot verify claim", line, ev)),
+                        Some(&ty) if ty != "Signal" && ty != "Claim" => {
+                            self.diagnostics.push(format!("[DCL-G-04 line {}] Invalid evidence '{}' ({})", line, ev, ty));
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            "propose" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("outcome"))?;
+                let _out = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("when"))?;
+                let _when = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("risk"))?;
+                let risk = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("evidence"))?;
+                let evs = self.parse_ident_list()?;
+                self.expect(TokenKind::Semicolon, None)?;
+                if !is_valid_risk(&risk) {
+                    self.diagnostics.push(format!("[DCL-G-02 line {}] Invalid risk '{}'", line, risk));
+                }
+                for ev in &evs {
+                    if self.symbols.get(ev) != Some(&"Claim") {
+                        self.diagnostics.push(format!("[DCL-G-05 line {}] Proposal evidence '{}' must be Claim", line, ev));
+                    }
+                }
+                self.declare(name, "Proposal", line);
+            }
+            "command" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("cap"))?;
+                let _cap = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("on"))?;
+                let _tgt = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("risk"))?;
+                let risk = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("approval"))?;
+                let approval_none = if self.peek().kind == TokenKind::Ident && self.peek().value == "none" {
+                    self.advance();
+                    true
+                } else {
+                    self.expect(TokenKind::StringLit, None)?;
+                    false
+                };
+                self.expect(TokenKind::Semicolon, None)?;
+                if risk == "R3" && approval_none {
+                    self.diagnostics.push(format!("[DCL-G-06 line {}] R3 command '{}' cannot use approval none", line, name));
+                }
+                self.declare(name, "Command", line);
+            }
+            "memory" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("class"))?;
+                let _mc = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Ident, Some("scope"))?;
+                let _sc = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("important"))?;
+                let _imp = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Assign, None)?;
+                let _content = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Semicolon, None)?;
+                self.declare(name, "Memory", line);
+            }
+            "reflex" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("on"))?;
+                let _tr = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("limit"))?;
+                let _lim = self.expect(TokenKind::Number, None)?;
+                self.expect(TokenKind::Ident, Some("cap"))?;
+                let cap = self.expect(TokenKind::StringLit, None)?.value;
+                self.expect(TokenKind::Ident, Some("risk"))?;
+                let risk = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if risk != "R4" || cap.starts_with("policy.") || cap.starts_with("privilege.") || cap.starts_with("audit.disable") || cap.starts_with("memory.delete") {
+                    self.diagnostics.push(format!("[DCL-G-08 line {}] Invalid reflex '{}'", line, name));
+                }
+                self.declare(name, "Reflex", line);
+            }
+            "sandbox" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("branch"))?;
+                let _br = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("cpu"))?;
+                let _cpu = self.expect(TokenKind::Number, None)?;
+                self.expect(TokenKind::Ident, Some("mem"))?;
+                let _mem = self.expect(TokenKind::Number, None)?;
+                self.expect(TokenKind::Ident, Some("net"))?;
+                let net = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("release_gate"))?;
+                let gate = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if gate != "manager" || !matches!(net.as_str(), "isolated" | "restricted") {
+                    self.diagnostics.push(format!("[DCL-G-09 line {}] Invalid sandbox '{}'", line, name));
+                }
+                self.declare(name, "Sandbox", line);
+            }
+            "node" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("class"))?;
+                let _nc = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("declare"))?;
+                let decl: HashSet<String> = self.parse_string_list()?.into_iter().collect();
+                self.expect(TokenKind::Ident, Some("grant"))?;
+                let grant: HashSet<String> = self.parse_string_list()?.into_iter().collect();
+                self.expect(TokenKind::Ident, Some("trust"))?;
+                let _tr = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Semicolon, None)?;
+                if !grant.is_subset(&decl) {
+                    self.diagnostics.push(format!("[DCL-G-10 line {}] Node '{}' grant exceeds declare", line, name));
+                }
+                self.declare(name, "Node", line);
+            }
+            "abstain" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("when"))?;
+                let _w = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("reason"))?;
+                let _r = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Semicolon, None)?;
+                self.declare(name, "Abstain", line);
+            }
+            "use" => {
+                let _u = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Ident, Some("as"))?;
+                let alias = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                self.declare(alias, "UnitImport", line);
+            }
+            "route" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("from"))?;
+                let src = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("to"))?;
+                let _tgt = self.expect(TokenKind::StringLit, None)?;
+                let cls = self.expect(TokenKind::Classif, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if let (Some(src_cls), Some(dst_r)) = (self.signal_classif.get(&src), classif_rank(&cls)) {
+                    if let Some(src_r) = classif_rank(src_cls) {
+                        if dst_r < src_r {
+                            self.diagnostics.push(format!("[DCL-G-11 line {}] Route '{}' downgrades @{} to @{}", line, name, src_cls, cls));
+                        }
+                    }
+                }
+                self.declare(name, "Route", line);
+            }
+            "guard" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("when"))?;
+                let clm = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("is"))?;
+                let _st = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Ident, Some("then"))?;
+                let act = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if self.symbols.get(&clm) != Some(&"Claim") {
+                    self.diagnostics.push(format!("[DCL-G-12 line {}] Guard '{}' condition must be Claim", line, name));
+                }
+                if !matches!(self.symbols.get(&act), Some(&"Proposal") | Some(&"Abstain")) {
+                    self.diagnostics.push(format!("[DCL-G-12 line {}] Guard '{}' action must be Proposal or Abstain", line, name));
+                }
+                self.declare(name, "Guard", line);
+            }
+            other => return Err(format!("Unknown DCL keyword '{}' at line {}", other, line)),
+        }
+        Ok(())
+    }
+}
+
+pub fn check_dcl_source(source: &str) -> Result<ParsedUnitSummary, String> {
+    let tokens = tokenize(source)?;
+    let mut parser = Parser::new(tokens);
+    parser.parse_unit()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_rust_parser_validates_dcl_unit_and_rejects_governance_violations() {
+        let valid = r#"
+            unit rust_ok v0.3.0 {
+                signal s1 : security from "hd-dots:node:n1" @confidential;
+                route r1 from s1 to "hd-dots:unit:audit" @confidential;
+                claim c1 := "obs" state observed from [s1] conf 0.9;
+                propose p1 outcome "check" when "done" risk R1 evidence [c1];
+                guard g1 when c1 is observed then p1;
+            }
+        "#;
+        let summary = check_dcl_source(valid).expect("valid unit must pass");
+        assert_eq!(summary.unit_name, "rust_ok");
+        assert_eq!(summary.statement_count, 5);
+
+        let bad_r3 = r#"
+            unit bad_r3 v0.3.0 {
+                command c1 cap "prod.drop" on "db" risk R3 approval none;
+            }
+        "#;
+        let err = check_dcl_source(bad_r3).unwrap_err();
+        assert!(err.contains("DCL-G-06"));
+    }
+}

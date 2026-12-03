@@ -28,6 +28,13 @@ from .linker import (
     MeshRouteDelivery,
     resolve_link_order,
 )
+from .mesh_bundle import (
+    DCM_MAGIC,
+    DclBundleError,
+    DecodedDcm,
+    pack_mesh_bundle,
+    unpack_mesh_bundle,
+)
 from .parser import DclParseError, parse_dcl
 from .runtime import DclExecutionContext, DclRuntime
 from .validator import DclGovernanceError, ValidationDiagnostic, validate_unit
@@ -39,6 +46,8 @@ __all__ = [
     "CognitiveIR",
     "CommandStmt",
     "DCB_MAGIC",
+    "DCM_MAGIC",
+    "DclBundleError",
     "DclBytecodeError",
     "DclExecutionContext",
     "DclGovernanceError",
@@ -51,6 +60,7 @@ __all__ = [
     "DclVirtualMachine",
     "DclVmTrap",
     "DecodedDcb",
+    "DecodedDcm",
     "IrInstruction",
     "MemoryDecl",
     "MeshExecutionReport",
@@ -68,8 +78,10 @@ __all__ = [
     "decode_dcb",
     "disassemble_dcb",
     "lower_to_ir",
+    "pack_mesh_bundle",
     "parse_dcl",
     "resolve_link_order",
     "tokenize",
+    "unpack_mesh_bundle",
     "validate_unit",
 ]

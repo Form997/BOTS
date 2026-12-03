@@ -1,5 +1,6 @@
 pub mod dcb;
 pub mod lexer;
+pub mod parser;
 pub mod sha256;
 pub mod vm;
 

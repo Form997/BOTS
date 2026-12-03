@@ -4,18 +4,19 @@ use std::process;
 
 use dcvm_rs::dcb::disassemble_dcb;
 use dcvm_rs::lexer::tokenize;
+use dcvm_rs::parser::check_dcl_source;
 use dcvm_rs::vm::verify_and_run_dcb;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
-        eprintln!("Usage: dcvm-rs <disasm|verify|lex> <path>");
+        eprintln!("Usage: dcvm-rs <disasm|verify|lex|check> <path>");
         process::exit(2);
     }
 
     let cmd = args[1].as_str();
     let path = &args[2];
-    if cmd == "lex" {
+    if cmd == "lex" || cmd == "check" {
         let src = match fs::read_to_string(path) {
             Ok(s) => s,
             Err(e) => {
@@ -23,13 +24,28 @@ fn main() {
                 process::exit(1);
             }
         };
-        match tokenize(&src) {
-            Ok(toks) => {
-                println!("DCVM-RS LEX OK file={} tokens={}", path, toks.len());
+        if cmd == "lex" {
+            match tokenize(&src) {
+                Ok(toks) => {
+                    println!("DCVM-RS LEX OK file={} tokens={}", path, toks.len());
+                    return;
+                }
+                Err(e) => {
+                    eprintln!("Lex error: {}", e);
+                    process::exit(1);
+                }
+            }
+        }
+        match check_dcl_source(&src) {
+            Ok(sum) => {
+                println!(
+                    "DCVM-RS CHECK OK unit={} v{} stmts={} symbols={}",
+                    sum.unit_name, sum.version, sum.statement_count, sum.symbol_count
+                );
                 return;
             }
             Err(e) => {
-                eprintln!("Lex error: {}", e);
+                eprintln!("Check error: {}", e);
                 process::exit(1);
             }
         }

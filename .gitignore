@@ -4,6 +4,7 @@ __pycache__/
 build/
 target/
 *.dcb
+*.dcm
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
