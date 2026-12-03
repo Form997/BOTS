@@ -71,6 +71,45 @@ class MemoryDecl:
     line: int
 
 
+@dataclass(frozen=True)
+class ReflexDecl:
+    name: str
+    trigger: str
+    limit: float
+    capability: str
+    risk_class: str
+    line: int
+
+
+@dataclass(frozen=True)
+class SandboxDecl:
+    name: str
+    branch: str
+    cpu_limit: float
+    mem_limit: float
+    net_policy: str
+    release_gate: str
+    line: int
+
+
+@dataclass(frozen=True)
+class NodeDecl:
+    name: str
+    node_class: str
+    declared_caps: Tuple[str, ...]
+    granted_caps: Tuple[str, ...]
+    trust_status: str
+    line: int
+
+
+@dataclass(frozen=True)
+class AbstainStmt:
+    name: str
+    missing_evidence: str
+    reason: str
+    line: int
+
+
 Statement = Union[
     SignalDecl,
     ClaimDecl,
@@ -79,6 +118,10 @@ Statement = Union[
     ProposeStmt,
     CommandStmt,
     MemoryDecl,
+    ReflexDecl,
+    SandboxDecl,
+    NodeDecl,
+    AbstainStmt,
 ]
 
 

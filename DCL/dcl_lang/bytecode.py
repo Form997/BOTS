@@ -33,6 +33,10 @@ class DclOpcode(IntEnum):
     OP_PROPOSE = 0x14
     OP_STG_CMD = 0x15
     OP_ING_MEM = 0x16
+    OP_REG_RFX = 0x17
+    OP_NEW_SBX = 0x18
+    OP_REG_NOD = 0x19
+    OP_ABSTAIN = 0x1A
     OP_HALT = 0xFF
 
 
@@ -44,6 +48,10 @@ _IR_TO_OPCODE: Dict[str, DclOpcode] = {
     "PROPOSE_GOAL": DclOpcode.OP_PROPOSE,
     "STAGE_COMMAND": DclOpcode.OP_STG_CMD,
     "INGEST_MEMORY": DclOpcode.OP_ING_MEM,
+    "REGISTER_REFLEX": DclOpcode.OP_REG_RFX,
+    "DECLARE_SANDBOX": DclOpcode.OP_NEW_SBX,
+    "DECLARE_NODE": DclOpcode.OP_REG_NOD,
+    "RECORD_ABSTAIN": DclOpcode.OP_ABSTAIN,
 }
 
 

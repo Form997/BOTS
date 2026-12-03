@@ -8,11 +8,15 @@ from dataclasses import dataclass
 from typing import Any, Dict, Tuple
 
 from .ast_nodes import (
+    AbstainStmt,
     AffectDecl,
     ClaimDecl,
     CommandStmt,
     MemoryDecl,
+    NodeDecl,
     ProposeStmt,
+    ReflexDecl,
+    SandboxDecl,
     SignalDecl,
     UnitDecl,
     VerifyStmt,
@@ -134,6 +138,57 @@ def lower_to_ir(unit: UnitDecl) -> CognitiveIR:
                         "scope": stmt.scope,
                         "important": stmt.important,
                         "content": stmt.content,
+                    },
+                )
+            )
+        elif isinstance(stmt, ReflexDecl):
+            insts.append(
+                IrInstruction(
+                    "REGISTER_REFLEX",
+                    {
+                        "name": stmt.name,
+                        "trigger": stmt.trigger,
+                        "limit": stmt.limit,
+                        "capability": stmt.capability,
+                        "risk_class": stmt.risk_class,
+                    },
+                )
+            )
+        elif isinstance(stmt, SandboxDecl):
+            insts.append(
+                IrInstruction(
+                    "DECLARE_SANDBOX",
+                    {
+                        "name": stmt.name,
+                        "branch": stmt.branch,
+                        "cpu_limit": stmt.cpu_limit,
+                        "mem_limit": stmt.mem_limit,
+                        "net_policy": stmt.net_policy,
+                        "release_gate": stmt.release_gate,
+                    },
+                )
+            )
+        elif isinstance(stmt, NodeDecl):
+            insts.append(
+                IrInstruction(
+                    "DECLARE_NODE",
+                    {
+                        "name": stmt.name,
+                        "node_class": stmt.node_class,
+                        "declared_caps": list(stmt.declared_caps),
+                        "granted_caps": list(stmt.granted_caps),
+                        "trust_status": stmt.trust_status,
+                    },
+                )
+            )
+        elif isinstance(stmt, AbstainStmt):
+            insts.append(
+                IrInstruction(
+                    "RECORD_ABSTAIN",
+                    {
+                        "name": stmt.name,
+                        "missing_evidence": stmt.missing_evidence,
+                        "reason": stmt.reason,
                     },
                 )
             )

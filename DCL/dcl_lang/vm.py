@@ -53,6 +53,10 @@ class VmRegisterBanks:
     a_bank_affects: Dict[str, AffectVector] = field(default_factory=dict)
     g_bank_proposals: Dict[str, GoalProposal] = field(default_factory=dict)
     g_bank_commands: Dict[str, Command] = field(default_factory=dict)
+    g_bank_reflexes: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    g_bank_sandboxes: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    g_bank_nodes: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    e_bank_abstentions: Dict[str, Dict[str, str]] = field(default_factory=dict)
     m_bank_memories: Dict[str, MemoryRecord] = field(default_factory=dict)
 
 
@@ -236,6 +240,27 @@ class DclVirtualMachine:
                 )
                 self.memory.ingest(rec, correlation_id=corr)
                 banks.m_bank_memories[arg["name"]] = rec
+
+            elif op == DclOpcode.OP_REG_RFX:
+                if arg["risk_class"] != "R4":
+                    raise DclVmTrap("VM Trap: OP_REG_RFX requires risk R4.")
+                banks.g_bank_reflexes[arg["name"]] = dict(arg)
+
+            elif op == DclOpcode.OP_NEW_SBX:
+                if arg["release_gate"] != "manager":
+                    raise DclVmTrap("VM Trap: OP_NEW_SBX requires release_gate=manager.")
+                banks.g_bank_sandboxes[arg["name"]] = dict(arg)
+
+            elif op == DclOpcode.OP_REG_NOD:
+                if not set(arg["granted_caps"]).issubset(set(arg["declared_caps"])):
+                    raise DclVmTrap("VM Trap: OP_REG_NOD granted_caps exceeds declared_caps.")
+                banks.g_bank_nodes[arg["name"]] = dict(arg)
+
+            elif op == DclOpcode.OP_ABSTAIN:
+                banks.e_bank_abstentions[arg["name"]] = {
+                    "missing_evidence": arg["missing_evidence"],
+                    "reason": arg["reason"],
+                }
 
             elif op == DclOpcode.OP_HALT:
                 halted = True

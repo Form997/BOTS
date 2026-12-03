@@ -6,11 +6,15 @@ from dataclasses import dataclass
 from typing import Dict, List
 
 from .ast_nodes import (
+    AbstainStmt,
     AffectDecl,
     ClaimDecl,
     CommandStmt,
     MemoryDecl,
+    NodeDecl,
     ProposeStmt,
+    ReflexDecl,
+    SandboxDecl,
     SignalDecl,
     UnitDecl,
     VerifyStmt,
@@ -261,6 +265,75 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                     )
                 )
             declare(stmt.name, "Memory", stmt.line)
+
+        elif isinstance(stmt, ReflexDecl):
+            forbidden_prefixes = ("policy.", "privilege.", "audit.disable", "memory.delete")
+            if stmt.risk_class != "R4":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-08",
+                        stmt.line,
+                        f"Reflex '{stmt.name}' must declare risk R4, got '{stmt.risk_class}'.",
+                    )
+                )
+            if any(stmt.capability.startswith(p) for p in forbidden_prefixes):
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-08",
+                        stmt.line,
+                        f"Reflex '{stmt.name}' cannot invoke forbidden capability '{stmt.capability}'.",
+                    )
+                )
+            declare(stmt.name, "Reflex", stmt.line)
+
+        elif isinstance(stmt, SandboxDecl):
+            if stmt.release_gate != "manager":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-09",
+                        stmt.line,
+                        f"Sandbox '{stmt.name}' must set release_gate manager (got '{stmt.release_gate}').",
+                    )
+                )
+            if stmt.net_policy not in {"isolated", "restricted"}:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-09",
+                        stmt.line,
+                        f"Sandbox '{stmt.name}' net policy must be 'isolated' or 'restricted'.",
+                    )
+                )
+            if stmt.cpu_limit <= 0 or stmt.mem_limit <= 0:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-09",
+                        stmt.line,
+                        f"Sandbox '{stmt.name}' must declare positive cpu and mem quotas.",
+                    )
+                )
+            declare(stmt.name, "Sandbox", stmt.line)
+
+        elif isinstance(stmt, NodeDecl):
+            if not set(stmt.granted_caps).issubset(set(stmt.declared_caps)):
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-10",
+                        stmt.line,
+                        f"Node '{stmt.name}' granted capabilities must be a subset of declared capabilities.",
+                    )
+                )
+            if stmt.trust_status not in {"active", "offline", "quarantined", "revoked"}:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-10",
+                        stmt.line,
+                        f"Invalid node trust status '{stmt.trust_status}'.",
+                    )
+                )
+            declare(stmt.name, "Node", stmt.line)
+
+        elif isinstance(stmt, AbstainStmt):
+            declare(stmt.name, "Abstain", stmt.line)
 
     if diagnostics:
         raise DclGovernanceError(diagnostics)

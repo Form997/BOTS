@@ -5,11 +5,15 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Tuple
 
 from .ast_nodes import (
+    AbstainStmt,
     AffectDecl,
     ClaimDecl,
     CommandStmt,
     MemoryDecl,
+    NodeDecl,
     ProposeStmt,
+    ReflexDecl,
+    SandboxDecl,
     SignalDecl,
     Statement,
     UnitDecl,
@@ -91,6 +95,10 @@ class Parser:
             "propose": self._parse_propose,
             "command": self._parse_command,
             "memory": self._parse_memory,
+            "reflex": self._parse_reflex,
+            "sandbox": self._parse_sandbox,
+            "node": self._parse_node,
+            "abstain": self._parse_abstain,
         }
         handler = dispatch.get(tok.value)
         if handler is None:
@@ -241,6 +249,98 @@ class Parser:
             scope=scope,
             important=(imp_tok.value == "true"),
             content=content,
+            line=kw.line,
+        )
+
+    def _parse_string_list(self) -> Tuple[str, ...]:
+        self._expect(TokenKind.LBRACKET)
+        items: List[str] = []
+        if self._peek().kind != TokenKind.RBRACKET:
+            items.append(self._expect(TokenKind.STRING).value)
+            while self._peek().kind == TokenKind.COMMA:
+                self._advance()
+                items.append(self._expect(TokenKind.STRING).value)
+        self._expect(TokenKind.RBRACKET)
+        return tuple(items)
+
+    def _parse_reflex(self) -> ReflexDecl:
+        kw = self._expect(TokenKind.IDENT, "reflex")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "on")
+        trigger = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "limit")
+        limit = float(self._expect(TokenKind.NUMBER).value)
+        self._expect(TokenKind.IDENT, "cap")
+        capability = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "risk")
+        risk_class = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return ReflexDecl(
+            name=name,
+            trigger=trigger,
+            limit=limit,
+            capability=capability,
+            risk_class=risk_class,
+            line=kw.line,
+        )
+
+    def _parse_sandbox(self) -> SandboxDecl:
+        kw = self._expect(TokenKind.IDENT, "sandbox")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "branch")
+        branch = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "cpu")
+        cpu_limit = float(self._expect(TokenKind.NUMBER).value)
+        self._expect(TokenKind.IDENT, "mem")
+        mem_limit = float(self._expect(TokenKind.NUMBER).value)
+        self._expect(TokenKind.IDENT, "net")
+        net_policy = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "release_gate")
+        release_gate = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return SandboxDecl(
+            name=name,
+            branch=branch,
+            cpu_limit=cpu_limit,
+            mem_limit=mem_limit,
+            net_policy=net_policy,
+            release_gate=release_gate,
+            line=kw.line,
+        )
+
+    def _parse_node(self) -> NodeDecl:
+        kw = self._expect(TokenKind.IDENT, "node")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "class")
+        node_class = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "declare")
+        declared_caps = self._parse_string_list()
+        self._expect(TokenKind.IDENT, "grant")
+        granted_caps = self._parse_string_list()
+        self._expect(TokenKind.IDENT, "trust")
+        trust_status = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return NodeDecl(
+            name=name,
+            node_class=node_class,
+            declared_caps=declared_caps,
+            granted_caps=granted_caps,
+            trust_status=trust_status,
+            line=kw.line,
+        )
+
+    def _parse_abstain(self) -> AbstainStmt:
+        kw = self._expect(TokenKind.IDENT, "abstain")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "when")
+        missing_evidence = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "reason")
+        reason = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.SEMICOLON)
+        return AbstainStmt(
+            name=name,
+            missing_evidence=missing_evidence,
+            reason=reason,
             line=kw.line,
         )
 
