@@ -1,0 +1,53 @@
+# HAI DAT DOTS — MEMORY 0.2 Durable Versioning, Verified Backup & Conflict-Safe Sync (Pure DCL 3.0 / .dcog)
+# Enforces MEMORY_SPEC_0.2, ADR-008, G-FND-10, and CNS-AC-10.
+
+unit memory_0_2_sync v0.2.0 {
+    use durable_backup_policy as backup_policy;
+    use episodic_consolidation as episodic;
+
+    signal peer_sync_batch   : memory    from "hd-dots:node:edge-peer-02"  @internal;
+    signal snapshot_checksum : telemetry from "hd-dots:service:sqlite-wal" @internal;
+
+    recall active_semantic from "scope:dialogue:v3" class semantic;
+
+    claim sync_batch_obs := "Peer memory synchronization batch received with version vectors"
+        state observed
+        from [peer_sync_batch]
+        conf 1.0;
+
+    claim memory_0_2_ready := "SQLite WAL store verified version rollback, SHA-256 backup integrity, and conflict preservation"
+        state inferred
+        from [sync_batch_obs, snapshot_checksum]
+        conf uncalibrated;
+
+    verify memory_0_2_ready via "memory_0_2_integrity_check" using [peer_sync_batch, snapshot_checksum];
+
+    reflect memory_stewardship
+        on memory_0_2_ready
+        affect (V=0.70, R=0.32, I=0.90, N=0.35, S=0.80)
+        summary "Durable memory preserves version history and never silently overwrites peer conflicts.";
+
+    propose run_memory_0_2_sync
+        outcome "Synchronize non-conflicting peer memories and persist any divergent records for Manager review"
+        when "Backup SHA-256 verified and zero silent overwrites occur"
+        risk R1
+        evidence [memory_0_2_ready];
+
+    plan memory_0_2_sync_dag
+        goal run_memory_0_2_sync
+        steps [
+            "create_sha256_verified_snapshot",
+            "merge_non_conflicting_peer_records",
+            "quarantine_divergent_conflicts_for_manager"
+        ]
+        rollback "restore_verified_snapshot_by_sha256"
+        risk R1;
+
+    guard on_memory_0_2_ready when memory_0_2_ready is verified then run_memory_0_2_sync;
+
+    memory memory_0_2_ledger
+        class procedural
+        scope "scope:memory"
+        important true
+        := "MEMORY 0.2 active: SQLite WAL versioning, rollback, SHA-256 snapshot verify, and conflict-safe peer sync.";
+}

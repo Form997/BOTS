@@ -16,6 +16,7 @@
     "INTELLIGENCE/model_registry_gate.dcog",
     "MEMORY/durable_backup_policy.dcog",
     "MEMORY/episodic_consolidation.dcog",
+    "MEMORY/memory_0_2_sync.dcog",
     "MODEL_GATEWAY/inference_boundary.dcog",
     "NEURAL_SYSTEM/autonomous_dialogue.dcog",
     "NEURAL_SYSTEM/avatar_embodiment.dcog",

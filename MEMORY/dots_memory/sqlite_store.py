@@ -217,6 +217,20 @@ class SqliteMemoryStore:
             )
             """
         )
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS memory_sync_conflicts (
+                conflict_id TEXT PRIMARY KEY,
+                memory_id TEXT NOT NULL,
+                peer_id TEXT NOT NULL,
+                local_version INTEGER NOT NULL,
+                local_content TEXT NOT NULL,
+                peer_version INTEGER NOT NULL,
+                peer_content TEXT NOT NULL,
+                detected_at TEXT NOT NULL
+            )
+            """
+        )
         self._conn.commit()
 
     def close(self) -> None:
@@ -469,3 +483,143 @@ class SqliteMemoryStore:
             str(src.name),
             "RESTORED",
         )
+
+    def rollback_memory(
+        self,
+        memory_id: str,
+        *,
+        target_version: int,
+        actor_id: str,
+        reason: str,
+        correlation_id: str,
+    ) -> MemoryRecord:
+        """Roll back a memory to a prior recorded version while preserving immutable version history."""
+        self._require_manager(actor_id)
+        rec = self.get(memory_id)
+        if rec is None:
+            raise KeyError(memory_id)
+        match = next((h for h in rec.history if h.version == target_version), None)
+        if match is None:
+            raise ValueError(f"Version {target_version} not found in history for memory '{memory_id}'.")
+        return self.correct(
+            memory_id,
+            new_content=match.content,
+            actor_id=actor_id,
+            reason=f"rollback_to_v{target_version}: {reason}",
+            correlation_id=correlation_id,
+        )
+
+    def create_verified_snapshot(
+        self, backup_path: str | Path, *, actor_id: str, correlation_id: str
+    ) -> Dict[str, Any]:
+        """Create an atomic SQLite snapshot and sidecar SHA-256 manifest (MEMORY 0.2)."""
+        digest = self.create_backup_file(backup_path, actor_id=actor_id, correlation_id=correlation_id)
+        dest = Path(backup_path)
+        count = int(self._conn.execute("SELECT COUNT(*) FROM memory_records").fetchone()[0])
+        meta = {
+            "backup_file": dest.name,
+            "sha256": digest,
+            "record_count": count,
+            "created_at": _now_iso(),
+        }
+        Path(f"{dest}.sha256.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return meta
+
+    def restore_verified_snapshot(
+        self,
+        backup_path: str | Path,
+        *,
+        expected_sha256: str,
+        actor_id: str,
+        correlation_id: str,
+    ) -> None:
+        """Verify backup SHA-256 before restoring; reject tampered backups fail-closed (MEMORY 0.2)."""
+        self._require_manager(actor_id)
+        src = Path(backup_path)
+        if not src.is_file():
+            raise FileNotFoundError(f"Backup file not found: {src}")
+        actual = hashlib.sha256(src.read_bytes()).hexdigest()
+        if actual != expected_sha256:
+            self._audit(
+                "memory.sqlite.restore_rejected_tamper",
+                actor_id,
+                correlation_id,
+                str(src.name),
+                "DENIED",
+                details={"expected_sha256": expected_sha256, "actual_sha256": actual},
+            )
+            raise ValueError(f"Backup integrity verification failed for '{src.name}' (SHA-256 mismatch).")
+        self.restore_backup_file(src, actor_id=actor_id, correlation_id=correlation_id)
+
+    def export_records(self) -> List[MemoryRecord]:
+        rows = self._conn.execute("SELECT * FROM memory_records ORDER BY created_at ASC").fetchall()
+        return [self._row_to_record(r) for r in rows]
+
+    def sync_from_peer(
+        self,
+        peer_records: List[MemoryRecord],
+        *,
+        peer_id: str,
+        correlation_id: str,
+    ) -> Dict[str, int]:
+        """Synchronize records from a peer node without silent overwrite; preserve conflicts durably."""
+        imported = 0
+        unchanged = 0
+        conflicts = 0
+        for prec in peer_records:
+            local = self.get(prec.memory_id)
+            if local is None:
+                self.ingest(prec, correlation_id=correlation_id)
+                imported += 1
+            elif local.content == prec.content:
+                unchanged += 1
+            else:
+                conflict_id = generate_canonical_id("conflict")
+                self._conn.execute(
+                    """
+                    INSERT INTO memory_sync_conflicts (
+                        conflict_id, memory_id, peer_id,
+                        local_version, local_content,
+                        peer_version, peer_content, detected_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        conflict_id,
+                        prec.memory_id,
+                        peer_id,
+                        local.version,
+                        local.content,
+                        prec.version,
+                        prec.content,
+                        _now_iso(),
+                    ),
+                )
+                self._conn.commit()
+                self._audit(
+                    "memory.sqlite.sync_conflict_preserved",
+                    peer_id,
+                    correlation_id,
+                    prec.memory_id,
+                    "CONFLICT_PRESERVED",
+                    details={"conflict_id": conflict_id},
+                )
+                conflicts += 1
+        return {"imported": imported, "unchanged": unchanged, "conflicts": conflicts}
+
+    def list_conflicts(self) -> List[Dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT conflict_id, memory_id, peer_id, local_version, local_content, peer_version, peer_content, detected_at FROM memory_sync_conflicts ORDER BY detected_at ASC"
+        ).fetchall()
+        return [
+            {
+                "conflict_id": r[0],
+                "memory_id": r[1],
+                "peer_id": r[2],
+                "local_version": r[3],
+                "local_content": r[4],
+                "peer_version": r[5],
+                "peer_content": r[6],
+                "detected_at": r[7],
+            }
+            for r in rows
+        ]

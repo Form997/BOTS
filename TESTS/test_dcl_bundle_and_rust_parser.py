@@ -34,7 +34,7 @@ class TestDclBundleAndRustParser(unittest.TestCase):
             self.assertEqual(dcm, pack_mesh_bundle(blobs))
 
             decoded = unpack_mesh_bundle(dcm)
-            self.assertEqual(len(decoded.unit_names), 28)
+            self.assertEqual(len(decoded.unit_names), 29)
             self.assertEqual(decoded.unit_names[-1], "dots_mesh_boot")
 
             # Tamper detection on .dcm bundle
@@ -51,7 +51,7 @@ class TestDclBundleAndRustParser(unittest.TestCase):
             try:
                 mesh = DclMesh(evidence=EvidenceRegistry(), memory=mem, audit=audit)
                 report = mesh.execute_mesh(list(decoded.dcb_blobs))
-                self.assertEqual(len(report.execution_order), 28)
+                self.assertEqual(len(report.execution_order), 29)
                 self.assertGreaterEqual(report.total_instructions, 130)
                 self.assertTrue(audit.verify_integrity())
             finally:
