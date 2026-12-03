@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HAI ĐẤT DOTS V3 — Nhân Vật Miền Tây 3D/VR & Studio Tự Suy Nghĩ</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -136,8 +144,21 @@
     }
     canvas#avatarCanvas:active { cursor: grabbing; }
 
+    #webglStage {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: none;
+    }
+    #webglStage.active { display: block; }
+    .stage-pane.drag-over {
+      outline: 2px dashed var(--gold);
+      outline-offset: -6px;
+    }
+
     .stage-hud-top {
       position: absolute;
+      z-index: 6;
       top: 12px; left: 14px; right: 14px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       pointer-events: none;
@@ -153,9 +174,10 @@
       font-size: 0.73rem; color: #f1ecff;
     }
 
-    /* BOTTOM-LEFT CINEMATIC SUBTITLE FRAME */
+    /* BOTTOM-LEFT CINEMATIC SUBTITLE BOX */
     .subtitle-box {
       position: absolute;
+      z-index: 6;
       left: 16px;
       bottom: 68px;
       max-width: min(500px, 74%);
@@ -196,7 +218,7 @@
     }
 
     .stage-dock-bottom {
-      position: absolute; left: 14px; right: 14px; bottom: 12px;
+      position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 6;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       pointer-events: none;
     }
@@ -342,6 +364,8 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <input id="glbInput" type="file" accept=".glb,.gltf,.vrm" style="display:none" />
+        <button id="btnLoadGlb" type="button" class="sm ok" title="Nạp mô hình 3D thật (.glb / .vrm) từ ảnh thật">Nạp 3D (.glb/.vrm)</button>
         <button id="dockSideBtn" type="button" class="sm">Ghim: Trái</button>
         <button id="vrToggleBtn" type="button" class="sm">VR Stereo</button>
         <button id="resetCamBtn" type="button" class="sm">Chính diện</button>
@@ -350,9 +374,10 @@
     </header>
 
     <main class="workspace" id="workspace">
-      <!-- FIXED 3D MEKONG DELTA STAGE (True 360° back-hair & depth-sorted rendering) -->
-      <section class="stage-pane" aria-label="3D Mekong Delta Virtual Human Viewport">
+      <!-- FIXED 3D MEKONG DELTA STAGE (True 360° back-hair & WebGL GLB/VRM support) -->
+      <section class="stage-pane" id="stagePane" aria-label="3D Mekong Delta Virtual Human Viewport">
         <canvas id="avatarCanvas"></canvas>
+        <div id="webglStage" aria-label="WebGL 3D GLB/VRM Viewport"></div>
 
         <div class="stage-hud-top">
           <div class="glass-chip">
@@ -451,6 +476,20 @@
 
           <!-- TAB 2: AO BA BA, CAMERA 360° & SCENERY -->
           <div class="tab-panel" id="tab-style">
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Mô hình 3D thật (WebGL GLB / VRM)</h2>
+                <span class="card-tag" id="webglStatusTag">Canvas Mode</span>
+              </div>
+              <div class="btn-grid">
+                <button type="button" class="sm ok" id="btnLoadGlbCard">Chọn file .glb / .vrm</button>
+                <button type="button" class="sm" id="btnToggleCanvas">Về chế độ Canvas</button>
+              </div>
+              <div id="localModelsBox" style="font-size:0.74rem; color:var(--text-2); line-height:1.45;">
+                Kéo-thả trực tiếp file <code>.glb</code> hoặc <code>.vrm</code> (tạo từ ảnh thật qua Tripo3D/Meshy/Avaturn) vào khung nhân vật, hoặc đặt vào <code>INTERFACE/avatar_studio/models/</code>.
+              </div>
+            </section>
+
             <section class="card">
               <div class="card-head">
                 <h2 class="card-title">Áo Bà Ba Truyền Thống</h2>
@@ -578,9 +617,10 @@
       scene: "sunset",
       lookX: 0, lookY: 0,
       smoothLookX: 0, smoothLookY: 0,
-      unitCount: 27,
+      unitCount: 33,
       t: 0
     };
+    window.__DOTS_AVATAR_STATE = state;
 
     const canvas = document.getElementById("avatarCanvas");
     const ctx = canvas.getContext("2d");
@@ -1642,7 +1682,259 @@
       document.getElementById("val4d").textContent = `${state.timeScale.toFixed(1)}x`;
     };
 
-    logEvent("Booted HAI DAT DOTS V3 — Cô Gái Miền Tây 3D/VR Studio (27 .dcog units).");
+    logEvent("Booted HAI DAT DOTS V3 — Cô Gái Miền Tây 3D/VR Studio (33 .dcog units).");
+  </script>
+
+  <!-- REAL WEBGL 3D ENGINE (Three.js GLTFLoader + OrbitControls + 3D Mekong Desk Stage) -->
+  <script type="module">
+    const stagePane = document.getElementById("stagePane");
+    const webglStage = document.getElementById("webglStage");
+    const glbInput = document.getElementById("glbInput");
+    const webglStatusTag = document.getElementById("webglStatusTag");
+    const localModelsBox = document.getElementById("localModelsBox");
+
+    let THREE = null;
+    let GLTFLoader = null;
+    let OrbitControls = null;
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let controls = null;
+    let currentModel = null;
+    let morphMeshes = [];
+    let webglActive = false;
+
+    async function ensureThree() {
+      if (THREE) return true;
+      try {
+        THREE = await import("three");
+        ({ GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js"));
+        ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
+        return true;
+      } catch (err) {
+        webglStatusTag.textContent = "Cần mạng tải Three.js";
+        localModelsBox.textContent = `Không tải được Three.js ES module (offline?): ${err}`;
+        return false;
+      }
+    }
+
+    function initWebglScene() {
+      if (renderer) return;
+      const w = Math.max(300, stagePane.clientWidth);
+      const h = Math.max(300, stagePane.clientHeight);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      renderer.shadowMap.enabled = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      webglStage.innerHTML = "";
+      webglStage.appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color("#2b2438");
+      scene.fog = new THREE.FogExp2("#2b2438", 0.055);
+
+      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+      camera.position.set(0, 1.45, 3.1);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 1.05, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 1.1;
+      controls.maxDistance = 7.0;
+      controls.update();
+
+      // Warm Mekong Sunset 3-Point Studio Lighting
+      const hemi = new THREE.HemisphereLight(0xffe6c2, 0x263845, 1.15);
+      scene.add(hemi);
+      const key = new THREE.DirectionalLight(0xffdfb0, 1.8);
+      key.position.set(2.5, 4.2, 3.2);
+      key.castShadow = true;
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x88b8ff, 0.9);
+      rim.position.set(-2.8, 2.5, -2.5);
+      scene.add(rim);
+
+      // Real 3D Wooden Veranda Floor + Mekong Wooden Chair & Book Desk
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.72, metalness: 0.05 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3f2412, roughness: 0.8 });
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.12, 48), darkWoodMat);
+      floor.position.y = -0.06;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // 3D Wooden Desk with 3D Stacked Books in front-left of character
+      const deskGroup = new THREE.Group();
+      const topMesh = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.07, 0.62), woodMat);
+      topMesh.position.set(0, 0.72, 0.72);
+      topMesh.castShadow = true;
+      topMesh.receiveShadow = true;
+      deskGroup.add(topMesh);
+      for (const [lx, lz] of [[-0.68, 0.48], [0.68, 0.48], [-0.68, 0.96], [0.68, 0.96]]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.07), darkWoodMat);
+        leg.position.set(lx, 0.36, lz);
+        deskGroup.add(leg);
+      }
+      // 3D Books on desk
+      const bookCols = [0x2d5a4c, 0x8c2f39, 0x3d5a80];
+      bookCols.forEach((col, i) => {
+        const bk = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28 - i * 0.02, 0.055, 0.21),
+          new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 })
+        );
+        bk.position.set(-0.46, 0.78 + i * 0.056, 0.72);
+        bk.rotation.y = (i - 1) * 0.08;
+        deskGroup.add(bk);
+      });
+      scene.add(deskGroup);
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(() => {
+          if (!renderer || !camera) return;
+          const rw = Math.max(300, stagePane.clientWidth);
+          const rh = Math.max(300, stagePane.clientHeight);
+          camera.aspect = rw / rh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(rw, rh);
+        }).observe(stagePane);
+      }
+
+      function animateWebgl() {
+        requestAnimationFrame(animateWebgl);
+        if (!webglActive) return;
+        const st = window.__DOTS_AVATAR_STATE || {};
+        if (currentModel) {
+          // Subtle lifelike breathing + gentle speaking motion
+          const t = performance.now() * 0.001;
+          currentModel.position.y = Math.sin(t * 1.6) * 0.008;
+          if (st.speaking) {
+            currentModel.rotation.y = Math.sin(t * 2.4) * 0.05;
+          }
+          // Drive VRM / GLB morph targets for real Lip-Sync & Blinking when present
+          for (const mesh of morphMeshes) {
+            const dict = mesh.morphTargetDictionary;
+            const infl = mesh.morphTargetInfluences;
+            if (!dict || !infl) continue;
+            for (const key of Object.keys(dict)) {
+              const low = key.toLowerCase();
+              if (low === "aa" || low === "a" || low.includes("mouthopen") || low.includes("jawopen") || low.includes("viseme_aa")) {
+                infl[dict[key]] = st.mouthOpen || 0;
+              } else if (low.includes("blink")) {
+                infl[dict[key]] = st.eyesClosed ? 1 : (st.blinkAmt || 0);
+              }
+            }
+          }
+        }
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animateWebgl();
+    }
+
+    async function loadGlbFromUrl(url, label) {
+      const ok = await ensureThree();
+      if (!ok) return;
+      initWebglScene();
+      webglStatusTag.textContent = `Đang nạp ${label}...`;
+
+      const loader = new GLTFLoader();
+      loader.load(
+        url,
+        (gltf) => {
+          if (currentModel) scene.remove(currentModel);
+          currentModel = gltf.scene;
+          morphMeshes = [];
+
+          // Auto-scale model to ~1.65m natural human height & plant feet at y=0
+          const box = new THREE.Box3().setFromObject(currentModel);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.y, 0.01);
+          const scaleFactor = 1.65 / maxDim;
+          currentModel.scale.setScalar(scaleFactor);
+          box.setFromObject(currentModel);
+          box.getCenter(center);
+          currentModel.position.x -= center.x;
+          currentModel.position.z -= center.z;
+          currentModel.position.y -= box.min.y;
+
+          currentModel.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+              if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
+                morphMeshes.push(obj);
+              }
+            }
+          });
+
+          scene.add(currentModel);
+          webglActive = true;
+          webglStage.classList.add("active");
+          webglStatusTag.textContent = `WebGL 3D: ${label} (${morphMeshes.length} morphs)`;
+        },
+        undefined,
+        (err) => {
+          webglStatusTag.textContent = "Lỗi nạp 3D";
+          localModelsBox.textContent = `Không đọc được file 3D '${label}': ${err}`;
+        }
+      );
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      const objUrl = URL.createObjectURL(file);
+      loadGlbFromUrl(objUrl, file.name);
+    }
+
+    document.getElementById("btnLoadGlb").onclick = () => glbInput.click();
+    document.getElementById("btnLoadGlbCard").onclick = () => glbInput.click();
+    glbInput.onchange = (e) => handleFile(e.target.files[0]);
+
+    document.getElementById("btnToggleCanvas").onclick = () => {
+      webglActive = false;
+      webglStage.classList.remove("active");
+      webglStatusTag.textContent = "Canvas Mode";
+    };
+
+    // Drag & Drop .glb / .vrm directly onto stagePane
+    stagePane.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      stagePane.classList.add("drag-over");
+    });
+    stagePane.addEventListener("dragleave", () => stagePane.classList.remove("drag-over"));
+    stagePane.addEventListener("drop", (e) => {
+      e.preventDefault();
+      stagePane.classList.remove("drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFile(file);
+    });
+
+    // Auto-discover any .glb/.vrm files in INTERFACE/avatar_studio/models/ via /api/models
+    if (window.location.protocol !== "file:") {
+      fetch("/api/models")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.models && d.models.length > 0) {
+            localModelsBox.innerHTML = "";
+            d.models.forEach((name) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "sm ok";
+              btn.style.margin = "2px 4px 2px 0";
+              btn.textContent = `Mở ${name}`;
+              btn.onclick = () => loadGlbFromUrl(`/models/${encodeURIComponent(name)}`, name);
+              localModelsBox.appendChild(btn);
+            });
+          }
+        })
+        .catch(() => {});
+    }
   </script>
 </body>
 </html>

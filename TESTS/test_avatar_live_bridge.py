@@ -36,13 +36,21 @@ class TestAvatarLiveBridge(unittest.TestCase):
                     return json.loads(resp.read().decode("utf-8"))
 
             try:
-                # 1. Serves VIP 3D/VR Virtual Human Studio HTML with bottom-left subtitleBox
+                # 1. Serves VIP 3D/VR Virtual Human Studio HTML with bottom-left subtitleBox & WebGL GLB/VRM loader
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
                     html = resp.read().decode("utf-8")
                     self.assertIn("avatarCanvas", html)
+                    self.assertIn("webglStage", html)
+                    self.assertIn("GLTFLoader", html)
+                    self.assertIn("glbInput", html)
                     self.assertIn("subtitleBox", html)
                     self.assertIn("/api/state", html)
                     self.assertIn("/api/chat", html)
+
+                # 1b. Lists local .glb/.vrm models safely via /api/models
+                models_res = get_json("/api/models")
+                self.assertTrue(models_res["ok"])
+                self.assertIsInstance(models_res["models"], list)
 
                 # 2. Live DCVM state reports all 26 .dcog units + valid SQLite audit chain
                 st = get_json("/api/state")

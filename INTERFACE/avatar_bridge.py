@@ -25,6 +25,8 @@ from DCL.dcl_lang import pack_mesh_bundle
 from MODEL_GATEWAY.cognitive_chat import CognitiveChatEngine
 
 STUDIO_HTML = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "index.html"
+MODELS_DIR = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "models"
+_ALLOWED_MODEL_EXTS = {".glb", ".gltf", ".vrm"}
 
 
 class LiveBridgeRuntime:
@@ -148,6 +150,36 @@ def create_bridge_server(
                 with lock:
                     assert runtime.chat_engine is not None
                     self._send_json({"ok": True, "memories": runtime.chat_engine.list_dialogue_memories()})
+                return
+            if self.path == "/api/models":
+                MODELS_DIR.mkdir(parents=True, exist_ok=True)
+                files = sorted(
+                    p.name
+                    for p in MODELS_DIR.iterdir()
+                    if p.is_file() and p.suffix.lower() in _ALLOWED_MODEL_EXTS
+                )
+                self._send_json({"ok": True, "models": files})
+                return
+            if self.path.startswith("/models/"):
+                rel = self.path[len("/models/") :]
+                # Strict single-segment filename validation prevents path traversal.
+                if "/" in rel or "\\" in rel or ".." in rel or not rel:
+                    self._send_json({"error": "Invalid model filename"}, HTTPStatus.BAD_REQUEST)
+                    return
+                target = (MODELS_DIR / rel).resolve()
+                if (
+                    target.parent != MODELS_DIR.resolve()
+                    or not target.is_file()
+                    or target.suffix.lower() not in _ALLOWED_MODEL_EXTS
+                ):
+                    self._send_json({"error": "Model not found"}, HTTPStatus.NOT_FOUND)
+                    return
+                data = target.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "model/gltf-binary")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
                 return
             self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
 
