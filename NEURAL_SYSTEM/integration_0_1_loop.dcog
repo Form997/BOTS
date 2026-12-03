@@ -1,0 +1,61 @@
+# HAI DAT DOTS — INTEGRATION 0.1 Unified 8-Step Cognitive Loop (Pure DCL 3.0 / .dcog)
+# Unifies PNS 0.1 -> PERCEPTION 0.1 -> MEMORY 0.2 -> REASONING 0.1 -> GOVERNANCE 0.2 -> Execution -> Verification.
+
+unit integration_0_1_loop v0.1.0 {
+    use pns_protocol_0_1 as pns;
+    use memory_0_2_sync as memory;
+    use perception_multimodal_0_1 as perception;
+    use reasoning_engine_0_1 as reasoning;
+    use governance_security_0_2 as security;
+
+    signal edge_signal_in : sensor    from "hd-dots:node:edge-01"           @internal;
+    signal post_exec_chk  : telemetry from "hd-dots:service:integration-01" @internal;
+
+    recall prior_outcomes from "scope:integration" class episodic;
+
+    claim loop_obs := "Peripheral signal ingested, perceived, memorized, and reasoned end-to-end"
+        state observed
+        from [edge_signal_in]
+        conf 1.0;
+
+    claim loop_verified := "Unified 8-step DOTS pipeline verified with Manager MFA gate and SHA-256 audit"
+        state inferred
+        from [loop_obs, post_exec_chk]
+        conf uncalibrated;
+
+    verify loop_verified via "integration_0_1_e2e_verifier" using [edge_signal_in, post_exec_chk];
+
+    reflect integration_coherence
+        on loop_verified
+        affect (V=0.78, R=0.42, I=0.95, N=0.50, S=0.88)
+        summary "All six roadmap stages operate as one audited, fail-closed cognitive loop.";
+
+    propose run_unified_cycle
+        outcome "Execute full 8-step governed DOTS cycle with post-execution verification"
+        when "Manager approval verified, command executed idempotently, and audit chain intact"
+        risk R1
+        evidence [loop_verified];
+
+    plan integration_8_step_dag
+        goal run_unified_cycle
+        steps [
+            "pns_ingest_signal",
+            "perception_normalize_with_provenance",
+            "memory_persist_sqlite_wal",
+            "reasoning_infer_or_abstain",
+            "stage_proposal_for_manager",
+            "manager_mfa_approve",
+            "pns_dispatch_idempotent",
+            "verify_outcome_and_audit_chain"
+        ]
+        rollback "emergency_stop_pns_and_restore_verified_snapshot"
+        risk R1;
+
+    guard on_loop_verified when loop_verified is verified then run_unified_cycle;
+
+    memory integration_0_1_ledger
+        class episodic
+        scope "scope:integration"
+        important true
+        := "INTEGRATION 0.1 verified: PNS -> PERCEPTION -> MEMORY -> REASONING -> GOVERNANCE -> EXEC -> VERIFY.";
+}

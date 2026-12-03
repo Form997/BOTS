@@ -23,6 +23,7 @@
     "NEURAL_SYSTEM/avatar_embodiment.dcog",
     "NEURAL_SYSTEM/cns_orchestrator.dcog",
     "NEURAL_SYSTEM/dots_mesh_boot.dcog",
+    "NEURAL_SYSTEM/integration_0_1_loop.dcog",
     "NEURAL_SYSTEM/multilingual_voice.dcog",
     "NEURAL_SYSTEM/perception_multimodal_0_1.dcog",
     "NEURAL_SYSTEM/perception_router.dcog",
