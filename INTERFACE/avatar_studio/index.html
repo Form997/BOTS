@@ -551,6 +551,7 @@
             <button id="btnOpenMouth" type="button" class="sm">Mở miệng</button>
             <button id="btnWave" type="button" class="sm">Vẫy tay</button>
             <button id="btnFist" type="button" class="sm">Nắm tay</button>
+            <button id="btnWalk" type="button" class="sm">Đi bộ</button>
             <button id="btnAutoBlink" type="button" class="sm active">Auto-Blink</button>
           </div>
           <div class="hud-telemetry">
@@ -571,6 +572,20 @@
         <div class="tab-body">
           <!-- TAB 1: VOICE & EXPRESSIONS -->
           <div class="tab-panel active" id="tab-voice">
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Hỏi đáp &amp; Tự phản hồi (CNS R0/R1)</h2>
+                <span class="card-tag" id="thinkTag">Sẵn sàng</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input id="chatInput" type="text" placeholder="Hỏi DOTS (vd: trạng thái hệ thống, cảm xúc, đi bộ...)" style="flex:1; background:rgba(6,11,22,0.92); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:0.8rem; outline:none;" />
+                <button id="btnAskDots" type="button" class="ok sm">Gửi</button>
+              </div>
+              <div id="chatReply" style="font-size:0.78rem; color:var(--text-2); line-height:1.45; background:rgba(6,11,22,0.65); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+                DOTS sẵn sàng lắng nghe. Nhập câu hỏi để robot tự suy nghĩ theo trạng thái DCVM/2.0 và tự phản hồi bằng giọng nói.
+              </div>
+            </section>
+
             <section class="card">
               <div class="card-head">
                 <h2 class="card-title">Giọng nói đa ngôn ngữ (Lip-Sync)</h2>
@@ -720,16 +735,20 @@
       mouthOpen: 0, targetMouth: 0,
       manualMouth: false,
       speaking: false,
+      thinking: false,
       waving: false, waveBlend: 0,
+      walking: false, walkBlend: 0,
       fistsClosed: false, fistBlend: 0,
       estop: false,
-      valence: 0.6,
-      arousal: 0.45,
+      valence: 0.6, targetValence: 0.6,
+      arousal: 0.45, targetArousal: 0.45,
       timeScale: 1.0,
       theme: "cyan",
       lookX: 0, lookY: 0,
       smoothLookX: 0, smoothLookY: 0,
       unitCount: 24,
+      liveProposals: 0,
+      liveAuditOk: true,
       t: 0
     };
 
@@ -862,25 +881,26 @@
 
     function drawStudioFloor(cx, cy, scale, eyeOffsetX, palette) {
       ctx.save();
-      const center = project(0, 188, 0, cx, cy, scale, eyeOffsetX);
-      const rad = Math.max(60, 175 * center.s);
+      const floorY = 236;
+      const center = project(0, floorY, 0, cx, cy, scale, eyeOffsetX);
+      const rad = Math.max(60, 178 * center.s);
       const glowGrad = ctx.createRadialGradient(center.x, center.y, 4, center.x, center.y, rad);
       glowGrad.addColorStop(0, palette.glow + "33");
       glowGrad.addColorStop(0.55, palette.accent2 + "14");
       glowGrad.addColorStop(1, "transparent");
       ctx.fillStyle = glowGrad;
       ctx.beginPath();
-      ctx.ellipse(center.x, center.y, rad, rad * 0.36, 0, 0, Math.PI * 2);
+      ctx.ellipse(center.x, center.y, rad, rad * 0.34, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Concentric holo rings
-      for (const r of [75, 125, 175]) {
+      for (const r of [75, 125, 178]) {
         ctx.strokeStyle = palette.glow + (r === 125 ? "38" : "1f");
         ctx.lineWidth = r === 125 ? 1.5 : 1;
         ctx.beginPath();
         for (let i = 0; i <= 48; i++) {
           const ang = (i / 48) * Math.PI * 2;
-          const p = project(Math.cos(ang) * r, 188, Math.sin(ang) * r, cx, cy, scale, eyeOffsetX);
+          const p = project(Math.cos(ang) * r, floorY, Math.sin(ang) * r, cx, cy, scale, eyeOffsetX);
           if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
         }
         ctx.stroke();
@@ -896,10 +916,12 @@
 
       const palette = activePalette();
       const cx = vx + vw * 0.5;
-      const cy = vh * 0.49;
-      const scale = Math.min(vw, vh) * 1.02;
-      const breathe = state.estop ? 0 : Math.sin(state.t * (1.7 + state.arousal * 2.0)) * 3.8;
-      const hoverY = state.estop ? 6 : Math.sin(state.t * 1.1) * 4.5;
+      const cy = vh * 0.41;
+      const scale = Math.min(vw, vh) * 0.85;
+      const walkPhase = state.t * 4.8;
+      const walkBob = state.estop ? 0 : Math.abs(Math.sin(walkPhase)) * 5 * state.walkBlend;
+      const breathe = state.estop ? 0 : Math.sin(state.t * (1.7 + state.arousal * 2.0)) * 2.8;
+      const hoverY = -walkBob;
 
       // Ambient drifting particles
       ctx.fillStyle = palette.glow + "44";
@@ -914,6 +936,77 @@
       // 1. Studio Floor Platform + Back Orbital Ring
       drawStudioFloor(cx, cy, scale, eyeOffsetX, palette);
       drawOrbitalRing(cx, cy, scale, eyeOffsetX, palette, true);
+
+      // 1b. Articulated 3D Android Legs (Hips, Thigh Armor, Glowing Knees, Shins & Armored Boots)
+      function drawLeg(side) {
+        const phase = walkPhase + (side > 0 ? Math.PI : 0);
+        const strideZ = state.estop ? 0 : Math.sin(phase) * 28 * state.walkBlend;
+        const footLift = state.estop ? 0 : Math.max(0, -Math.cos(phase)) * 18 * state.walkBlend;
+
+        const hipX = side * 26, hipY = 104 + breathe * 0.4 + hoverY, hipZ = 0;
+        const kneeX = side * 28;
+        const kneeY = 166 + hoverY * 0.6 - footLift * 0.45;
+        const kneeZ = strideZ * 0.55 - 8 * state.walkBlend;
+        const ankleX = side * 28;
+        const ankleY = 224 - footLift;
+        const ankleZ = strideZ;
+        const toeX = side * 30;
+        const toeY = 234 - footLift * 0.85;
+        const toeZ = strideZ - 26;
+
+        const pHip = project(hipX, hipY, hipZ, cx, cy, scale, eyeOffsetX);
+        const pKnee = project(kneeX, kneeY, kneeZ, cx, cy, scale, eyeOffsetX);
+        const pAnk = project(ankleX, ankleY, ankleZ, cx, cy, scale, eyeOffsetX);
+        const pToe = project(toeX, toeY, toeZ, cx, cy, scale, eyeOffsetX);
+
+        // Thigh & Shin Armor Links
+        ctx.lineCap = "round";
+        ctx.strokeStyle = palette.plateDark;
+        ctx.lineWidth = Math.max(10, 23 * pHip.s);
+        ctx.beginPath(); ctx.moveTo(pHip.x, pHip.y); ctx.lineTo(pKnee.x, pKnee.y); ctx.stroke();
+
+        ctx.strokeStyle = palette.plateMid;
+        ctx.lineWidth = Math.max(8, 19 * pKnee.s);
+        ctx.beginPath(); ctx.moveTo(pKnee.x, pKnee.y); ctx.lineTo(pAnk.x, pAnk.y); ctx.stroke();
+
+        // Glowing leg energy conduits
+        ctx.strokeStyle = palette.glow + "aa";
+        ctx.lineWidth = Math.max(2, 4.2 * pHip.s);
+        ctx.beginPath(); ctx.moveTo(pHip.x, pHip.y); ctx.lineTo(pKnee.x, pKnee.y); ctx.lineTo(pAnk.x, pAnk.y); ctx.stroke();
+
+        // Hip & Knee Actuator Spheres
+        for (const [pt, radBase] of [[pHip, 12], [pKnee, 11.5]]) {
+          const r = Math.max(5, radBase * pt.s);
+          ctx.fillStyle = palette.plateMid;
+          ctx.strokeStyle = palette.glow;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+
+        // Futuristic Armored Boot planted on floor
+        const bootW = Math.max(8, 16 * pAnk.s);
+        ctx.fillStyle = palette.plateMid;
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pAnk.x - bootW * 0.65, pAnk.y - bootW * 0.3);
+        ctx.lineTo(pAnk.x + bootW * 0.65, pAnk.y - bootW * 0.3);
+        ctx.lineTo(pToe.x + bootW * 0.75, pToe.y);
+        ctx.lineTo(pToe.x - bootW * 0.75, pToe.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle boot sole under-glow
+        ctx.strokeStyle = palette.glow + "88";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pToe.x - bootW * 0.7, pToe.y + 1.5);
+        ctx.lineTo(pToe.x + bootW * 0.7, pToe.y + 1.5);
+        ctx.stroke();
+      }
+      drawLeg(-1);
+      drawLeg(1);
 
       // 2. Sculpted Android Torso & Layered Armor
       const lSh = project(-72, -30 + breathe + hoverY, 2, cx, cy, scale, eyeOffsetX);
@@ -1192,13 +1285,18 @@
       lastTs = now;
       state.t += dt * state.timeScale;
 
-      // Smooth spring interpolation for camera, gaze, limbs & mouth
+      // Smooth spring interpolation for camera, gaze, limbs, walk, affect & mouth
       state.yaw = lerp(state.yaw, state.targetYaw, Math.min(1, dt * 10));
       state.pitch = lerp(state.pitch, state.targetPitch, Math.min(1, dt * 10));
-      state.smoothLookX = lerp(state.smoothLookX, state.lookX, Math.min(1, dt * 8));
-      state.smoothLookY = lerp(state.smoothLookY, state.lookY, Math.min(1, dt * 8));
+      const desiredLookX = state.thinking ? 0.55 : state.lookX;
+      const desiredLookY = state.thinking ? -0.45 : state.lookY;
+      state.smoothLookX = lerp(state.smoothLookX, desiredLookX, Math.min(1, dt * 8));
+      state.smoothLookY = lerp(state.smoothLookY, desiredLookY, Math.min(1, dt * 8));
       state.waveBlend = lerp(state.waveBlend, (state.waving && !state.estop) ? 1 : 0, Math.min(1, dt * 7));
+      state.walkBlend = lerp(state.walkBlend, (state.walking && !state.estop) ? 1 : 0, Math.min(1, dt * 6));
       state.fistBlend = lerp(state.fistBlend, state.fistsClosed ? 1 : 0, Math.min(1, dt * 9));
+      state.valence = lerp(state.valence, state.targetValence, Math.min(1, dt * 4));
+      state.arousal = lerp(state.arousal, state.targetArousal, Math.min(1, dt * 4));
 
       // Auto-blink
       if (state.autoBlink && !state.eyesClosed && !state.estop) {
@@ -1233,7 +1331,8 @@
 
       const eyeLbl = state.eyesClosed ? "CLOSED" : (state.blinkAmt > 0.4 ? "BLINK" : "OPEN");
       const handLbl = state.estop ? "LOCKED" : (state.waving ? "WAVING" : (state.fistsClosed ? "FIST" : "OPEN"));
-      rigTelemetry.textContent = `Eyes: ${eyeLbl} • Mouth: ${Math.round(state.mouthOpen * 100)}% • Hands: ${handLbl}`;
+      const legLbl = state.estop ? "LOCKED" : (state.walking ? "WALKING" : "STANCE");
+      rigTelemetry.textContent = `Eyes: ${eyeLbl} • Mouth: ${Math.round(state.mouthOpen * 100)}% • Hands: ${handLbl} • Legs: ${legLbl}`;
       hudOverlay.textContent = `E_BANK: ${state.unitCount} .dcog units | A_BANK: (V=${state.valence >= 0 ? "+" : ""}${state.valence.toFixed(2)}, R=${state.arousal.toFixed(2)}, I=0.70, N=0.40, S=0.60)`;
       requestAnimationFrame(tick);
     }
@@ -1268,6 +1367,12 @@
       e.target.classList.toggle("active", state.fistsClosed);
       logEvent(`avatar.hands.fist=${state.fistsClosed}`);
     };
+    document.getElementById("btnWalk").onclick = (e) => {
+      if (state.estop) return logEvent("BLOCKED: Emergency Stop active");
+      state.walking = !state.walking;
+      e.target.classList.toggle("active", state.walking);
+      logEvent(`avatar.legs.walk=${state.walking}`);
+    };
     document.getElementById("btnAutoBlink").onclick = (e) => {
       state.autoBlink = !state.autoBlink;
       e.target.classList.toggle("active", state.autoBlink);
@@ -1291,12 +1396,12 @@
     });
     document.querySelectorAll(".mood-preset").forEach((b) => {
       b.onclick = () => {
-        state.valence = parseFloat(b.dataset.v);
-        state.arousal = parseFloat(b.dataset.r);
-        document.getElementById("slValence").value = state.valence;
-        document.getElementById("slArousal").value = state.arousal;
-        document.getElementById("valV").textContent = state.valence.toFixed(2);
-        document.getElementById("valR").textContent = state.arousal.toFixed(2);
+        state.targetValence = parseFloat(b.dataset.v);
+        state.targetArousal = parseFloat(b.dataset.r);
+        document.getElementById("slValence").value = state.targetValence;
+        document.getElementById("slArousal").value = state.targetArousal;
+        document.getElementById("valV").textContent = state.targetValence.toFixed(2);
+        document.getElementById("valR").textContent = state.targetArousal.toFixed(2);
       };
     });
     document.querySelectorAll(".swatch").forEach((b) => {
@@ -1353,6 +1458,8 @@
       liveConnected = true;
       state.estop = Boolean(s.emergency_stopped);
       state.unitCount = s.unit_count || 24;
+      state.liveProposals = (s.proposals || []).length;
+      state.liveAuditOk = Boolean(s.audit_integrity);
       unitPill.textContent = `DCL 2.0 • ${s.unit_count} Units • ${s.total_ops} Ops`;
       liveModeTag.textContent = `LIVE • ${s.proposals.length} Proposals`;
       cmdCountTag.textContent = `${(s.commands || []).length} staged`;
@@ -1457,11 +1564,9 @@
     langSelect.onchange = () => {
       speechText.value = SAMPLE_PHRASES[langSelect.value] || "";
     };
-    document.getElementById("btnSpeak").onclick = () => {
+    function speakUtterance(text, lang) {
       if (state.estop) return logEvent("BLOCKED: Speech denied under Emergency Stop");
-      const text = speechText.value.trim();
       if (!text) return;
-      const lang = langSelect.value;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
@@ -1475,14 +1580,89 @@
         logEvent(`multilingual_voice visual lip-sync [${lang}]`);
         setTimeout(() => { state.speaking = false; state.targetMouth = 0; }, 3500);
       }
+    }
+    document.getElementById("btnSpeak").onclick = () => {
+      speakUtterance(speechText.value.trim(), langSelect.value);
     };
 
+    // Autonomous R0/R1 Cognitive Reflection & Live State-Aware Reply
+    const chatInput = document.getElementById("chatInput");
+    const chatReply = document.getElementById("chatReply");
+    const thinkTag = document.getElementById("thinkTag");
+
+    function setAffectSmooth(v, r) {
+      state.targetValence = Math.max(-1, Math.min(1, v));
+      state.targetArousal = Math.max(0, Math.min(1, r));
+      document.getElementById("slValence").value = state.targetValence;
+      document.getElementById("slArousal").value = state.targetArousal;
+      document.getElementById("valV").textContent = state.targetValence.toFixed(2);
+      document.getElementById("valR").textContent = state.targetArousal.toFixed(2);
+    }
+
+    function askDots() {
+      const q = chatInput.value.trim();
+      if (!q) return;
+      if (state.estop) {
+        chatReply.textContent = "Hệ thống đang ở trạng thái EMERGENCY STOP (fail-closed). Cần Manager khởi động lại mesh.";
+        return;
+      }
+      chatInput.value = "";
+      state.thinking = true;
+      thinkTag.textContent = "Đang suy nghĩ...";
+      logEvent(`CNS R0/R1 reflecting on: "${q.slice(0, 48)}"`);
+
+      setTimeout(() => {
+        state.thinking = false;
+        thinkTag.textContent = "Đã phản hồi";
+        const low = q.toLowerCase();
+        let reply = "";
+
+        if (low.includes("đi bộ") || low.includes("walk") || low.includes("bước")) {
+          state.walking = !state.walking;
+          document.getElementById("btnWalk").classList.toggle("active", state.walking);
+          setAffectSmooth(0.75, 0.65);
+          reply = state.walking
+            ? "Tôi đã kích hoạt chế độ bước đi 3D trên nền hologram. Hai chân và khớp gối đang hoạt động bình thường."
+            : "Tôi đã dừng bước và trở về tư thế đứng chuẩn.";
+        } else if (low.includes("chào") || low.includes("hello") || low.includes("hi")) {
+          state.waving = true;
+          setTimeout(() => { state.waving = false; }, 2000);
+          setAffectSmooth(0.82, 0.58);
+          reply = `Xin chào Manager HAI ĐẤT! Hiện có ${state.unitCount} module DCL đang vận hành ổn định. Tôi có thể hỗ trợ gì cho bạn?`;
+        } else if (low.includes("trạng thái") || low.includes("status") || low.includes("hệ thống") || low.includes("dcvm")) {
+          setAffectSmooth(0.55, 0.42);
+          reply = liveConnected
+            ? `Báo cáo trực tiếp từ DCVM/2.0: ${state.unitCount} module .dcog đang chạy, có ${state.liveProposals} đề xuất trong hàng đợi Manager, chuỗi Audit SHA-256 ${state.liveAuditOk ? "nguyên vẹn" : "cảnh báo"}.`
+            : `Tôi đang chạy chế độ Standalone cục bộ với ${state.unitCount} module DCL. Khởi chạy avatar_bridge.py để kết nối SQLite và DCVM/2.0 sống.`;
+        } else if (low.includes("cảm xúc") || low.includes("buồn") || low.includes("vui") || low.includes("affect")) {
+          setAffectSmooth(0.68, 0.50);
+          reply = `Vector cảm xúc A_BANK hiện tại có Valence ${state.targetValence.toFixed(2)} và Arousal ${state.targetArousal.toFixed(2)}. Theo luật DCL-G-04, cảm xúc chỉ điều chỉnh ngữ điệu và sự chú ý, tuyệt đối không làm sai lệch sự thật trong E_BANK.`;
+        } else if (low.includes("quyền") || low.includes("duyệt") || low.includes("an toàn") || low.includes("safety")) {
+          setAffectSmooth(0.25, 0.55);
+          reply = "Theo nguyên tắc quản trị DOTS, tôi có thể tự suy nghĩ và trả lời ở mức R0/R1, nhưng mọi hành động rủi ro R3 đều phải chờ Manager phê duyệt rõ ràng.";
+        } else {
+          setAffectSmooth(0.62, 0.52);
+          reply = `Tôi đã tiếp nhận câu hỏi "${q}". Hiện tôi phản hồi dựa trên trạng thái thật của ${state.unitCount} module DCL và quy tắc quản trị nội bộ; khi kết nối MODEL_GATEWAY với mô hình ngôn ngữ lớn ở phiên bản kế tiếp, khả năng suy luận mở của tôi sẽ sâu hơn nữa.`;
+        }
+
+        chatReply.textContent = reply;
+        speakUtterance(reply, langSelect.value);
+      }, 480);
+    }
+
+    document.getElementById("btnAskDots").onclick = askDots;
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") askDots();
+    });
+
     document.getElementById("slValence").oninput = (e) => {
-      state.valence = parseFloat(e.target.value);
+      state.targetValence = parseFloat(e.target.value);
+      state.valence = state.targetValence;
       document.getElementById("valV").textContent = state.valence.toFixed(2);
     };
     document.getElementById("slArousal").oninput = (e) => {
-      state.arousal = parseFloat(e.target.value);
+      state.targetArousal = parseFloat(e.target.value);
+      state.arousal = state.targetArousal;
       document.getElementById("valR").textContent = state.arousal.toFixed(2);
     };
     document.getElementById("slTime4d").oninput = (e) => {
