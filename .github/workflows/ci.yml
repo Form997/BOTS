@@ -21,6 +21,9 @@ jobs:
       - name: Compile and verify all .dcl modules on Stage-0 DCVM
         run: python DCL/dcl_build.py
 
+      - name: Run automated security secret scan & release candidate gate
+        run: python SECURITY/release_gate.py
+
       - name: Run Foundation, CNS, Memory, and DCL acceptance gate tests
         run: python -m unittest discover -s TESTS -v
 

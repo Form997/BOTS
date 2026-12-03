@@ -16,6 +16,7 @@
     "NEURAL_SYSTEM/cns_orchestrator.dcl",
     "NEURAL_SYSTEM/pns_node_enrollment.dcl",
     "SANDBOX/self_improve_guard.dcl",
-    "SECURITY/reflex_thermal_cutoff.dcl"
+    "SECURITY/reflex_thermal_cutoff.dcl",
+    "SECURITY/release_gate_policy.dcl"
   ]
 }
