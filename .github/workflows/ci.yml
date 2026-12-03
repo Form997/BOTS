@@ -18,8 +18,33 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Compile and verify all .dcl modules on DCVM
+      - name: Compile and verify all .dcl modules on Stage-0 DCVM
         run: python DCL/dcl_build.py
 
       - name: Run Foundation, CNS, Memory, and DCL acceptance gate tests
         run: python -m unittest discover -s TESTS -v
+
+  rust-dcvm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 to compile .dcl -> .dcb artifacts
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build all .dcb bytecode artifacts
+        run: python DCL/dcl_build.py
+
+      - name: Run native Rust dcvm-rs unit tests
+        run: cargo test --manifest-path DCL/dcvm-rs/Cargo.toml
+
+      - name: Cross-verify every compiled .dcb artifact with native Rust dcvm-rs
+        run: |
+          cargo build --release --manifest-path DCL/dcvm-rs/Cargo.toml
+          for f in build/dcb/*.dcb; do
+            echo "Verifying $f with dcvm-rs..."
+            DCL/dcvm-rs/target/release/dcvm-rs verify "$f"
+          done

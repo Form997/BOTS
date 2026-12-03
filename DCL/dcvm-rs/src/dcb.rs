@@ -1,0 +1,150 @@
+//! Binary `.dcb` (DOTS Cognitive Bytecode, DCLB/0.3) decoder and disassembler.
+
+use crate::sha256::{hex_encode, sha256};
+
+pub const DCB_MAGIC: &[u8; 4] = b"DCLB";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum DclOpcode {
+    OpRegSig = 0x10,
+    OpNewClm = 0x11,
+    OpSetAff = 0x12,
+    OpVerClm = 0x13,
+    OpPropose = 0x14,
+    OpStgCmd = 0x15,
+    OpIngMem = 0x16,
+    OpRegRfx = 0x17,
+    OpNewSbx = 0x18,
+    OpRegNod = 0x19,
+    OpAbstain = 0x1A,
+    OpUseMod = 0x1B,
+    OpRoute = 0x1C,
+    OpGuard = 0x1D,
+    OpHalt = 0xFF,
+}
+
+impl DclOpcode {
+    pub fn from_byte(b: u8) -> Result<Self, String> {
+        match b {
+            0x10 => Ok(Self::OpRegSig),
+            0x11 => Ok(Self::OpNewClm),
+            0x12 => Ok(Self::OpSetAff),
+            0x13 => Ok(Self::OpVerClm),
+            0x14 => Ok(Self::OpPropose),
+            0x15 => Ok(Self::OpStgCmd),
+            0x16 => Ok(Self::OpIngMem),
+            0x17 => Ok(Self::OpRegRfx),
+            0x18 => Ok(Self::OpNewSbx),
+            0x19 => Ok(Self::OpRegNod),
+            0x1A => Ok(Self::OpAbstain),
+            0x1B => Ok(Self::OpUseMod),
+            0x1C => Ok(Self::OpRoute),
+            0x1D => Ok(Self::OpGuard),
+            0xFF => Ok(Self::OpHalt),
+            other => Err(format!("Unknown DCL opcode: 0x{:02X}", other)),
+        }
+    }
+
+    pub fn mnemonic(self) -> &'static str {
+        match self {
+            Self::OpRegSig => "OP_REG_SIG",
+            Self::OpNewClm => "OP_NEW_CLM",
+            Self::OpSetAff => "OP_SET_AFF",
+            Self::OpVerClm => "OP_VER_CLM",
+            Self::OpPropose => "OP_PROPOSE",
+            Self::OpStgCmd => "OP_STG_CMD",
+            Self::OpIngMem => "OP_ING_MEM",
+            Self::OpRegRfx => "OP_REG_RFX",
+            Self::OpNewSbx => "OP_NEW_SBX",
+            Self::OpRegNod => "OP_REG_NOD",
+            Self::OpAbstain => "OP_ABSTAIN",
+            Self::OpUseMod => "OP_USE_MOD",
+            Self::OpRoute => "OP_ROUTE",
+            Self::OpGuard => "OP_GUARD",
+            Self::OpHalt => "OP_HALT",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct DecodedDcb {
+    pub version: (u8, u8),
+    pub const_pool_utf8: String,
+    pub instructions: Vec<(DclOpcode, u16)>,
+    pub sha256_hex: String,
+}
+
+pub fn decode_dcb(blob: &[u8]) -> Result<DecodedDcb, String> {
+    if blob.len() < 4 + 2 + 4 + 4 + 32 {
+        return Err("Bytecode artifact is too short to be valid .dcb.".into());
+    }
+    if &blob[0..4] != DCB_MAGIC {
+        return Err("Invalid .dcb magic header (expected 'DCLB').".into());
+    }
+
+    let payload = &blob[..blob.len() - 32];
+    let claimed = &blob[blob.len() - 32..];
+    let actual = sha256(payload);
+    if actual.as_slice() != claimed {
+        return Err("Bytecode SHA-256 integrity check failed (tampered .dcb).".into());
+    }
+
+    let ver_major = payload[4];
+    let ver_minor = payload[5];
+    let mut offset = 6usize;
+
+    let const_len = u32::from_be_bytes([
+        payload[offset],
+        payload[offset + 1],
+        payload[offset + 2],
+        payload[offset + 3],
+    ]) as usize;
+    offset += 4;
+    if offset + const_len + 4 > payload.len() {
+        return Err("Corrupted .dcb constant pool length.".into());
+    }
+    let const_pool_utf8 = String::from_utf8(payload[offset..offset + const_len].to_vec())
+        .map_err(|_| "Invalid UTF-8 in .dcb constant pool.".to_string())?;
+    offset += const_len;
+
+    let code_len = u32::from_be_bytes([
+        payload[offset],
+        payload[offset + 1],
+        payload[offset + 2],
+        payload[offset + 3],
+    ]) as usize;
+    offset += 4;
+    if offset + code_len != payload.len() || code_len % 3 != 0 {
+        return Err("Corrupted .dcb instruction stream length.".into());
+    }
+
+    let mut instructions = Vec::with_capacity(code_len / 3);
+    for chunk in payload[offset..offset + code_len].chunks_exact(3) {
+        let op = DclOpcode::from_byte(chunk[0])?;
+        let const_idx = u16::from_be_bytes([chunk[1], chunk[2]]);
+        instructions.push((op, const_idx));
+    }
+
+    Ok(DecodedDcb {
+        version: (ver_major, ver_minor),
+        const_pool_utf8,
+        instructions,
+        sha256_hex: hex_encode(&actual),
+    })
+}
+
+pub fn disassemble_dcb(blob: &[u8]) -> Result<Vec<String>, String> {
+    let decoded = decode_dcb(blob)?;
+    let mut lines = vec![format!(
+        "; DCLB v{}.{} sha256={}... ops={}",
+        decoded.version.0,
+        decoded.version.1,
+        &decoded.sha256_hex[..16],
+        decoded.instructions.len()
+    )];
+    for (pc, (op, idx)) in decoded.instructions.iter().enumerate() {
+        lines.push(format!("{:04}  {:<12}  #{}", pc, op.mnemonic(), idx));
+    }
+    Ok(lines)
+}
