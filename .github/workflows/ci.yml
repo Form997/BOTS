@@ -1,0 +1,25 @@
+name: HAI DAT DOTS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dcl-build-and-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 (Stage-0 DCL bootstrap host)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile and verify all .dcl modules on DCVM
+        run: python DCL/dcl_build.py
+
+      - name: Run Foundation, CNS, Memory, and DCL acceptance gate tests
+        run: python -m unittest discover -s TESTS -v
