@@ -19,7 +19,7 @@ from DCL.dcl_lang import (
     lower_to_ir,
     parse_dcl,
 )
-from MEMORY.dots_memory import MemoryStore
+from MEMORY.dots_memory import MemoryStore, SqliteAuditLog, SqliteMemoryStore
 
 
 def cmd_compile(src_path: Path, out_path: Path) -> int:
@@ -38,22 +38,33 @@ def cmd_disasm(dcb_path: Path) -> int:
     return 0
 
 
-def cmd_run(dcb_path: Path, *, trace: bool = False) -> int:
-    audit = AuditLog()
+def cmd_run(dcb_path: Path, *, trace: bool = False, db_path: Path | None = None) -> int:
     evidence = EvidenceRegistry()
-    memory = MemoryStore(manager_ids={"hd-dots:manager:haidat"}, audit_log=audit)
-    vm = DclVirtualMachine(evidence=evidence, memory=memory, audit=audit)
-    report = vm.execute_dcb(dcb_path.read_bytes(), trace=trace)
-    if trace:
-        for step in report.trace:
-            print(f"[{step.pc:04d}] {step.opcode:<12} | {step.summary}")
-    print(
-        f"DCVM halted={report.halted_cleanly} unit={report.unit_name} v{report.unit_version} "
-        f"ops={report.instructions_executed} claims={len(report.banks.e_bank_claims)} "
-        f"proposals={len(report.banks.g_bank_proposals)} guards={len(report.banks.g_bank_guards)} "
-        f"staged_cmds={len(report.banks.g_bank_commands)} memories={len(report.banks.m_bank_memories)}"
-    )
-    return 0
+    if db_path is not None:
+        audit = SqliteAuditLog(db_path)
+        memory = SqliteMemoryStore(
+            db_path, manager_ids={"hd-dots:manager:haidat"}, audit_log=audit
+        )
+    else:
+        audit = AuditLog()
+        memory = MemoryStore(manager_ids={"hd-dots:manager:haidat"}, audit_log=audit)
+    try:
+        vm = DclVirtualMachine(evidence=evidence, memory=memory, audit=audit)
+        report = vm.execute_dcb(dcb_path.read_bytes(), trace=trace)
+        if trace:
+            for step in report.trace:
+                print(f"[{step.pc:04d}] {step.opcode:<12} | {step.summary}")
+        print(
+            f"DCVM halted={report.halted_cleanly} unit={report.unit_name} v{report.unit_version} "
+            f"ops={report.instructions_executed} claims={len(report.banks.e_bank_claims)} "
+            f"proposals={len(report.banks.g_bank_proposals)} guards={len(report.banks.g_bank_guards)} "
+            f"staged_cmds={len(report.banks.g_bank_commands)} memories={len(report.banks.m_bank_memories)}"
+        )
+        return 0
+    finally:
+        if db_path is not None:
+            memory.close()  # type: ignore[union-attr]
+            audit.close()  # type: ignore[union-attr]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -69,9 +80,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p_run = sub.add_parser("run", help="Execute a .dcb binary bytecode file on DCVM")
     p_run.add_argument("bytecode", type=Path)
+    p_run.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
 
     p_trace = sub.add_parser("trace", help="Step-by-step DCVM register trace debugger")
     p_trace.add_argument("bytecode", type=Path)
+    p_trace.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
 
     args = parser.parse_args(argv)
     if args.command == "compile":
@@ -79,9 +92,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "disasm":
         return cmd_disasm(args.bytecode)
     if args.command == "run":
-        return cmd_run(args.bytecode, trace=False)
+        return cmd_run(args.bytecode, trace=False, db_path=args.db)
     if args.command == "trace":
-        return cmd_run(args.bytecode, trace=True)
+        return cmd_run(args.bytecode, trace=True, db_path=args.db)
     return 1
 
 

@@ -11,6 +11,7 @@
     "DCL/programs/memory_retention_policy.dcl",
     "INFRASTRUCTURE/resource_governor.dcl",
     "INTELLIGENCE/model_registry_gate.dcl",
+    "MEMORY/durable_backup_policy.dcl",
     "MODEL_GATEWAY/inference_boundary.dcl",
     "NEURAL_SYSTEM/cns_orchestrator.dcl",
     "NEURAL_SYSTEM/pns_node_enrollment.dcl",

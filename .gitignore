@@ -3,6 +3,10 @@ __pycache__/
 *$py.class
 build/
 *.dcb
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
 .venv/
 venv/
 .pytest_cache/
