@@ -1931,6 +1931,9 @@
               btn.onclick = () => loadGlbFromUrl(`/models/${encodeURIComponent(name)}`, name);
               localModelsBox.appendChild(btn);
             });
+            // Auto-load the first available local 3D model into WebGL immediately on startup
+            const firstModel = d.models[0];
+            loadGlbFromUrl(`/models/${encodeURIComponent(firstModel)}`, firstModel);
           }
         })
         .catch(() => {});

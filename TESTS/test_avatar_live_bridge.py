@@ -47,10 +47,13 @@ class TestAvatarLiveBridge(unittest.TestCase):
                     self.assertIn("/api/state", html)
                     self.assertIn("/api/chat", html)
 
-                # 1b. Lists local .glb/.vrm models safely via /api/models
+                # 1b. Lists local .glb/.vrm models safely via /api/models and serves valid glTF binary
                 models_res = get_json("/api/models")
                 self.assertTrue(models_res["ok"])
-                self.assertIsInstance(models_res["models"], list)
+                self.assertIn("mekong_avatar.glb", models_res["models"])
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/models/mekong_avatar.glb", timeout=5) as mresp:
+                    glb_bytes = mresp.read()
+                    self.assertEqual(glb_bytes[:4], b"glTF")
 
                 # 2. Live DCVM state reports all 26 .dcog units + valid SQLite audit chain
                 st = get_json("/api/state")
