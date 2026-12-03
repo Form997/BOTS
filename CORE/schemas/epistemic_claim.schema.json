@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Form997/BOTS/CORE/schemas/epistemic_claim.schema.json",
+  "title": "HAI DAT DOTS Epistemic Claim",
+  "description": "Foundation Spec 0.1 Section 6 epistemic claim and provenance contract.",
+  "type": "object",
+  "required": [
+    "claim_id",
+    "proposition",
+    "epistemic_state",
+    "source_ids",
+    "recorded_at",
+    "confidence",
+    "confidence_calibrated",
+    "version",
+    "transitions"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*:[A-Za-z0-9._-]+$"
+    },
+    "proposition": { "type": "string", "minLength": 1 },
+    "epistemic_state": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "inferred",
+        "hypothesized",
+        "verified",
+        "disputed",
+        "superseded",
+        "revoked"
+      ]
+    },
+    "source_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "confidence": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+    "confidence_calibrated": { "type": "boolean" },
+    "uncertainty_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "measurement",
+          "sampling",
+          "model",
+          "missing_context",
+          "source_reliability",
+          "temporal"
+        ]
+      }
+    },
+    "contradicting_claim_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "transitions": { "type": "array" }
+  }
+}

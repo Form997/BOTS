@@ -6,7 +6,7 @@
 - Project owner: HAI ĐẤT
 - Architecture baseline: Master Architecture 0.1
 - Repository model: Monorepo — one source of truth for all DOTS modules
-- Current stage: Architecture foundation; implementation status is tracked explicitly and must not be inferred from planned folders or specifications.
+- Current stage: Architecture baseline + initial development-profile Foundation/CNS core reference implementation and executable contract tests; implementation status is tracked explicitly per module and must not be inferred from planned folders or specifications.
 
 ## Mission
 

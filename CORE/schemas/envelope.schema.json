@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Form997/BOTS/CORE/schemas/envelope.schema.json",
+  "title": "HAI DAT DOTS Common Data Envelope",
+  "description": "Foundation Spec 0.1 Section 4 common inter-module message envelope.",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "schema_version",
+    "occurred_at",
+    "recorded_at",
+    "source",
+    "target",
+    "correlation_id",
+    "causation_id",
+    "payload",
+    "classification",
+    "provenance",
+    "integrity"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*:[A-Za-z0-9._-]+$"
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "occurred_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "required": ["source_id", "identity_verified"],
+      "properties": {
+        "source_id": { "type": "string", "minLength": 1 },
+        "identity_verified": { "type": "boolean" }
+      }
+    },
+    "target": {
+      "type": ["object", "null"],
+      "properties": {
+        "service_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*:[A-Za-z0-9._-]+$"
+    },
+    "causation_id": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*:[A-Za-z0-9._-]+$"
+    },
+    "payload": {
+      "type": "object",
+      "required": ["media_type"],
+      "properties": {
+        "media_type": { "type": "string", "minLength": 1 },
+        "reference": { "type": ["string", "null"] },
+        "inline": {}
+      }
+    },
+    "classification": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential", "restricted"]
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["origin", "transformations"],
+      "properties": {
+        "origin": { "type": "string", "minLength": 1 },
+        "transformations": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "type": "string", "enum": ["sha-256"] },
+        "digest": { "type": "string", "minLength": 1 },
+        "signature": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

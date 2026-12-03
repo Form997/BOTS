@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Form997/BOTS/CORE/schemas/error.schema.json",
+  "title": "HAI DAT DOTS Canonical Error",
+  "description": "Foundation Spec 0.1 Section 9 machine-readable error model.",
+  "type": "object",
+  "required": [
+    "code",
+    "category",
+    "message",
+    "retryable",
+    "correlation_id",
+    "component_id",
+    "occurred_at"
+  ],
+  "properties": {
+    "code": { "type": "string", "minLength": 1 },
+    "category": {
+      "type": "string",
+      "enum": [
+        "validation",
+        "authorization",
+        "not_found",
+        "conflict",
+        "unavailable",
+        "timeout",
+        "integrity",
+        "resource_limit",
+        "internal"
+      ]
+    },
+    "message": { "type": "string", "minLength": 1 },
+    "retryable": { "type": "boolean" },
+    "correlation_id": { "type": "string", "minLength": 1 },
+    "component_id": { "type": "string", "minLength": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "details_reference": { "type": ["string", "null"] }
+  }
+}

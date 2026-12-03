@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Form997/BOTS/CORE/schemas/authorization.schema.json",
+  "title": "HAI DAT DOTS Authorization & Command Contract",
+  "description": "Foundation Spec 0.1 Sections 7-8 and CNS Spec 0.1 Section 7.10 authorization and command schemas.",
+  "type": "object",
+  "required": [
+    "command_id",
+    "command_type",
+    "requester_id",
+    "target",
+    "required_capability",
+    "risk_class",
+    "policy_version",
+    "idempotency_key",
+    "issued_at",
+    "expires_at"
+  ],
+  "properties": {
+    "command_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*:[A-Za-z0-9._-]+$"
+    },
+    "command_type": { "type": "string", "minLength": 1 },
+    "requester_id": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "scope": { "type": "string", "minLength": 1 },
+    "required_capability": { "type": "string", "minLength": 1 },
+    "risk_class": { "type": "string", "enum": ["R0", "R1", "R2", "R3", "R4"] },
+    "plan_version": { "type": "string", "minLength": 1 },
+    "budget_limit": { "type": ["number", "null"], "minimum": 0 },
+    "approval_id": { "type": ["string", "null"] },
+    "policy_version": { "type": "string", "minLength": 1 },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" }
+  }
+}
