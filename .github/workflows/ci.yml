@@ -65,3 +65,5 @@ jobs:
           DCL/dcvm-rs/target/release/dcvm-rs compile NEURAL_SYSTEM/dots_mesh_boot.dcog -o /tmp/rust_boot.dcb
           DCL/dcvm-rs/target/release/dcvm-rs verify /tmp/rust_boot.dcb
           python DCL/dclc.py run /tmp/rust_boot.dcb
+          python DCL/dclc.py bundle build/dcb -o build/dots.dcogm
+          DCL/dcvm-rs/target/release/dcvm-rs boot build/dots.dcogm

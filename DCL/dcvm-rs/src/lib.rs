@@ -1,3 +1,4 @@
+pub mod bundle;
 pub mod compiler;
 pub mod dcb;
 pub mod lexer;

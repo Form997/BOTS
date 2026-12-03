@@ -2,6 +2,7 @@ use std::env;
 use std::fs;
 use std::process;
 
+use dcvm_rs::bundle::boot_dcogm_bundle;
 use dcvm_rs::compiler::compile_dcog_to_dcb;
 use dcvm_rs::dcb::disassemble_dcb;
 use dcvm_rs::lexer::tokenize;
@@ -11,12 +12,38 @@ use dcvm_rs::vm::verify_and_run_dcb;
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
-        eprintln!("Usage: dcvm-rs <compile|disasm|verify|lex|check> <path> [-o <out.dcb>]");
+        eprintln!("Usage: dcvm-rs <compile|disasm|verify|lex|check|boot> <path> [-o <out.dcb>]");
         process::exit(2);
     }
 
     let cmd = args[1].as_str();
     let path = &args[2];
+    if cmd == "boot" {
+        let bundle = match fs::read(path) {
+            Ok(b) => b,
+            Err(e) => {
+                eprintln!("Failed to read '{}': {}", path, e);
+                process::exit(1);
+            }
+        };
+        match boot_dcogm_bundle(&bundle) {
+            Ok(rep) => {
+                println!(
+                    "DCVM-RS BOOT OK v{}.{} units={} total_ops={} sha256={}...",
+                    rep.version.0,
+                    rep.version.1,
+                    rep.unit_count,
+                    rep.total_instructions,
+                    &rep.bundle_sha256[..16]
+                );
+                return;
+            }
+            Err(e) => {
+                eprintln!("Boot error: {}", e);
+                process::exit(1);
+            }
+        }
+    }
     if cmd == "compile" {
         if args.len() < 5 || args[3] != "-o" {
             eprintln!("Usage: dcvm-rs compile <in.dcog> -o <out.dcb>");
