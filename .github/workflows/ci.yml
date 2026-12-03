@@ -21,6 +21,9 @@ jobs:
       - name: Compile and verify all .dcl modules on Stage-0 DCVM
         run: python DCL/dcl_build.py
 
+      - name: Link and execute full DOTS Cognitive Mesh
+        run: python DCL/dclc.py mesh build/dcb
+
       - name: Run automated security secret scan & release candidate gate
         run: python SECURITY/release_gate.py
 
@@ -51,3 +54,4 @@ jobs:
             echo "Verifying $f with dcvm-rs..."
             DCL/dcvm-rs/target/release/dcvm-rs verify "$f"
           done
+          DCL/dcvm-rs/target/release/dcvm-rs lex NEURAL_SYSTEM/dots_mesh_boot.dcl

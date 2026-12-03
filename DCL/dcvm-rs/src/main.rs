@@ -3,17 +3,37 @@ use std::fs;
 use std::process;
 
 use dcvm_rs::dcb::disassemble_dcb;
+use dcvm_rs::lexer::tokenize;
 use dcvm_rs::vm::verify_and_run_dcb;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
-        eprintln!("Usage: dcvm-rs <disasm|verify> <path.dcb>");
+        eprintln!("Usage: dcvm-rs <disasm|verify|lex> <path>");
         process::exit(2);
     }
 
     let cmd = args[1].as_str();
     let path = &args[2];
+    if cmd == "lex" {
+        let src = match fs::read_to_string(path) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("Failed to read '{}': {}", path, e);
+                process::exit(1);
+            }
+        };
+        match tokenize(&src) {
+            Ok(toks) => {
+                println!("DCVM-RS LEX OK file={} tokens={}", path, toks.len());
+                return;
+            }
+            Err(e) => {
+                eprintln!("Lex error: {}", e);
+                process::exit(1);
+            }
+        }
+    }
     let blob = match fs::read(path) {
         Ok(b) => b,
         Err(e) => {

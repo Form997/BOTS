@@ -21,6 +21,13 @@ from .bytecode import (
 )
 from .ir import CognitiveIR, IrInstruction, lower_to_ir
 from .lexer import DclLexError, Token, TokenKind, tokenize
+from .linker import (
+    DclLinkError,
+    DclMesh,
+    MeshExecutionReport,
+    MeshRouteDelivery,
+    resolve_link_order,
+)
 from .parser import DclParseError, parse_dcl
 from .runtime import DclExecutionContext, DclRuntime
 from .validator import DclGovernanceError, ValidationDiagnostic, validate_unit
@@ -36,6 +43,8 @@ __all__ = [
     "DclExecutionContext",
     "DclGovernanceError",
     "DclLexError",
+    "DclLinkError",
+    "DclMesh",
     "DclOpcode",
     "DclParseError",
     "DclRuntime",
@@ -44,6 +53,8 @@ __all__ = [
     "DecodedDcb",
     "IrInstruction",
     "MemoryDecl",
+    "MeshExecutionReport",
+    "MeshRouteDelivery",
     "ProposeStmt",
     "SignalDecl",
     "Token",
@@ -58,6 +69,7 @@ __all__ = [
     "disassemble_dcb",
     "lower_to_ir",
     "parse_dcl",
+    "resolve_link_order",
     "tokenize",
     "validate_unit",
 ]

@@ -14,6 +14,7 @@
     "MEMORY/durable_backup_policy.dcl",
     "MODEL_GATEWAY/inference_boundary.dcl",
     "NEURAL_SYSTEM/cns_orchestrator.dcl",
+    "NEURAL_SYSTEM/dots_mesh_boot.dcl",
     "NEURAL_SYSTEM/pns_node_enrollment.dcl",
     "SANDBOX/self_improve_guard.dcl",
     "SECURITY/reflex_thermal_cutoff.dcl",

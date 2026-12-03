@@ -13,6 +13,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from CORE.dots_foundation import AuditLog, EvidenceRegistry
 from DCL.dcl_lang import (
+    DclMesh,
     DclVirtualMachine,
     compile_to_dcb,
     disassemble_dcb,
@@ -67,6 +68,34 @@ def cmd_run(dcb_path: Path, *, trace: bool = False, db_path: Path | None = None)
             audit.close()  # type: ignore[union-attr]
 
 
+def cmd_mesh(dcb_dir: Path, *, db_path: Path | None = None) -> int:
+    blobs = [p.read_bytes() for p in sorted(dcb_dir.glob("*.dcb"))]
+    if not blobs:
+        print(f"No .dcb files found in {dcb_dir}", file=sys.stderr)
+        return 1
+    evidence = EvidenceRegistry()
+    if db_path is not None:
+        audit = SqliteAuditLog(db_path)
+        memory = SqliteMemoryStore(
+            db_path, manager_ids={"hd-dots:manager:haidat"}, audit_log=audit
+        )
+    else:
+        audit = AuditLog()
+        memory = MemoryStore(manager_ids={"hd-dots:manager:haidat"}, audit_log=audit)
+    try:
+        mesh = DclMesh(evidence=evidence, memory=memory, audit=audit)
+        report = mesh.execute_mesh(blobs)
+        print(
+            f"DCVM Mesh OK units={len(report.execution_order)} total_ops={report.total_instructions} "
+            f"routes={len(report.routed_messages)} order={','.join(report.execution_order)}"
+        )
+        return 0
+    finally:
+        if db_path is not None:
+            memory.close()  # type: ignore[union-attr]
+            audit.close()  # type: ignore[union-attr]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dclc", description="HAI DAT DOTS DCL Stage-0 Toolchain")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -86,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     p_trace.add_argument("bytecode", type=Path)
     p_trace.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
 
+    p_mesh = sub.add_parser("mesh", help="Link and execute a directory of .dcb units in dependency order")
+    p_mesh.add_argument("dcb_dir", type=Path)
+    p_mesh.add_argument("--db", type=Path, default=None, help="Optional SQLite DB for durable persistence")
+
     args = parser.parse_args(argv)
     if args.command == "compile":
         return cmd_compile(args.source, args.output)
@@ -95,6 +128,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_run(args.bytecode, trace=False, db_path=args.db)
     if args.command == "trace":
         return cmd_run(args.bytecode, trace=True, db_path=args.db)
+    if args.command == "mesh":
+        return cmd_mesh(args.dcb_dir, db_path=args.db)
     return 1
 
 
