@@ -1,0 +1,78 @@
+# HAI DAT DOTS — PNS 0.1 Peripheral Nervous System Protocol (Pure DCL 3.0 / .dcog)
+# Enforces PNS_SPEC_0.1: node enrollment, sensor privacy, command auth, R4 reflex, and instant revocation.
+
+unit pns_protocol_0_1 v0.1.0 {
+    use emergency_stop_protocol as estop;
+    use pns_node_enrollment as enrollment;
+
+    signal pns_sensor_frame : sensor    from "hd-dots:node:pns-edge-01"   @internal;
+    signal pns_health_beat  : telemetry from "hd-dots:service:pns-gateway" @internal;
+
+    node pns_edge_sensor
+        class "pns_multimodal_sensor"
+        declare ["sensor.text", "sensor.telemetry", "sensor.microphone"]
+        grant ["sensor.text", "sensor.telemetry"]
+        trust active;
+
+    node pns_unverified_cam
+        class "pns_camera_adapter"
+        declare ["sensor.camera"]
+        grant []
+        trust quarantined;
+
+    # R4 bounded safety reflex: throttle excessive actuator current immediately.
+    reflex pns_actuator_cutoff
+        on "actuator_current_amp > 12.0"
+        limit 12.0
+        cap "actuator.power.cutoff"
+        risk R4;
+
+    route pns_to_cns from pns_sensor_frame to "hd-dots:unit:cns-orchestrator" @internal;
+
+    claim frame_obs := "Signed non-replayed PNS input frame received from active edge node"
+        state observed
+        from [pns_sensor_frame]
+        conf 1.0;
+
+    claim pns_protocol_ready := "PNS 0.1 gateway verified node capabilities, privacy defaults, and command gates"
+        state inferred
+        from [frame_obs, pns_health_beat]
+        conf uncalibrated;
+
+    verify pns_protocol_ready via "pns_0_1_contract_check" using [pns_sensor_frame, pns_health_beat];
+
+    reflect pns_safety_posture
+        on pns_protocol_ready
+        affect (V=0.65, R=0.35, I=0.85, N=0.40, S=0.75)
+        summary "PNS 0.1 operating with mic/camera off by default and fail-closed revocation active.";
+
+    propose activate_pns_channel
+        outcome "Enable governed PNS input/output routing for verified active nodes"
+        when "All active nodes pass capability, nonce replay, and audit integrity checks"
+        risk R1
+        evidence [pns_protocol_ready];
+
+    plan pns_bringup_dag
+        goal activate_pns_channel
+        steps [
+            "verify_node_descriptors",
+            "enforce_default_deny_mic_cam",
+            "enable_idempotent_command_dispatch"
+        ]
+        rollback "quarantine_all_pns_nodes_and_halt_dispatch"
+        risk R1;
+
+    # Immediately revoke unverified camera adapter under Governance Principle 6.
+    revoke revoke_unverified_cam
+        target pns_unverified_cam
+        reason "Always-on camera forbidden by default (PNS_SPEC_0.1 & Governance Principle 6)"
+        authority "hd-dots:manager:haidat";
+
+    guard on_pns_ready when pns_protocol_ready is verified then activate_pns_channel;
+
+    memory pns_0_1_audit_note
+        class procedural
+        scope "scope:pns"
+        important true
+        := "PNS 0.1 protocol verified: least privilege, replay guard, default-off mic/cam, instant revoke.";
+}

@@ -24,6 +24,7 @@
     "NEURAL_SYSTEM/multilingual_voice.dcog",
     "NEURAL_SYSTEM/perception_router.dcog",
     "NEURAL_SYSTEM/pns_node_enrollment.dcog",
+    "NEURAL_SYSTEM/pns_protocol_0_1.dcog",
     "NEURAL_SYSTEM/v2_avatar_vr_world.dcog",
     "NEURAL_SYSTEM/v2_multi_agent_council.dcog",
     "NEURAL_SYSTEM/v3_autonomous_planner.dcog",
