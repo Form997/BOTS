@@ -3,335 +3,752 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HAI ĐẤT DOTS — 3D/VR Embodied Avatar & DCL Control Studio</title>
+  <title>HAI ĐẤT DOTS — 3D/VR Android Avatar & DCL V2 Studio</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #070b14;
-      --panel: #0e1627;
-      --border: #1e2d4d;
-      --accent: #00d2c3;
+      --bg-0: #050811;
+      --bg-1: #0a1020;
+      --surface: rgba(13, 20, 38, 0.78);
+      --surface-solid: #0d1528;
+      --surface-elev: rgba(20, 31, 56, 0.85);
+      --border: rgba(118, 162, 255, 0.16);
+      --border-strong: rgba(0, 229, 212, 0.38);
+      --accent: #00e5d4;
       --accent-2: #5b8cff;
-      --danger: #ff4d6d;
+      --accent-soft: rgba(0, 229, 212, 0.12);
       --ok: #2ee59d;
-      --text: #e6eefc;
-      --muted: #8ea2c8;
+      --warn: #ffb454;
+      --danger: #ff4d6d;
+      --text: #edf3ff;
+      --text-2: #a5b8db;
+      --muted: #6f84ab;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --topbar-h: 52px;
+      --sidebar-w: 416px;
     }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 25% 20%, #101c36 0%, var(--bg) 65%);
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 600px at 18% 15%, rgba(0, 229, 212, 0.08), transparent 60%),
+        radial-gradient(800px 600px at 85% 85%, rgba(91, 140, 255, 0.09), transparent 60%),
+        var(--bg-0);
       color: var(--text);
-      min-height: 100vh;
-      display: grid;
-      grid-template-rows: auto 1fr;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
+
+    /* Fixed full-viewport app shell: zero outer page scroll */
+    .app-shell {
+      display: grid;
+      grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Top Studio Bar */
+    .topbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 20px;
-      background: rgba(10, 16, 30, 0.9);
+      padding: 0 16px;
+      background: rgba(7, 11, 22, 0.88);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
+      z-index: 20;
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
+
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
-    .pill {
-      font-size: 0.72rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      background: rgba(0, 210, 195, 0.1);
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
     }
-    .pill.danger {
-      border-color: var(--danger);
-      color: var(--danger);
-      background: rgba(255, 77, 109, 0.12);
+    .brand-dot.danger {
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
     }
-    main {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
-      padding: 14px;
-      max-width: 1500px;
-      width: 100%;
-      margin: 0 auto;
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
     }
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-    }
-    .stage-card, .panel {
-      background: rgba(14, 22, 39, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
       overflow: hidden;
     }
-    .stage-card {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      min-height: 540px;
+
+    .pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 212, 0.35);
+      color: var(--accent);
+      background: var(--accent-soft);
+      white-space: nowrap;
     }
-    .stage-toolbar {
+    .pill.blue {
+      border-color: rgba(91, 140, 255, 0.4);
+      color: #a9c5ff;
+      background: rgba(91, 140, 255, 0.14);
+    }
+    .pill.danger {
+      border-color: rgba(255, 77, 109, 0.55);
+      color: #ff94a8;
+      background: rgba(255, 77, 109, 0.16);
+    }
+
+    .topbar-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
       align-items: center;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--muted);
+      gap: 7px;
+      flex-shrink: 0;
     }
-    canvas {
+
+    /* Main Split Workspace: Fixed Stage + Independent Scrollable Sidebar */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--sidebar-w);
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .workspace.dock-right {
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    }
+    .workspace.dock-right .stage-pane { order: 2; }
+    .workspace.dock-right .control-pane { order: 1; }
+
+    @media (max-width: 920px) {
+      .workspace, .workspace.dock-right {
+        grid-template-columns: 1fr;
+        grid-template-rows: 46% minmax(0, 1fr);
+      }
+      .workspace.dock-right .stage-pane { order: 1; }
+      .workspace.dock-right .control-pane { order: 2; }
+      .pill-row { display: none; }
+    }
+
+    /* Pinned 3D/VR Robot Stage */
+    .stage-pane {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 42%, #112142 0%, #070d1b 58%, #04070f 100%);
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    canvas#avatarCanvas {
       width: 100%;
       height: 100%;
-      min-height: 480px;
       display: block;
       cursor: grab;
-      background: radial-gradient(circle at 50% 42%, #132342 0%, #060a13 78%);
+      touch-action: none;
     }
-    canvas:active { cursor: grabbing; }
-    .hud-overlay {
+    canvas#avatarCanvas:active { cursor: grabbing; }
+
+    .stage-hud-top {
       position: absolute;
-      left: 14px;
-      bottom: 14px;
-      background: rgba(7, 11, 20, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.76rem;
-      color: var(--muted);
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
       pointer-events: none;
     }
-    .controls-col {
+
+    .glass-chip {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(7, 12, 24, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--text-2);
+    }
+
+    .stage-dock-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .quick-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 14px;
+      background: rgba(7, 12, 24, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-telemetry {
+      pointer-events: none;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(6, 10, 20, 0.74);
+      border: 1px solid rgba(118, 162, 255, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Docked Control Sidebar */
+    .control-pane {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px;
+      background: rgba(6, 10, 21, 0.75);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(91, 140, 255, 0.08);
+    }
+    .tab-btn[aria-selected="true"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(0, 229, 212, 0.2), rgba(91, 140, 255, 0.2));
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 10px rgba(0, 229, 212, 0.12);
+    }
+
+    .tab-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(118, 162, 255, 0.28) transparent;
     }
-    .panel { padding: 14px; }
-    .panel h2 {
-      margin: 0 0 10px 0;
-      font-size: 0.88rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
+
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    .card {
+      background: rgba(10, 17, 34, 0.75);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .btn-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
       gap: 8px;
     }
-    button {
-      background: #14223d;
-      color: var(--text);
-      border: 1px solid #28406e;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+
+    .card-title {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
     }
-    button:hover { background: #1c3158; border-color: var(--accent); }
+
+    .card-tag {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      background: rgba(20, 34, 62, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(118, 162, 255, 0.24);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s, box-shadow 0.15s;
+    }
+    button:hover {
+      background: rgba(30, 50, 88, 0.95);
+      border-color: var(--accent);
+    }
     button:active { transform: translateY(1px); }
+
     button.active {
-      background: rgba(0, 210, 195, 0.18);
+      background: rgba(0, 229, 212, 0.18);
       border-color: var(--accent);
       color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 229, 212, 0.18);
+    }
+    button.ok {
+      background: linear-gradient(135deg, rgba(46, 229, 157, 0.22), rgba(0, 229, 212, 0.18));
+      border-color: rgba(46, 229, 157, 0.55);
+      color: #dbfff0;
+      font-weight: 600;
     }
     button.danger {
       background: rgba(255, 77, 109, 0.16);
-      border-color: var(--danger);
-      color: #ffd5dd;
+      border-color: rgba(255, 77, 109, 0.55);
+      color: #ffd4dc;
+      font-weight: 600;
     }
-    button.ok {
-      background: rgba(46, 229, 157, 0.15);
-      border-color: var(--ok);
-      color: #d6ffef;
+    button.sm {
+      padding: 5px 9px;
+      font-size: 0.74rem;
     }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    /* Form Controls */
     .voice-row {
       display: grid;
-      grid-template-columns: 145px 1fr;
+      grid-template-columns: 148px 1fr;
       gap: 8px;
-      margin-bottom: 8px;
     }
     select, textarea {
-      background: #0a1222;
+      background: rgba(6, 11, 22, 0.92);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
     }
-    textarea { resize: vertical; min-height: 62px; }
+    select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: none; height: 74px; line-height: 1.45; }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
     .slider-row {
       display: grid;
-      grid-template-columns: 105px 1fr 42px;
+      grid-template-columns: 102px 1fr 44px;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
-      margin-bottom: 6px;
-      color: var(--muted);
+      font-size: 0.78rem;
+      color: var(--text-2);
     }
-    input[type="range"] { accent-color: var(--accent); width: 100%; }
-    .log-box {
-      background: #080e1b;
+    .slider-val {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--accent);
+      font-size: 0.75rem;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* Governance Queue & Audit Log */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .queue-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(6, 11, 22, 0.75);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      font-size: 0.76rem;
+    }
+    .queue-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(91, 140, 255, 0.16);
+      color: #b4cdff;
+    }
+    .badge.ok { background: rgba(46, 229, 157, 0.16); color: var(--ok); }
+    .badge.danger { background: rgba(255, 77, 109, 0.16); color: var(--danger); }
+
+    .log-box {
+      background: rgba(5, 9, 18, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       padding: 8px 10px;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.74rem;
-      max-height: 115px;
+      font-size: 0.71rem;
+      line-height: 1.5;
+      max-height: 170px;
       overflow-y: auto;
-      color: #a9c0e8;
+      color: #9cb4de;
+      scrollbar-width: thin;
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 4px;
+      font-size: 0.72rem;
+    }
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>
-      <span>HAI ĐẤT DOTS — 3D/VR Embodied Avatar Studio</span>
-      <span class="pill" id="unitPill">DCL V2 (.dcog) • 24 Units</span>
-      <span class="pill" id="statusPill">CNS ONLINE • GOVERNED</span>
-    </h1>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button id="vrToggleBtn" type="button">Chế độ VR Stereo (SBS)</button>
-      <button id="resetCamBtn" type="button">Reset Góc Nhìn 3D</button>
-      <button id="estopBtn" type="button" class="danger">EMERGENCY STOP</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="stage-card" aria-label="3D Humanoid Bot Viewport">
-      <div class="stage-toolbar">
-        <span>Kéo chuột để xoay 3D 360° • Di chuột để mắt nhìn theo • Hỗ trợ VR Stereo 3D</span>
-        <span id="rigTelemetry">Eyes: OPEN | Mouth: 0% | Hands: IDLE</span>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="brandDot"></span>
+        <h1 class="brand-title">HAI ĐẤT DOTS • 3D/VR Android Studio</h1>
+        <div class="pill-row">
+          <span class="pill" id="unitPill">DCL 2.0 • 24 Units</span>
+          <span class="pill blue" id="statusPill">CNS ONLINE • GOVERNED</span>
+        </div>
       </div>
-      <canvas id="avatarCanvas"></canvas>
-      <div class="hud-overlay" id="hudOverlay">
-        E_BANK: 21 .dcog units | A_BANK: (V=+0.60, R=0.45, I=0.70, N=0.40, S=0.60) | Affect ≠ Truth (DCL-G-04)
+      <div class="topbar-actions">
+        <button id="dockSideBtn" type="button" class="sm" title="Đổi góc ghim nhân vật">Ghim: Trái</button>
+        <button id="vrToggleBtn" type="button" class="sm">VR Stereo</button>
+        <button id="resetCamBtn" type="button" class="sm">Reset 3D</button>
+        <button id="estopBtn" type="button" class="sm danger">EMERGENCY STOP</button>
       </div>
-    </section>
+    </header>
 
-    <aside class="controls-col">
-      <!-- 1. Cử động nhân vật 3D -->
-      <section class="panel">
-        <h2><span>Điều khiển cơ thể 3D</span><span>avatar_embodiment.dcog</span></h2>
-        <div class="btn-grid">
-          <button id="btnBlink" type="button">Chớp mắt</button>
-          <button id="btnCloseEyes" type="button">Nhắm / Mở mắt</button>
-          <button id="btnOpenMouth" type="button">Mở / Ngậm miệng</button>
-          <button id="btnWave" type="button">Vẫy tay chào</button>
-          <button id="btnFist" type="button">Nắm / Mở bàn tay</button>
-          <button id="btnAutoBlink" type="button" class="active">Auto-Blink: BẬT</button>
+    <main class="workspace" id="workspace">
+      <!-- FIXED 3D/VR ROBOT STAGE (Always pinned in corner, never scrolls away) -->
+      <section class="stage-pane" aria-label="3D Humanoid Robot Viewport">
+        <canvas id="avatarCanvas"></canvas>
+
+        <div class="stage-hud-top">
+          <div class="glass-chip">
+            <span id="rigTelemetry">Eyes: OPEN • Mouth: 0% • Hands: IDLE</span>
+          </div>
+          <div class="glass-chip">
+            <span>Kéo xoay 360° • Di chuột để mắt dõi theo</span>
+          </div>
+        </div>
+
+        <div class="stage-dock-bottom">
+          <div class="quick-dock" role="toolbar" aria-label="Điều khiển nhanh nhân vật">
+            <button id="btnBlink" type="button" class="sm">Chớp mắt</button>
+            <button id="btnCloseEyes" type="button" class="sm">Nhắm mắt</button>
+            <button id="btnOpenMouth" type="button" class="sm">Mở miệng</button>
+            <button id="btnWave" type="button" class="sm">Vẫy tay</button>
+            <button id="btnFist" type="button" class="sm">Nắm tay</button>
+            <button id="btnAutoBlink" type="button" class="sm active">Auto-Blink</button>
+          </div>
+          <div class="hud-telemetry">
+            <span id="hudOverlay">E_BANK: 24 .dcog units | A_BANK: (V=+0.60, R=0.45, I=0.70, N=0.40, S=0.60)</span>
+            <span>Affect ≠ Truth (DCL-G-04)</span>
+          </div>
         </div>
       </section>
 
-      <!-- 2. Nói đa ngôn ngữ + Lip-Sync -->
-      <section class="panel">
-        <h2><span>Giọng nói đa ngôn ngữ (Lip-Sync)</span><span>multilingual_voice.dcog</span></h2>
-        <div class="voice-row">
-          <select id="langSelect" aria-label="Chọn ngôn ngữ">
-            <option value="vi-VN">Tiếng Việt (vi-VN)</option>
-            <option value="en-US">English (en-US)</option>
-            <option value="ja-JP">日本語 (ja-JP)</option>
-            <option value="fr-FR">Français (fr-FR)</option>
-            <option value="zh-CN">中文 (zh-CN)</option>
-            <option value="ko-KR">한국어 (ko-KR)</option>
-          </select>
-          <button id="btnSpeak" type="button" class="ok">Nói ngay (Mở miệng Lip-Sync)</button>
+      <!-- DOCKED TABBED CONTROL SIDEBAR -->
+      <aside class="control-pane" aria-label="Bảng điều khiển DOTS">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn" role="tab" aria-selected="true" data-tab="tab-voice">Nhân vật &amp; Giọng</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-affect">Cảm xúc &amp; 4D</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-gov">Quản trị DCVM</button>
         </div>
-        <textarea id="speechText">Xin chào Manager HAI ĐẤT! Hệ thống HAI ĐẤT DOTS đã khởi động toàn bộ 21 module ngôn ngữ mới DCL và sẵn sàng hoạt động.</textarea>
-      </section>
 
-      <!-- 3. Vector Cảm xúc & Chiều thời gian 4D -->
-      <section class="panel">
-        <h2><span>Cảm xúc A=(V,R,I,N,S) &amp; 4D</span><span>Affect ≠ Truth</span></h2>
-        <div class="slider-row">
-          <label for="slValence">Valence (V)</label>
-          <input id="slValence" type="range" min="-1" max="1" step="0.05" value="0.6" />
-          <span id="valV">0.60</span>
-        </div>
-        <div class="slider-row">
-          <label for="slArousal">Arousal (R)</label>
-          <input id="slArousal" type="range" min="0" max="1" step="0.05" value="0.45" />
-          <span id="valR">0.45</span>
-        </div>
-        <div class="slider-row">
-          <label for="slTime4d">4D Time Flow</label>
-          <input id="slTime4d" type="range" min="0" max="3" step="0.1" value="1.0" />
-          <span id="val4d">1.0x</span>
-        </div>
-      </section>
+        <div class="tab-body">
+          <!-- TAB 1: VOICE & EXPRESSIONS -->
+          <div class="tab-panel active" id="tab-voice">
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Giọng nói đa ngôn ngữ (Lip-Sync)</h2>
+                <span class="card-tag">multilingual_voice.dcog</span>
+              </div>
+              <div class="voice-row">
+                <select id="langSelect" aria-label="Chọn ngôn ngữ">
+                  <option value="vi-VN">Tiếng Việt (vi-VN)</option>
+                  <option value="en-US">English (en-US)</option>
+                  <option value="ja-JP">日本語 (ja-JP)</option>
+                  <option value="fr-FR">Français (fr-FR)</option>
+                  <option value="zh-CN">中文 (zh-CN)</option>
+                  <option value="ko-KR">한국어 (ko-KR)</option>
+                </select>
+                <button id="btnSpeak" type="button" class="ok">Nói ngay (Lip-Sync)</button>
+              </div>
+              <textarea id="speechText">Xin chào Manager HAI ĐẤT! Hệ thống HAI ĐẤT DOTS V2 đã khởi động toàn bộ 24 module ngôn ngữ mới DCL và sẵn sàng hoạt động.</textarea>
+            </section>
 
-      <!-- 4. Hàng đợi phê duyệt Manager (Live DCVM/2.0) -->
-      <section class="panel">
-        <h2><span>Hàng đợi Manager (DCVM/2.0)</span><span id="liveModeTag">Standalone</span></h2>
-        <div id="govQueue" class="log-box" style="max-height:150px; display:flex; flex-direction:column; gap:6px;">
-          <div>Chạy <code>python INTERFACE/avatar_bridge.py</code> để kết nối DCVM/2.0 &amp; SQLite sống.</div>
-        </div>
-      </section>
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Góc máy 3D nhanh</h2>
+                <span class="card-tag">avatar_embodiment.dcog</span>
+              </div>
+              <div class="btn-grid-3">
+                <button type="button" class="sm cam-preset" data-yaw="0" data-pitch="0.02">Chính diện</button>
+                <button type="button" class="sm cam-preset" data-yaw="0.38" data-pitch="0.06">Góc 3/4</button>
+                <button type="button" class="sm cam-preset" data-yaw="-0.55" data-pitch="0.04">Góc nghiêng</button>
+              </div>
+            </section>
 
-      <!-- 5. Nhật ký quản trị DCL -->
-      <section class="panel">
-        <h2><span>Nhật ký quản trị &amp; DCVM</span><span id="auditTag">Audit Chain</span></h2>
-        <div class="log-box" id="logBox"></div>
-      </section>
-    </aside>
-  </main>
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Trạng thái cảm xúc nhanh</h2>
+                <span class="card-tag">A_BANK Presets</span>
+              </div>
+              <div class="btn-grid">
+                <button type="button" class="sm mood-preset" data-v="0.80" data-r="0.65">Vui vẻ / Năng lượng</button>
+                <button type="button" class="sm mood-preset" data-v="0.45" data-r="0.25">Bình tĩnh / Tập trung</button>
+                <button type="button" class="sm mood-preset" data-v="0.00" data-r="0.40">Trung lập / Phân tích</button>
+                <button type="button" class="sm mood-preset" data-v="-0.45" data-r="0.75">Cảnh giác / Thận trọng</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 2: AFFECT 4D & ARMOR THEME -->
+          <div class="tab-panel" id="tab-affect">
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Vector Cảm xúc &amp; Thời gian 4D</h2>
+                <span class="card-tag">A = (V, R, I, N, S)</span>
+              </div>
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="slValence">Valence (V)</label>
+                  <input id="slValence" type="range" min="-1" max="1" step="0.05" value="0.6" />
+                  <span class="slider-val" id="valV">0.60</span>
+                </div>
+                <div class="slider-row">
+                  <label for="slArousal">Arousal (R)</label>
+                  <input id="slArousal" type="range" min="0" max="1" step="0.05" value="0.45" />
+                  <span class="slider-val" id="valR">0.45</span>
+                </div>
+                <div class="slider-row">
+                  <label for="slTime4d">4D Time Flow</label>
+                  <input id="slTime4d" type="range" min="0" max="3" step="0.1" value="1.0" />
+                  <span class="slider-val" id="val4d">1.0x</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Màu giáp &amp; Lõi năng lượng</h2>
+                <span class="card-tag">Android Chassis</span>
+              </div>
+              <div class="theme-swatches">
+                <button type="button" class="swatch active" data-theme="cyan"><span class="swatch-dot" style="background:#00e5d4"></span>Cyan</button>
+                <button type="button" class="swatch" data-theme="emerald"><span class="swatch-dot" style="background:#2ee59d"></span>Emerald</button>
+                <button type="button" class="swatch" data-theme="azure"><span class="swatch-dot" style="background:#5b8cff"></span>Azure</button>
+                <button type="button" class="swatch" data-theme="gold"><span class="swatch-dot" style="background:#ffb454"></span>Gold</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 3: LIVE GOVERNANCE DCVM/2.0 -->
+          <div class="tab-panel" id="tab-gov">
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Hàng đợi Manager (DCVM/2.0)</h2>
+                <span class="card-tag" id="liveModeTag">Standalone</span>
+              </div>
+              <div id="govQueue" class="queue-list">
+                <div class="queue-item">
+                  <span>Chạy <code>python INTERFACE/avatar_bridge.py</code> để kết nối DCVM/2.0 &amp; SQLite sống.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Lệnh chờ thực thi (Commands)</h2>
+                <span class="card-tag" id="cmdCountTag">0 staged</span>
+              </div>
+              <div id="cmdQueue" class="queue-list">
+                <div class="queue-item"><span>Chưa có kết nối live bridge.</span></div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Nhật ký quản trị &amp; Audit</h2>
+                <span class="card-tag" id="auditTag">Audit Chain</span>
+              </div>
+              <div class="log-box" id="logBox"></div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
 
   <script>
     const SAMPLE_PHRASES = {
-      "vi-VN": "Xin chào Manager HAI ĐẤT! Hệ thống HAI ĐẤT DOTS đã khởi động toàn bộ 21 module ngôn ngữ mới DCL và sẵn sàng hoạt động.",
-      "en-US": "Hello Manager HAI DAT! HAI DAT DOTS has booted all 21 DCL cognitive modules and is ready under human governance.",
-      "ja-JP": "こんにちは、HAI DATマネージャー。21個のDCL認知モジュールが正常に起動しました。",
-      "fr-FR": "Bonjour Manager HAI DAT. Les 21 modules cognitifs DCL sont synchronisés et prêts à opérer.",
-      "zh-CN": "你好，HAI DAT 管理员。21个 DCL 认知模块已安全启动，等待您的授权。",
-      "ko-KR": "안녕하세요 HAI DAT 관리자님. 21개의 DCL 인지 모듈이 안전하게 시작되었습니다."
+      "vi-VN": "Xin chào Manager HAI ĐẤT! Hệ thống HAI ĐẤT DOTS V2 đã khởi động toàn bộ 24 module ngôn ngữ mới DCL và sẵn sàng hoạt động.",
+      "en-US": "Hello Manager HAI DAT! HAI DAT DOTS V2 has booted all 24 DCL cognitive modules and is ready under human governance.",
+      "ja-JP": "こんにちは、HAI DATマネージャー。24個のDCL認知モジュールが正常に起動しました。",
+      "fr-FR": "Bonjour Manager HAI DAT. Les 24 modules cognitifs DCL V2 sont synchronisés et prêts à opérer.",
+      "zh-CN": "你好，HAI DAT 管理员。24个 DCL V2 认知模块已安全启动，等待您的授权。",
+      "ko-KR": "안녕하세요 HAI DAT 관리자님. 24개의 DCL V2 인지 모듈이 안전하게 시작되었습니다."
+    };
+
+    const THEMES = {
+      cyan:    { glow: "#00e5d4", accent2: "#5b8cff", plateTop: "#dce8ff", plateMid: "#243b67", plateDark: "#0e1a33" },
+      emerald: { glow: "#2ee59d", accent2: "#00d2c3", plateTop: "#d9fff0", plateMid: "#1e4742", plateDark: "#0b1e21" },
+      azure:   { glow: "#6ea2ff", accent2: "#a87cff", plateTop: "#e3ebff", plateMid: "#26396b", plateDark: "#101936" },
+      gold:    { glow: "#ffb454", accent2: "#ff7a59", plateTop: "#fff0d6", plateMid: "#4d3826", plateDark: "#211711" }
     };
 
     const state = {
-      yaw: 0.15,
-      pitch: 0.05,
+      yaw: 0.14, targetYaw: 0.14,
+      pitch: 0.04, targetPitch: 0.04,
       vrStereo: false,
       eyesClosed: false,
       autoBlink: true,
       blinkAmt: 0,
-      mouthOpen: 0,
+      mouthOpen: 0, targetMouth: 0,
       manualMouth: false,
       speaking: false,
-      waving: false,
-      fistsClosed: false,
+      waving: false, waveBlend: 0,
+      fistsClosed: false, fistBlend: 0,
       estop: false,
       valence: 0.6,
       arousal: 0.45,
       timeScale: 1.0,
-      lookX: 0,
-      lookY: 0,
+      theme: "cyan",
+      lookX: 0, lookY: 0,
+      smoothLookX: 0, smoothLookY: 0,
+      unitCount: 24,
       t: 0
     };
+
+    // Ambient floating data dust particles
+    const particles = Array.from({ length: 34 }, (_, i) => ({
+      x: (Math.sin(i * 12.7) * 0.5 + 0.5),
+      y: (Math.cos(i * 7.3) * 0.5 + 0.5),
+      r: 1 + (i % 3) * 0.7,
+      speed: 0.012 + (i % 5) * 0.004
+    }));
 
     const canvas = document.getElementById("avatarCanvas");
     const ctx = canvas.getContext("2d");
     const logBox = document.getElementById("logBox");
     const statusPill = document.getElementById("statusPill");
+    const brandDot = document.getElementById("brandDot");
     const rigTelemetry = document.getElementById("rigTelemetry");
     const hudOverlay = document.getElementById("hudOverlay");
+    const workspace = document.getElementById("workspace");
 
     function logEvent(msg) {
       const ts = new Date().toISOString().slice(11, 19);
@@ -343,59 +760,132 @@
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+      if (rect.width < 10 || rect.height < 10) return;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+    }
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(resize).observe(canvas);
     }
     window.addEventListener("resize", resize);
     resize();
 
-    // 3D Camera Orbit & Eye Gaze
+    // Tabs switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.setAttribute("aria-selected", "false"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Dock Left / Right corner toggle
+    const dockSideBtn = document.getElementById("dockSideBtn");
+    dockSideBtn.onclick = () => {
+      const right = workspace.classList.toggle("dock-right");
+      dockSideBtn.textContent = right ? "Ghim: Phải" : "Ghim: Trái";
+      resize();
+    };
+
+    // 3D Orbit & Smooth Gaze Tracking
     let dragging = false, lastX = 0, lastY = 0;
     canvas.addEventListener("pointerdown", (e) => {
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
     });
-    window.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("pointerup", () => { dragging = false; });
     canvas.addEventListener("pointermove", (e) => {
       const rect = canvas.getBoundingClientRect();
-      state.lookX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      state.lookY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      state.lookX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+      state.lookY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
       if (dragging) {
-        state.yaw += (e.clientX - lastX) * 0.008;
-        state.pitch = Math.max(-0.55, Math.min(0.55, state.pitch + (e.clientY - lastY) * 0.006));
+        state.targetYaw += (e.clientX - lastX) * 0.0085;
+        state.targetPitch = Math.max(-0.48, Math.min(0.48, state.targetPitch + (e.clientY - lastY) * 0.006));
         lastX = e.clientX;
         lastY = e.clientY;
       }
     });
 
-    // 3D Perspective Projection helper
-    function project(x, y, z, cx, cy, scale, eyeOffsetX) {
-      // Rotate Y (yaw)
-      const cyaw = Math.cos(state.yaw), syaw = Math.sin(state.yaw);
-      let x1 = x * cyaw - z * syaw;
-      let z1 = x * syaw + z * cyaw;
-      // Rotate X (pitch)
-      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
-      let y2 = y * cp - z1 * sp;
-      let z2 = y * sp + z1 * cp;
+    function lerp(a, b, k) { return a + (b - a) * k; }
 
-      const camDist = 520;
-      const depth = camDist + z2;
-      const persp = scale / Math.max(120, depth);
-      return {
-        x: cx + (x1 + eyeOffsetX) * persp,
-        y: cy + y2 * persp,
-        s: persp,
-        z: z2
-      };
+    function activePalette() {
+      if (state.estop) {
+        return { glow: "#ff4d6d", accent2: "#ff8fa3", plateTop: "#ffe3e8", plateMid: "#4d1d2b", plateDark: "#1c0a11" };
+      }
+      if (state.valence < -0.25) {
+        return { glow: "#ffb454", accent2: "#ff6b6b", plateTop: "#ffefd6", plateMid: "#463125", plateDark: "#1a120f" };
+      }
+      return THEMES[state.theme] || THEMES.cyan;
     }
 
-    function auraColor() {
-      if (state.estop) return "#ff4d6d";
-      if (state.valence < -0.2) return "#ff9f43";
-      if (state.valence > 0.3) return "#00d2c3";
-      return "#5b8cff";
+    // 3D Perspective Projection
+    function project(x, y, z, cx, cy, scale, eyeOffsetX) {
+      const cyaw = Math.cos(state.yaw), syaw = Math.sin(state.yaw);
+      const x1 = x * cyaw - z * syaw;
+      const z1 = x * syaw + z * cyaw;
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const camDist = 560;
+      const persp = scale / Math.max(140, camDist + z2);
+      return { x: cx + (x1 + eyeOffsetX) * persp, y: cy + y2 * persp, s: persp, z: z2 };
+    }
+
+    function drawOrbitalRing(cx, cy, scale, eyeOffsetX, palette, backHalf) {
+      const nodes = state.unitCount;
+      ctx.save();
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < nodes; i++) {
+        const a1 = (i / nodes) * Math.PI * 2 + state.t * 0.36;
+        const a2 = ((i + 1) / nodes) * Math.PI * 2 + state.t * 0.36;
+        const p1 = project(Math.cos(a1) * 168, -16 + Math.sin(a1 * 2) * 18, Math.sin(a1) * 168, cx, cy, scale, eyeOffsetX);
+        const p2 = project(Math.cos(a2) * 168, -16 + Math.sin(a2 * 2) * 18, Math.sin(a2) * 168, cx, cy, scale, eyeOffsetX);
+        const isBack = p1.z > 0;
+        if (isBack !== backHalf) continue;
+        ctx.strokeStyle = palette.glow + (isBack ? "26" : "66");
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        // .dcog node beacon
+        ctx.fillStyle = isBack ? palette.accent2 + "66" : palette.glow;
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, Math.max(1.8, (isBack ? 2.4 : 3.4) * p1.s), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawStudioFloor(cx, cy, scale, eyeOffsetX, palette) {
+      ctx.save();
+      const center = project(0, 188, 0, cx, cy, scale, eyeOffsetX);
+      const rad = Math.max(60, 175 * center.s);
+      const glowGrad = ctx.createRadialGradient(center.x, center.y, 4, center.x, center.y, rad);
+      glowGrad.addColorStop(0, palette.glow + "33");
+      glowGrad.addColorStop(0.55, palette.accent2 + "14");
+      glowGrad.addColorStop(1, "transparent");
+      ctx.fillStyle = glowGrad;
+      ctx.beginPath();
+      ctx.ellipse(center.x, center.y, rad, rad * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Concentric holo rings
+      for (const r of [75, 125, 175]) {
+        ctx.strokeStyle = palette.glow + (r === 125 ? "38" : "1f");
+        ctx.lineWidth = r === 125 ? 1.5 : 1;
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const ang = (i / 48) * Math.PI * 2;
+          const p = project(Math.cos(ang) * r, 188, Math.sin(ang) * r, cx, cy, scale, eyeOffsetX);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function drawAvatarViewport(vx, vw, vh, eyeOffsetX) {
@@ -404,148 +894,293 @@
       ctx.rect(vx, 0, vw, vh);
       ctx.clip();
 
+      const palette = activePalette();
       const cx = vx + vw * 0.5;
-      const cy = vh * 0.52;
-      const scale = Math.min(vw, vh) * 0.92;
-      const color = auraColor();
-      const breathe = state.estop ? 0 : Math.sin(state.t * (1.8 + state.arousal * 2.2)) * 4;
+      const cy = vh * 0.49;
+      const scale = Math.min(vw, vh) * 1.02;
+      const breathe = state.estop ? 0 : Math.sin(state.t * (1.7 + state.arousal * 2.0)) * 3.8;
+      const hoverY = state.estop ? 6 : Math.sin(state.t * 1.1) * 4.5;
 
-      // 3D Floor holographic grid
-      ctx.strokeStyle = "rgba(91, 140, 255, 0.14)";
-      ctx.lineWidth = 1;
-      for (let g = -160; g <= 160; g += 40) {
-        const a = project(g, 185, -160, cx, cy, scale, eyeOffsetX);
-        const b = project(g, 185, 160, cx, cy, scale, eyeOffsetX);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        const c = project(-160, 185, g, cx, cy, scale, eyeOffsetX);
-        const d = project(160, 185, g, cx, cy, scale, eyeOffsetX);
-        ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      // Ambient drifting particles
+      ctx.fillStyle = palette.glow + "44";
+      for (const pt of particles) {
+        const px = vx + ((pt.x + Math.sin(state.t * 0.25 + pt.y * 6) * 0.03) * vw);
+        const py = ((pt.y - state.t * pt.speed) % 1 + 1) % 1 * vh;
+        ctx.beginPath();
+        ctx.arc(px, py, pt.r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // 4D Orbital Cognitive Ring (21 .dcog nodes)
-      ctx.strokeStyle = color + "55";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let i = 0; i <= 42; i++) {
-        const ang = (i / 42) * Math.PI * 2 + state.t * 0.4;
-        const p = project(Math.cos(ang) * 145, -10 + Math.sin(ang * 2) * 14, Math.sin(ang) * 145, cx, cy, scale, eyeOffsetX);
-        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-      }
-      ctx.stroke();
+      // 1. Studio Floor Platform + Back Orbital Ring
+      drawStudioFloor(cx, cy, scale, eyeOffsetX, palette);
+      drawOrbitalRing(cx, cy, scale, eyeOffsetX, palette, true);
 
-      // Torso (3D cyber-human chest)
-      const neck = project(0, -52 + breathe, 0, cx, cy, scale, eyeOffsetX);
-      const lSh = project(-62, -32 + breathe, 0, cx, cy, scale, eyeOffsetX);
-      const rSh = project(62, -32 + breathe, 0, cx, cy, scale, eyeOffsetX);
-      const lHip = project(-42, 95 + breathe, 0, cx, cy, scale, eyeOffsetX);
-      const rHip = project(42, 95 + breathe, 0, cx, cy, scale, eyeOffsetX);
+      // 2. Sculpted Android Torso & Layered Armor
+      const lSh = project(-72, -30 + breathe + hoverY, 2, cx, cy, scale, eyeOffsetX);
+      const rSh = project(72, -30 + breathe + hoverY, 2, cx, cy, scale, eyeOffsetX);
+      const lWaist = project(-40, 82 + breathe + hoverY, 4, cx, cy, scale, eyeOffsetX);
+      const rWaist = project(40, 82 + breathe + hoverY, 4, cx, cy, scale, eyeOffsetX);
+      const pelvis = project(0, 118 + breathe + hoverY, 0, cx, cy, scale, eyeOffsetX);
+      const collarL = project(-30, -48 + breathe + hoverY, -6, cx, cy, scale, eyeOffsetX);
+      const collarR = project(30, -48 + breathe + hoverY, -6, cx, cy, scale, eyeOffsetX);
 
-      ctx.fillStyle = "#12213d";
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      const torsoGrad = ctx.createLinearGradient(cx, collarL.y, cx, pelvis.y);
+      torsoGrad.addColorStop(0, palette.plateTop);
+      torsoGrad.addColorStop(0.22, palette.plateMid);
+      torsoGrad.addColorStop(1, palette.plateDark);
+
+      ctx.fillStyle = torsoGrad;
+      ctx.strokeStyle = palette.glow + "bb";
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(lSh.x, lSh.y);
+      ctx.moveTo(collarL.x, collarL.y);
+      ctx.lineTo(collarR.x, collarR.y);
       ctx.lineTo(rSh.x, rSh.y);
-      ctx.lineTo(rHip.x, rHip.y);
-      ctx.lineTo(lHip.x, lHip.y);
+      ctx.lineTo(rWaist.x, rWaist.y);
+      ctx.lineTo(pelvis.x, pelvis.y);
+      ctx.lineTo(lWaist.x, lWaist.y);
+      ctx.lineTo(lSh.x, lSh.y);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Chest Core Emblem
-      const core = project(0, 18 + breathe, -14, cx, cy, scale, eyeOffsetX);
-      ctx.fillStyle = color;
+      // Inner V-chevron chest seam lines
+      const sternTopL = project(-36, -24 + breathe + hoverY, -14, cx, cy, scale, eyeOffsetX);
+      const sternTopR = project(36, -24 + breathe + hoverY, -14, cx, cy, scale, eyeOffsetX);
+      const sternMid = project(0, 52 + breathe + hoverY, -16, cx, cy, scale, eyeOffsetX);
+      ctx.strokeStyle = palette.glow + "88";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(core.x, core.y, Math.max(4, 14 * core.s), 0, Math.PI * 2);
+      ctx.moveTo(sternTopL.x, sternTopL.y);
+      ctx.lineTo(sternMid.x, sternMid.y);
+      ctx.lineTo(sternTopR.x, sternTopR.y);
+      ctx.stroke();
+
+      // Glowing CNS Core Reactor
+      const core = project(0, 12 + breathe + hoverY, -18, cx, cy, scale, eyeOffsetX);
+      const coreR = Math.max(7, (16 + (state.speaking ? Math.sin(state.t * 18) * 2.5 : 0)) * core.s);
+      const coreGrad = ctx.createRadialGradient(core.x, core.y, 1, core.x, core.y, coreR * 2.1);
+      coreGrad.addColorStop(0, "#ffffff");
+      coreGrad.addColorStop(0.32, palette.glow);
+      coreGrad.addColorStop(0.65, palette.glow + "44");
+      coreGrad.addColorStop(1, "transparent");
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(core.x, core.y, coreR * 2.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Articulated Left & Right Arms + Hands (Open fingers vs Closed Fist)
+      ctx.strokeStyle = "#ffffffcc";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(core.x, core.y, coreR * 0.72, state.t * 1.6, state.t * 1.6 + Math.PI * 1.4);
+      ctx.stroke();
+
+      // Articulated Cyber-Neck
+      const neckTop = project(0, -64 + breathe + hoverY, 0, cx, cy, scale, eyeOffsetX);
+      const neckBot = project(0, -40 + breathe + hoverY, 0, cx, cy, scale, eyeOffsetX);
+      ctx.strokeStyle = "#192948";
+      ctx.lineWidth = Math.max(8, 22 * neckTop.s);
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(neckBot.x, neckBot.y); ctx.lineTo(neckTop.x, neckTop.y); ctx.stroke();
+      ctx.strokeStyle = palette.glow + "66";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(neckBot.x - 6 * neckTop.s, (neckTop.y + neckBot.y) * 0.5); ctx.lineTo(neckBot.x + 6 * neckTop.s, (neckTop.y + neckBot.y) * 0.5); ctx.stroke();
+
+      // 3. Articulated Shoulders, Arms & 5-Finger Mechanical Hands
       function drawArm(side) {
         const isRight = side > 0;
-        const wavePhase = (!state.estop && state.waving && isRight) ? Math.sin(state.t * 8) * 28 : 0;
-        const shX = side * 62, shY = -32 + breathe;
-        const elX = side * (86 + (isRight && state.waving && !state.estop ? 18 : 0));
-        const elY = (isRight && state.waving && !state.estop) ? -12 + breathe : 34 + breathe;
-        const hdX = side * (92 + (isRight && state.waving && !state.estop ? 22 : 0)) + wavePhase;
-        const hdY = (isRight && state.waving && !state.estop) ? -92 + breathe : 92 + breathe;
-        const hdZ = (isRight && state.waving && !state.estop) ? -25 : -10;
+        const wb = isRight ? state.waveBlend : 0;
+        const waveOsc = (!state.estop && wb > 0.05) ? Math.sin(state.t * 8.2) * 26 * wb : 0;
 
-        const pSh = project(shX, shY, 0, cx, cy, scale, eyeOffsetX);
-        const pEl = project(elX, elY, -5, cx, cy, scale, eyeOffsetX);
+        const shX = side * 74, shY = -26 + breathe + hoverY, shZ = 2;
+        const elX = side * lerp(92, 108, wb);
+        const elY = lerp(34, -18, wb) + breathe + hoverY;
+        const elZ = lerp(-4, -12, wb);
+        const hdX = side * lerp(96, 114, wb) + waveOsc;
+        const hdY = lerp(94, -96, wb) + breathe + hoverY;
+        const hdZ = lerp(-12, -28, wb);
+
+        const pSh = project(shX, shY, shZ, cx, cy, scale, eyeOffsetX);
+        const pEl = project(elX, elY, elZ, cx, cy, scale, eyeOffsetX);
         const pHd = project(hdX, hdY, hdZ, cx, cy, scale, eyeOffsetX);
 
-        ctx.strokeStyle = "#5b8cff";
-        ctx.lineWidth = Math.max(4, 14 * pSh.s);
+        // Shoulder Pauldron Sphere
+        const shR = Math.max(7, 17 * pSh.s);
+        const shGrad = ctx.createRadialGradient(pSh.x - shR * 0.3, pSh.y - shR * 0.3, 2, pSh.x, pSh.y, shR);
+        shGrad.addColorStop(0, palette.plateTop);
+        shGrad.addColorStop(0.55, palette.plateMid);
+        shGrad.addColorStop(1, palette.plateDark);
+        ctx.fillStyle = shGrad;
+        ctx.strokeStyle = palette.glow + "aa";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(pSh.x, pSh.y, shR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Upper Arm & Forearm Armor Links
         ctx.lineCap = "round";
+        ctx.strokeStyle = palette.plateDark;
+        ctx.lineWidth = Math.max(7, 17 * pSh.s);
         ctx.beginPath(); ctx.moveTo(pSh.x, pSh.y); ctx.lineTo(pEl.x, pEl.y); ctx.lineTo(pHd.x, pHd.y); ctx.stroke();
 
-        // Hand palm
-        const palmR = Math.max(5, (state.fistsClosed ? 11 : 13) * pHd.s);
-        ctx.fillStyle = "#1b335c";
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = palette.accent2 + "cc";
+        ctx.lineWidth = Math.max(2.5, 5.5 * pSh.s);
+        ctx.beginPath(); ctx.moveTo(pSh.x, pSh.y); ctx.lineTo(pEl.x, pEl.y); ctx.lineTo(pHd.x, pHd.y); ctx.stroke();
+
+        // Glowing Elbow Joint
+        const elR = Math.max(4, 9.5 * pEl.s);
+        ctx.fillStyle = palette.plateMid;
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(pEl.x, pEl.y, elR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Mechanical Hand Palm
+        const palmR = Math.max(6, lerp(13, 10.5, state.fistBlend) * pHd.s);
+        ctx.fillStyle = palette.plateMid;
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.arc(pHd.x, pHd.y, palmR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // Fingers: extended when open, curled inward when fistsClosed
-        if (!state.fistsClosed) {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = Math.max(1.5, 3 * pHd.s);
-          for (let f = -2; f <= 2; f++) {
-            const ang = (isRight && state.waving && !state.estop ? -Math.PI / 2 : Math.PI / 2) + f * 0.25;
-            ctx.beginPath();
-            ctx.moveTo(pHd.x + Math.cos(ang) * palmR * 0.7, pHd.y + Math.sin(ang) * palmR * 0.7);
-            ctx.lineTo(pHd.x + Math.cos(ang) * palmR * 1.9, pHd.y + Math.sin(ang) * palmR * 1.9);
-            ctx.stroke();
-          }
+        // 5 Articulated Fingers (smoothly curl when fistBlend -> 1)
+        const baseDir = wb > 0.4 ? -Math.PI / 2 : Math.PI / 2;
+        const reach = lerp(1.95, 0.72, state.fistBlend);
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = Math.max(1.6, 2.8 * pHd.s);
+        for (let f = -2; f <= 2; f++) {
+          const ang = baseDir + f * (f === -2 ? 0.34 : 0.22);
+          const fLen = f === -2 ? reach * 0.78 : reach;
+          ctx.beginPath();
+          ctx.moveTo(pHd.x + Math.cos(ang) * palmR * 0.62, pHd.y + Math.sin(ang) * palmR * 0.62);
+          ctx.lineTo(pHd.x + Math.cos(ang) * palmR * fLen, pHd.y + Math.sin(ang) * palmR * fLen);
+          ctx.stroke();
         }
       }
       drawArm(-1);
       drawArm(1);
 
-      // 3D Head
-      const headCenter = project(0, -108 + breathe, 0, cx, cy, scale, eyeOffsetX);
-      const headR = Math.max(20, 56 * headCenter.s);
-      ctx.fillStyle = "#16294b";
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.5;
+      // 4. Next-Gen Sculpted Android Head
+      const headC = project(0, -112 + breathe + hoverY, 0, cx, cy, scale, eyeOffsetX);
+      const headW = Math.max(24, 52 * headC.s);
+      const headH = Math.max(28, 60 * headC.s);
+
+      // Glowing Acoustic Ear Fins (pulse when speaking)
+      const earPulse = state.speaking ? (1 + Math.abs(Math.sin(state.t * 16)) * 0.45) : 1;
+      for (const side of [-1, 1]) {
+        const ear = project(side * 54, -112 + breathe + hoverY, 4, cx, cy, scale, eyeOffsetX);
+        ctx.fillStyle = palette.plateMid;
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(ear.x, ear.y, Math.max(3, 7 * ear.s), Math.max(8, 18 * ear.s * earPulse), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Main Ceramic-Titanium Cranium
+      const headGrad = ctx.createRadialGradient(
+        headC.x - headW * 0.28, headC.y - headH * 0.35, headW * 0.1,
+        headC.x, headC.y, headH * 1.15
+      );
+      headGrad.addColorStop(0, palette.plateTop);
+      headGrad.addColorStop(0.45, palette.plateMid);
+      headGrad.addColorStop(1, palette.plateDark);
+
+      ctx.fillStyle = headGrad;
+      ctx.strokeStyle = palette.glow + "cc";
+      ctx.lineWidth = 2.1;
       ctx.beginPath();
-      ctx.ellipse(headCenter.x, headCenter.y, headR * 0.88, headR, 0, 0, Math.PI * 2);
+      ctx.moveTo(headC.x, headC.y - headH);
+      ctx.bezierCurveTo(headC.x + headW * 1.05, headC.y - headH * 0.92, headC.x + headW * 1.02, headC.y + headH * 0.35, headC.x + headW * 0.56, headC.y + headH * 0.82);
+      ctx.quadraticCurveTo(headC.x, headC.y + headH * 1.06, headC.x - headW * 0.56, headC.y + headH * 0.82);
+      ctx.bezierCurveTo(headC.x - headW * 1.02, headC.y + headH * 0.35, headC.x - headW * 1.05, headC.y - headH * 0.92, headC.x, headC.y - headH);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Eyes (projected on front face of 3D head)
+      // Curved Glossy Dark Optical Visor
+      const visorC = project(0, -118 + breathe + hoverY, -44, cx, cy, scale, eyeOffsetX);
+      const vW = Math.max(18, 43 * visorC.s);
+      const vH = Math.max(9, 21 * visorC.s);
+      const visorGrad = ctx.createLinearGradient(visorC.x, visorC.y - vH, visorC.x, visorC.y + vH);
+      visorGrad.addColorStop(0, "#050b18");
+      visorGrad.addColorStop(0.5, "#0a1730");
+      visorGrad.addColorStop(1, "#040812");
+      ctx.fillStyle = visorGrad;
+      ctx.strokeStyle = palette.glow + "99";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(visorC.x - vW, visorC.y - vH * 0.88, vW * 2, vH * 1.76, vH * 0.78);
+      ctx.fill();
+      ctx.stroke();
+
+      // Specular glass highlight on visor
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(visorC.x - vW * 0.72, visorC.y - vH * 0.55);
+      ctx.quadraticCurveTo(visorC.x, visorC.y - vH * 0.78, visorC.x + vW * 0.72, visorC.y - vH * 0.55);
+      ctx.stroke();
+
+      // Expressive Holographic Eyes inside Visor
       const eyeClose = state.eyesClosed ? 1 : state.blinkAmt;
-      const gazeX = state.estop ? 0 : state.lookX * 6;
-      const gazeY = state.estop ? 0 : state.lookY * 4;
+      const gazeX = state.estop ? 0 : state.smoothLookX * 7.5;
+      const gazeY = state.estop ? 0 : state.smoothLookY * 4.5;
       for (const side of [-1, 1]) {
-        const ep = project(side * 20 + gazeX * 0.4, -114 + breathe + gazeY * 0.4, -46, cx, cy, scale, eyeOffsetX);
-        const ew = Math.max(4, 12 * ep.s);
-        const eh = Math.max(1.2, 9 * ep.s * (1 - eyeClose * 0.92));
-        ctx.fillStyle = eyeClose > 0.85 ? "#5b8cff" : color;
+        const ep = project(side * 19 + gazeX * 0.45, -118 + breathe + hoverY + gazeY * 0.45, -48, cx, cy, scale, eyeOffsetX);
+        const ew = Math.max(5, 11.5 * ep.s);
+        const eh = Math.max(1.4, 9.5 * ep.s * (1 - eyeClose * 0.92));
+
+        // Outer iris halo
+        ctx.shadowColor = palette.glow;
+        ctx.shadowBlur = eyeClose > 0.8 ? 4 : 14;
+        ctx.fillStyle = eyeClose > 0.85 ? palette.accent2 : palette.glow;
         ctx.beginPath();
         ctx.ellipse(ep.x, ep.y, ew, eh, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Bright pupil & catchlight when open
+        if (eyeClose < 0.7) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(ep.x + gazeX * 0.12, ep.y + gazeY * 0.12, ew * 0.42, eh * 0.46, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // Mouth (Lip-sync & Valence smile/frown)
-      const mp = project(0, -82 + breathe, -48, cx, cy, scale, eyeOffsetX);
-      const mw = Math.max(6, 20 * mp.s);
-      const mh = Math.max(1.5, 16 * mp.s * state.mouthOpen);
-      ctx.strokeStyle = color;
-      ctx.fillStyle = "#060c18";
-      ctx.lineWidth = 2;
+      // Dynamic Holographic Mouth & Voice Equalizer Lip-Sync
+      const mp = project(0, -82 + breathe + hoverY, -48, cx, cy, scale, eyeOffsetX);
+      const mw = Math.max(8, 22 * mp.s);
+      const mh = Math.max(1.6, 14 * mp.s * state.mouthOpen);
+
       if (state.mouthOpen > 0.08) {
+        ctx.fillStyle = "#040914";
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.ellipse(mp.x, mp.y, mw, mh, 0, 0, Math.PI * 2);
+        ctx.roundRect(mp.x - mw, mp.y - mh, mw * 2, mh * 2, mh);
         ctx.fill();
         ctx.stroke();
+
+        // Inner voice harmonic waveform bars
+        const bars = 7;
+        ctx.fillStyle = palette.glow;
+        for (let b = 0; b < bars; b++) {
+          const frac = (b / (bars - 1)) - 0.5;
+          const bh = Math.max(2, mh * (0.45 + 0.55 * Math.abs(Math.sin(state.t * 22 + b * 1.1))) * (1 - Math.abs(frac) * 0.9));
+          ctx.fillRect(mp.x + frac * mw * 1.45 - 1.5, mp.y - bh * 0.7, 3, bh * 1.4);
+        }
       } else {
-        const curve = state.valence * 8 * mp.s;
+        const smile = state.valence * 8.5 * mp.s;
+        ctx.strokeStyle = palette.glow;
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(mp.x - mw, mp.y);
-        ctx.quadraticCurveTo(mp.x, mp.y + curve, mp.x + mw, mp.y);
+        ctx.moveTo(mp.x - mw * 0.85, mp.y);
+        ctx.quadraticCurveTo(mp.x, mp.y + smile, mp.x + mw * 0.85, mp.y);
         ctx.stroke();
       }
+
+      // 5. Front Half of 4D Cognitive Orbital Ring (Depth-Sorted)
+      drawOrbitalRing(cx, cy, scale, eyeOffsetX, palette, false);
 
       ctx.restore();
     }
@@ -557,33 +1192,40 @@
       lastTs = now;
       state.t += dt * state.timeScale;
 
-      // Auto-blink animation
+      // Smooth spring interpolation for camera, gaze, limbs & mouth
+      state.yaw = lerp(state.yaw, state.targetYaw, Math.min(1, dt * 10));
+      state.pitch = lerp(state.pitch, state.targetPitch, Math.min(1, dt * 10));
+      state.smoothLookX = lerp(state.smoothLookX, state.lookX, Math.min(1, dt * 8));
+      state.smoothLookY = lerp(state.smoothLookY, state.lookY, Math.min(1, dt * 8));
+      state.waveBlend = lerp(state.waveBlend, (state.waving && !state.estop) ? 1 : 0, Math.min(1, dt * 7));
+      state.fistBlend = lerp(state.fistBlend, state.fistsClosed ? 1 : 0, Math.min(1, dt * 9));
+
+      // Auto-blink
       if (state.autoBlink && !state.eyesClosed && !state.estop) {
         blinkTimer += dt;
-        if (blinkTimer > 3.2) {
-          state.blinkAmt = Math.sin(((blinkTimer - 3.2) / 0.18) * Math.PI);
-          if (blinkTimer > 3.38) {
-            state.blinkAmt = 0;
-            blinkTimer = 0;
-          }
+        if (blinkTimer > 3.1) {
+          state.blinkAmt = Math.sin(((blinkTimer - 3.1) / 0.17) * Math.PI);
+          if (blinkTimer > 3.27) { state.blinkAmt = 0; blinkTimer = 0; }
         }
       } else if (!state.eyesClosed) {
-        state.blinkAmt = Math.max(0, state.blinkAmt - dt * 6);
+        state.blinkAmt = Math.max(0, state.blinkAmt - dt * 7);
       }
 
-      // Lip-sync animation while speaking
+      // Lip-sync
       if (state.speaking && !state.estop) {
-        state.mouthOpen = 0.25 + Math.abs(Math.sin(state.t * 17)) * 0.72;
+        state.targetMouth = 0.25 + Math.abs(Math.sin(state.t * 16.5)) * 0.72;
       } else if (!state.manualMouth) {
-        state.mouthOpen = Math.max(0, state.mouthOpen - dt * 5);
+        state.targetMouth = 0;
       }
+      state.mouthOpen = lerp(state.mouthOpen, state.targetMouth, Math.min(1, dt * 14));
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (state.vrStereo) {
         const half = canvas.width / 2;
-        drawAvatarViewport(0, half, canvas.height, -14);
-        drawAvatarViewport(half, half, canvas.height, 14);
-        ctx.strokeStyle = "#00d2c3";
+        drawAvatarViewport(0, half, canvas.height, -15);
+        drawAvatarViewport(half, half, canvas.height, 15);
+        ctx.strokeStyle = "rgba(0, 229, 212, 0.55)";
+        ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(half, 0); ctx.lineTo(half, canvas.height); ctx.stroke();
       } else {
         drawAvatarViewport(0, canvas.width, canvas.height, 0);
@@ -591,45 +1233,44 @@
 
       const eyeLbl = state.eyesClosed ? "CLOSED" : (state.blinkAmt > 0.4 ? "BLINK" : "OPEN");
       const handLbl = state.estop ? "LOCKED" : (state.waving ? "WAVING" : (state.fistsClosed ? "FIST" : "OPEN"));
-      rigTelemetry.textContent = `Eyes: ${eyeLbl} | Mouth: ${Math.round(state.mouthOpen * 100)}% | Hands: ${handLbl}`;
-      hudOverlay.textContent = `E_BANK: 21 .dcog units | A_BANK: (V=${state.valence.toFixed(2)}, R=${state.arousal.toFixed(2)}, I=0.70, N=0.40, S=0.60) | Affect ≠ Truth (DCL-G-04)`;
+      rigTelemetry.textContent = `Eyes: ${eyeLbl} • Mouth: ${Math.round(state.mouthOpen * 100)}% • Hands: ${handLbl}`;
+      hudOverlay.textContent = `E_BANK: ${state.unitCount} .dcog units | A_BANK: (V=${state.valence >= 0 ? "+" : ""}${state.valence.toFixed(2)}, R=${state.arousal.toFixed(2)}, I=0.70, N=0.40, S=0.60)`;
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
 
-    // Controls wiring
+    // Quick Stage Controls
     document.getElementById("btnBlink").onclick = () => {
       state.eyesClosed = false;
-      blinkTimer = 3.21;
+      blinkTimer = 3.11;
       logEvent("avatar.eyes.blink triggered");
     };
     document.getElementById("btnCloseEyes").onclick = (e) => {
       state.eyesClosed = !state.eyesClosed;
       e.target.classList.toggle("active", state.eyesClosed);
-      logEvent(`avatar.eyes set to ${state.eyesClosed ? "CLOSED" : "OPEN"}`);
+      logEvent(`avatar.eyes=${state.eyesClosed ? "CLOSED" : "OPEN"}`);
     };
     document.getElementById("btnOpenMouth").onclick = (e) => {
       state.manualMouth = !state.manualMouth;
-      state.mouthOpen = state.manualMouth ? 0.85 : 0;
+      state.targetMouth = state.manualMouth ? 0.85 : 0;
       e.target.classList.toggle("active", state.manualMouth);
-      logEvent(`avatar.mouth.viseme set to ${state.manualMouth ? "OPEN" : "REST"}`);
+      logEvent(`avatar.mouth=${state.manualMouth ? "OPEN" : "REST"}`);
     };
     document.getElementById("btnWave").onclick = (e) => {
       if (state.estop) return logEvent("BLOCKED: Emergency Stop active");
       state.waving = !state.waving;
       e.target.classList.toggle("active", state.waving);
-      logEvent(`avatar.hands.gesture wave=${state.waving}`);
+      logEvent(`avatar.hands.wave=${state.waving}`);
     };
     document.getElementById("btnFist").onclick = (e) => {
       if (state.estop) return logEvent("BLOCKED: Emergency Stop active");
       state.fistsClosed = !state.fistsClosed;
       e.target.classList.toggle("active", state.fistsClosed);
-      logEvent(`avatar.hands.gesture fist=${state.fistsClosed}`);
+      logEvent(`avatar.hands.fist=${state.fistsClosed}`);
     };
     document.getElementById("btnAutoBlink").onclick = (e) => {
       state.autoBlink = !state.autoBlink;
       e.target.classList.toggle("active", state.autoBlink);
-      e.target.textContent = `Auto-Blink: ${state.autoBlink ? "BẬT" : "TẮT"}`;
     };
     document.getElementById("vrToggleBtn").onclick = (e) => {
       state.vrStereo = !state.vrStereo;
@@ -637,33 +1278,41 @@
       logEvent(`avatar.vr.stereo=${state.vrStereo}`);
     };
     document.getElementById("resetCamBtn").onclick = () => {
-      state.yaw = 0.15; state.pitch = 0.05;
-    };
-    document.getElementById("estopBtn").onclick = async (e) => {
-      if (liveConnected) {
-        if (!state.estop) {
-          const res = await postApi("/api/emergency-stop", { reason: "Manager pressed Emergency Stop in Avatar Studio" });
-          if (res && res.state) applyLiveState(res.state);
-        } else {
-          const res = await postApi("/api/reboot", {});
-          if (res && res.state) applyLiveState(res.state);
-        }
-        return;
-      }
-      state.estop = !state.estop;
-      if (state.estop && "speechSynthesis" in window) window.speechSynthesis.cancel();
-      state.speaking = false;
-      state.waving = false;
-      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "CNS ONLINE • GOVERNED";
-      statusPill.classList.toggle("danger", state.estop);
-      e.target.textContent = state.estop ? "RESUME SYSTEM" : "EMERGENCY STOP";
-      logEvent(state.estop ? "EMERGENCY STOP activated (Foundation §7.4)" : "Manager resumed avatar rig");
+      state.targetYaw = 0.14;
+      state.targetPitch = 0.04;
     };
 
-    // Live DCVM/2.0 Bridge Integration
+    // Camera & Mood & Armor Presets
+    document.querySelectorAll(".cam-preset").forEach((b) => {
+      b.onclick = () => {
+        state.targetYaw = parseFloat(b.dataset.yaw);
+        state.targetPitch = parseFloat(b.dataset.pitch);
+      };
+    });
+    document.querySelectorAll(".mood-preset").forEach((b) => {
+      b.onclick = () => {
+        state.valence = parseFloat(b.dataset.v);
+        state.arousal = parseFloat(b.dataset.r);
+        document.getElementById("slValence").value = state.valence;
+        document.getElementById("slArousal").value = state.arousal;
+        document.getElementById("valV").textContent = state.valence.toFixed(2);
+        document.getElementById("valR").textContent = state.arousal.toFixed(2);
+      };
+    });
+    document.querySelectorAll(".swatch").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".swatch").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        state.theme = b.dataset.theme;
+      };
+    });
+
+    // Emergency Stop & Live DCVM/2.0 Bridge
     let liveConnected = false;
     const govQueue = document.getElementById("govQueue");
+    const cmdQueue = document.getElementById("cmdQueue");
     const liveModeTag = document.getElementById("liveModeTag");
+    const cmdCountTag = document.getElementById("cmdCountTag");
     const auditTag = document.getElementById("auditTag");
     const unitPill = document.getElementById("unitPill");
 
@@ -681,43 +1330,67 @@
       }
     }
 
+    document.getElementById("estopBtn").onclick = async (e) => {
+      if (liveConnected) {
+        const res = !state.estop
+          ? await postApi("/api/emergency-stop", { reason: "Manager pressed Emergency Stop in Avatar Studio" })
+          : await postApi("/api/reboot", {});
+        if (res && res.state) applyLiveState(res.state);
+        return;
+      }
+      state.estop = !state.estop;
+      if (state.estop && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.speaking = false;
+      state.waving = false;
+      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "CNS ONLINE • GOVERNED";
+      statusPill.classList.toggle("danger", state.estop);
+      brandDot.classList.toggle("danger", state.estop);
+      e.target.textContent = state.estop ? "RESUME SYSTEM" : "EMERGENCY STOP";
+      logEvent(state.estop ? "EMERGENCY STOP activated (Foundation §7.4)" : "Manager resumed avatar rig");
+    };
+
     function applyLiveState(s) {
       liveConnected = true;
       state.estop = Boolean(s.emergency_stopped);
-      unitPill.textContent = `DCL V2 (.dcog) • ${s.unit_count} Units • ${s.total_ops} Ops`;
+      state.unitCount = s.unit_count || 24;
+      unitPill.textContent = `DCL 2.0 • ${s.unit_count} Units • ${s.total_ops} Ops`;
       liveModeTag.textContent = `LIVE • ${s.proposals.length} Proposals`;
+      cmdCountTag.textContent = `${(s.commands || []).length} staged`;
       auditTag.textContent = s.audit_integrity ? `SQLite SHA-256 OK (${s.audit_count})` : "AUDIT TAMPERED!";
       statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "DCVM/2.0 LIVE • GOVERNED";
       statusPill.classList.toggle("danger", state.estop);
+      brandDot.classList.toggle("danger", state.estop);
       document.getElementById("estopBtn").textContent = state.estop ? "REBOOT MESH" : "EMERGENCY STOP";
 
       govQueue.innerHTML = "";
-      s.proposals.slice(0, 6).forEach((p) => {
-        const row = document.createElement("div");
-        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:6px; border-bottom:1px solid #1e2d4d; padding-bottom:4px;";
-        const label = document.createElement("span");
-        label.textContent = `[${p.risk_class}] (${p.status}) ${p.desired_outcome.slice(0, 44)}`;
-        row.appendChild(label);
+      s.proposals.slice(0, 8).forEach((p) => {
+        const item = document.createElement("div");
+        item.className = "queue-item";
+        const top = document.createElement("div");
+        top.className = "queue-item-top";
+        const badge = document.createElement("span");
+        badge.className = "badge" + (p.status === "PLANNABLE" ? " ok" : (p.status === "REJECTED" ? " danger" : ""));
+        badge.textContent = `${p.risk_class} • ${p.status}`;
+        top.appendChild(badge);
+
         if (p.status === "PROPOSED") {
-          const actions = document.createElement("span");
-          actions.style.cssText = "display:flex; gap:4px; flex-shrink:0;";
+          const acts = document.createElement("span");
+          acts.style.cssText = "display:flex; gap:5px;";
           const bOk = document.createElement("button");
           bOk.textContent = "Duyệt";
-          bOk.className = "ok";
-          bOk.style.padding = "3px 7px";
+          bOk.className = "sm ok";
           bOk.onclick = async () => {
             const res = await postApi("/api/proposals/approve", { goal_id: p.goal_id });
             if (res && res.state) {
               state.waving = true;
-              setTimeout(() => { state.waving = false; }, 1800);
+              setTimeout(() => { state.waving = false; }, 1700);
               logEvent(`Manager APPROVED ${p.goal_id}`);
               applyLiveState(res.state);
             }
           };
           const bNo = document.createElement("button");
           bNo.textContent = "Từ chối";
-          bNo.className = "danger";
-          bNo.style.padding = "3px 7px";
+          bNo.className = "sm danger";
           bNo.onclick = async () => {
             const res = await postApi("/api/proposals/reject", { goal_id: p.goal_id });
             if (res && res.state) {
@@ -725,11 +1398,42 @@
               applyLiveState(res.state);
             }
           };
-          actions.appendChild(bOk);
-          actions.appendChild(bNo);
-          row.appendChild(actions);
+          acts.appendChild(bOk);
+          acts.appendChild(bNo);
+          top.appendChild(acts);
         }
-        govQueue.appendChild(row);
+
+        const desc = document.createElement("div");
+        desc.style.color = "var(--text-2)";
+        desc.textContent = p.desired_outcome;
+        item.appendChild(top);
+        item.appendChild(desc);
+        govQueue.appendChild(item);
+      });
+
+      cmdQueue.innerHTML = "";
+      (s.commands || []).slice(0, 6).forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "queue-item";
+        const top = document.createElement("div");
+        top.className = "queue-item-top";
+        const label = document.createElement("span");
+        label.className = "badge";
+        label.textContent = `${c.risk_class} • ${c.action}`;
+        const runBtn = document.createElement("button");
+        runBtn.className = "sm ok";
+        runBtn.textContent = "Thực thi";
+        runBtn.onclick = async () => {
+          const res = await postApi("/api/commands/execute", { command_id: c.command_id });
+          if (res && res.state) {
+            logEvent(`CMD ${c.action} -> ${res.decision}`);
+            applyLiveState(res.state);
+          }
+        };
+        top.appendChild(label);
+        top.appendChild(runBtn);
+        item.appendChild(top);
+        cmdQueue.appendChild(item);
       });
     }
 
@@ -740,13 +1444,14 @@
         if (!resp.ok) return;
         const data = await resp.json();
         applyLiveState(data);
-        logEvent(`Connected to DCVM/2.0 Live Bridge (${data.unit_count} .dcog units, SQLite audit OK).`);
+        logEvent(`Connected to DCVM/2.0 Live Bridge (${data.unit_count} .dcog units).`);
       } catch (_e) {
         // Standalone offline mode
       }
     }
     syncLiveBridge();
 
+    // Multilingual Voice Synthesis
     const langSelect = document.getElementById("langSelect");
     const speechText = document.getElementById("speechText");
     langSelect.onchange = () => {
@@ -762,14 +1467,13 @@
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = lang;
         utter.onstart = () => { state.speaking = true; logEvent(`multilingual_voice speaking [${lang}]`); };
-        utter.onend = () => { state.speaking = false; state.mouthOpen = 0; logEvent(`multilingual_voice completed [${lang}]`); };
+        utter.onend = () => { state.speaking = false; state.targetMouth = 0; logEvent(`multilingual_voice completed [${lang}]`); };
         utter.onerror = () => { state.speaking = false; };
         window.speechSynthesis.speak(utter);
       } else {
-        // Fallback visual lip-sync simulation when Web Speech API is absent
         state.speaking = true;
         logEvent(`multilingual_voice visual lip-sync [${lang}]`);
-        setTimeout(() => { state.speaking = false; state.mouthOpen = 0; }, 3500);
+        setTimeout(() => { state.speaking = false; state.targetMouth = 0; }, 3500);
       }
     };
 
@@ -786,7 +1490,7 @@
       document.getElementById("val4d").textContent = `${state.timeScale.toFixed(1)}x`;
     };
 
-    logEvent("Booted HAI DAT DOTS 3D/VR Avatar Studio (21 .dcog units linked).");
+    logEvent("Booted HAI DAT DOTS V2 3D/VR Android Studio (24 .dcog units).");
   </script>
 </body>
 </html>
