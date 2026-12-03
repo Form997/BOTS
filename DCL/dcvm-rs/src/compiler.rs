@@ -399,6 +399,87 @@ impl Emitter {
                         ),
                     );
                 }
+                "agent" => {
+                    let name = self.advance().value;
+                    self.advance(); // 'role'
+                    let role = self.advance().value;
+                    self.advance(); // 'cap'
+                    let caps = self.parse_list();
+                    self.advance(); // 'budget'
+                    let budget = self.advance().value;
+                    self.advance(); // 'sandbox'
+                    let sbx = self.advance().value;
+                    self.advance(); // ';'
+                    self.push_op(
+                        DclOpcode::OpRegAgt,
+                        format!(
+                            "{{\"budget\":{},\"capabilities\":{},\"name\":{},\"role\":{},\"sandbox\":{}}}",
+                            budget,
+                            json_str_array(&caps),
+                            json_escape(&name),
+                            json_escape(&role),
+                            json_escape(&sbx)
+                        ),
+                    );
+                }
+                "delegate" => {
+                    let name = self.advance().value;
+                    self.advance(); // 'to'
+                    let agt = self.advance().value;
+                    self.advance(); // 'task'
+                    let task = self.advance().value;
+                    self.advance(); // 'evidence'
+                    let evs = self.parse_list();
+                    self.advance(); // 'risk'
+                    let risk = self.advance().value;
+                    self.advance(); // ';'
+                    self.push_op(
+                        DclOpcode::OpDelegate,
+                        format!(
+                            "{{\"agent_name\":{},\"evidence_names\":{},\"name\":{},\"risk_class\":{},\"task\":{}}}",
+                            json_escape(&agt),
+                            json_str_array(&evs),
+                            json_escape(&name),
+                            json_escape(&risk),
+                            json_escape(&task)
+                        ),
+                    );
+                }
+                "dispute" => {
+                    let name = self.advance().value;
+                    self.advance(); // 'between'
+                    let pair = self.parse_list();
+                    self.advance(); // 'reason'
+                    let reason = self.advance().value;
+                    self.advance(); // ';'
+                    self.push_op(
+                        DclOpcode::OpDispute,
+                        format!(
+                            "{{\"claim_a\":{},\"claim_b\":{},\"name\":{},\"reason\":{}}}",
+                            json_escape(&pair[0]),
+                            json_escape(&pair[1]),
+                            json_escape(&name),
+                            json_escape(&reason)
+                        ),
+                    );
+                }
+                "recall" => {
+                    let name = self.advance().value;
+                    self.advance(); // 'from'
+                    let sc = self.advance().value;
+                    self.advance(); // 'class'
+                    let mc = self.advance().value;
+                    self.advance(); // ';'
+                    self.push_op(
+                        DclOpcode::OpRecall,
+                        format!(
+                            "{{\"memory_class\":{},\"name\":{},\"scope\":{}}}",
+                            json_escape(&mc),
+                            json_escape(&name),
+                            json_escape(&sc)
+                        ),
+                    );
+                }
                 other => return Err(format!("Compiler cannot lower unknown statement '{}'", other)),
             }
         }
@@ -427,8 +508,8 @@ impl Emitter {
 
         let mut body = Vec::new();
         body.extend_from_slice(DCB_MAGIC);
+        body.push(2);
         body.push(0);
-        body.push(3);
         body.extend_from_slice(&(const_bytes.len() as u32).to_be_bytes());
         body.extend_from_slice(const_bytes);
         body.extend_from_slice(&(code_bytes.len() as u32).to_be_bytes());

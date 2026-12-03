@@ -1,6 +1,6 @@
 [package]
 name = "dcvm-rs"
-version = "0.3.0"
+version = "2.0.0"
 edition = "2021"
 description = "Stage-1 native Rust DOTS Cognitive Bytecode (.dcb) verifier, disassembler, and VM"
 

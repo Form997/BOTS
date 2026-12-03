@@ -135,6 +135,43 @@ class GuardStmt:
     line: int
 
 
+@dataclass(frozen=True)
+class AgentDecl:
+    name: str
+    role: str
+    capabilities: Tuple[str, ...]
+    budget: float
+    sandbox: str
+    line: int
+
+
+@dataclass(frozen=True)
+class DelegateStmt:
+    name: str
+    agent_name: str
+    task: str
+    evidence_names: Tuple[str, ...]
+    risk_class: str
+    line: int
+
+
+@dataclass(frozen=True)
+class DisputeStmt:
+    name: str
+    claim_a: str
+    claim_b: str
+    reason: str
+    line: int
+
+
+@dataclass(frozen=True)
+class RecallStmt:
+    name: str
+    scope: str
+    memory_class: str
+    line: int
+
+
 Statement = Union[
     SignalDecl,
     ClaimDecl,
@@ -150,6 +187,10 @@ Statement = Union[
     UseDecl,
     RouteStmt,
     GuardStmt,
+    AgentDecl,
+    DelegateStmt,
+    DisputeStmt,
+    RecallStmt,
 ]
 
 

@@ -8,12 +8,16 @@ from typing import Dict, List
 from .ast_nodes import (
     AbstainStmt,
     AffectDecl,
+    AgentDecl,
     ClaimDecl,
     CommandStmt,
+    DelegateStmt,
+    DisputeStmt,
     GuardStmt,
     MemoryDecl,
     NodeDecl,
     ProposeStmt,
+    RecallStmt,
     ReflexDecl,
     RouteStmt,
     SandboxDecl,
@@ -424,6 +428,106 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                     )
                 )
             declare(stmt.name, "Guard", stmt.line)
+
+        elif isinstance(stmt, AgentDecl):
+            forbidden_prefixes = ("policy.", "privilege.", "audit.disable", "memory.delete")
+            if stmt.budget <= 0:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-13", stmt.line, f"Agent '{stmt.name}' must declare positive budget."
+                    )
+                )
+            if stmt.sandbox not in {"isolated", "restricted"}:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-13",
+                        stmt.line,
+                        f"Agent '{stmt.name}' sandbox must be 'isolated' or 'restricted'.",
+                    )
+                )
+            for cap in stmt.capabilities:
+                if any(cap.startswith(p) for p in forbidden_prefixes):
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-13",
+                            stmt.line,
+                            f"Agent '{stmt.name}' cannot declare forbidden capability '{cap}'.",
+                        )
+                    )
+            declare(stmt.name, "Agent", stmt.line)
+
+        elif isinstance(stmt, DelegateStmt):
+            if stmt.agent_name not in symbols or symbols[stmt.agent_name] != "Agent":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-14",
+                        stmt.line,
+                        f"Delegate '{stmt.name}' target '{stmt.agent_name}' must be a declared Agent.",
+                    )
+                )
+            if not stmt.evidence_names:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-14",
+                        stmt.line,
+                        f"Delegate '{stmt.name}' must reference at least one Claim as evidence.",
+                    )
+                )
+            for ev in stmt.evidence_names:
+                if ev not in symbols or symbols[ev] != "Claim":
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-14",
+                            stmt.line,
+                            f"Delegate evidence '{ev}' must be a declared Claim.",
+                        )
+                    )
+            if stmt.risk_class not in VALID_RISKS:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02", stmt.line, f"Invalid risk class '{stmt.risk_class}'."
+                    )
+                )
+            elif stmt.risk_class == "R3":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-14",
+                        stmt.line,
+                        f"Delegate '{stmt.name}' cannot autonomously delegate R3 work; use 'propose' for Manager approval.",
+                    )
+                )
+            declare(stmt.name, "Delegation", stmt.line)
+
+        elif isinstance(stmt, DisputeStmt):
+            for c_name in (stmt.claim_a, stmt.claim_b):
+                if c_name not in symbols or symbols[c_name] != "Claim":
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-15",
+                            stmt.line,
+                            f"Dispute '{stmt.name}' operand '{c_name}' must be a declared Claim.",
+                        )
+                    )
+            if stmt.claim_a == stmt.claim_b:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-15",
+                        stmt.line,
+                        f"Dispute '{stmt.name}' requires two distinct Claim identifiers.",
+                    )
+                )
+            declare(stmt.name, "Dispute", stmt.line)
+
+        elif isinstance(stmt, RecallStmt):
+            if stmt.memory_class not in VALID_MEM_CLASSES:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Invalid recall memory class '{stmt.memory_class}'.",
+                    )
+                )
+            declare(stmt.name, "Recall", stmt.line)
 
     if diagnostics:
         raise DclGovernanceError(diagnostics)

@@ -397,6 +397,69 @@ impl Parser {
                 }
                 self.declare(name, "Guard", line);
             }
+            "agent" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("role"))?;
+                let _role = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("cap"))?;
+                let caps = self.parse_string_list()?;
+                self.expect(TokenKind::Ident, Some("budget"))?;
+                let budget: f64 = self.expect(TokenKind::Number, None)?.value.parse().unwrap_or(0.0);
+                self.expect(TokenKind::Ident, Some("sandbox"))?;
+                let sbx = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if budget <= 0.0 || !matches!(sbx.as_str(), "isolated" | "restricted") {
+                    self.diagnostics.push(format!("[DCL-G-13 line {}] Invalid agent '{}'", line, name));
+                }
+                for c in &caps {
+                    if c.starts_with("policy.") || c.starts_with("privilege.") || c.starts_with("audit.disable") || c.starts_with("memory.delete") {
+                        self.diagnostics.push(format!("[DCL-G-13 line {}] Agent '{}' forbidden cap '{}'", line, name, c));
+                    }
+                }
+                self.declare(name, "Agent", line);
+            }
+            "delegate" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("to"))?;
+                let agt = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("task"))?;
+                let _task = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("evidence"))?;
+                let evs = self.parse_ident_list()?;
+                self.expect(TokenKind::Ident, Some("risk"))?;
+                let risk = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Semicolon, None)?;
+                if self.symbols.get(&agt) != Some(&"Agent") || risk == "R3" || evs.is_empty() {
+                    self.diagnostics.push(format!("[DCL-G-14 line {}] Invalid delegate '{}'", line, name));
+                }
+                for ev in &evs {
+                    if self.symbols.get(ev) != Some(&"Claim") {
+                        self.diagnostics.push(format!("[DCL-G-14 line {}] Delegate evidence '{}' must be Claim", line, ev));
+                    }
+                }
+                self.declare(name, "Delegation", line);
+            }
+            "dispute" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("between"))?;
+                let pair = self.parse_ident_list()?;
+                self.expect(TokenKind::Ident, Some("reason"))?;
+                let _reason = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Semicolon, None)?;
+                if pair.len() != 2 || pair[0] == pair[1] || self.symbols.get(&pair[0]) != Some(&"Claim") || self.symbols.get(&pair[1]) != Some(&"Claim") {
+                    self.diagnostics.push(format!("[DCL-G-15 line {}] Invalid dispute '{}'", line, name));
+                }
+                self.declare(name, "Dispute", line);
+            }
+            "recall" => {
+                let name = self.expect(TokenKind::Ident, None)?.value;
+                self.expect(TokenKind::Ident, Some("from"))?;
+                let _scope = self.expect(TokenKind::StringLit, None)?;
+                self.expect(TokenKind::Ident, Some("class"))?;
+                let _mc = self.expect(TokenKind::Ident, None)?;
+                self.expect(TokenKind::Semicolon, None)?;
+                self.declare(name, "Recall", line);
+            }
             other => return Err(format!("Unknown DCL keyword '{}' at line {}", other, line)),
         }
         Ok(())

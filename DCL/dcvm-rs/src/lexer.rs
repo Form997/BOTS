@@ -177,19 +177,25 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>, String> {
         }
 
         if ch == 'v' && i + 1 < n && chars[i + 1].is_ascii_digit() {
-            advance(&mut i, &mut line, &mut col, 1);
-            let mut buf = String::new();
-            while i < n && (chars[i].is_ascii_digit() || chars[i] == '.') {
-                buf.push(chars[i]);
-                advance(&mut i, &mut line, &mut col, 1);
+            let mut look = i + 1;
+            while look < n && (chars[look].is_ascii_digit() || chars[look] == '.') {
+                look += 1;
             }
-            tokens.push(Token {
-                kind: TokenKind::Version,
-                value: buf,
-                line: start_line,
-                column: start_col,
-            });
-            continue;
+            if !(look < n && (chars[look].is_alphabetic() || chars[look] == '_' || chars[look] == '-')) {
+                advance(&mut i, &mut line, &mut col, 1);
+                let mut buf = String::new();
+                while i < n && (chars[i].is_ascii_digit() || chars[i] == '.') {
+                    buf.push(chars[i]);
+                    advance(&mut i, &mut line, &mut col, 1);
+                }
+                tokens.push(Token {
+                    kind: TokenKind::Version,
+                    value: buf,
+                    line: start_line,
+                    column: start_col,
+                });
+                continue;
+            }
         }
 
         if ch.is_alphabetic() || ch == '_' {

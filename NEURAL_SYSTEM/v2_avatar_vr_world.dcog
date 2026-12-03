@@ -1,0 +1,50 @@
+# HAI DAT DOTS V2 — Embodied Avatar & VR Spatial World Unit (Pure DCL V2 / .dcog)
+# Combines V2 sub-agents, memory recall, multilingual voice, and 3D/VR avatar embodiment.
+
+unit v2_avatar_vr_world v2.0.0 {
+    use avatar_embodiment as avatar_v1;
+    use multilingual_voice as voice_v1;
+
+    signal vr_pose_stream : sensor from "hd-dots:node:vr-spatial-01" @internal;
+
+    # Recall operator interaction history from scope:interface.
+    recall past_sessions from "scope:interface" class episodic;
+
+    agent gesture_planner
+        role "3D/VR Kinematic Gesture & Lip-Sync Planner"
+        cap ["avatar.hands.gesture", "avatar.mouth.viseme", "avatar.eyes.blink"]
+        budget 20.0
+        sandbox restricted;
+
+    claim spatial_obs := "Operator entered 3D/VR spatial studio with active head tracking"
+        state observed
+        from [vr_pose_stream]
+        conf 0.99;
+
+    claim embodiment_sync := "Avatar 3D rig and multilingual voice synchronized for VR spatial session"
+        state inferred
+        from [spatial_obs]
+        conf uncalibrated;
+
+    verify embodiment_sync via "vr_spatial_sync_check_v2" using [vr_pose_stream, spatial_obs];
+
+    delegate plan_welcome_motion
+        to gesture_planner
+        task "Plan smooth hand wave, eye contact, and multilingual lip-sync within VR comfort clamp"
+        evidence [embodiment_sync]
+        risk R1;
+
+    propose start_vr_greeting
+        outcome "Begin interactive multilingual 3D/VR session under human supervision"
+        when "Avatar completes greeting within 180 deg/s VR comfort limit"
+        risk R1
+        evidence [embodiment_sync];
+
+    guard on_vr_ready when embodiment_sync is verified then start_vr_greeting;
+
+    memory v2_vr_world_note
+        class episodic
+        scope "scope:interface"
+        important false
+        := "DCL V2 Avatar VR World synchronized with bounded gesture_planner sub-agent.";
+}

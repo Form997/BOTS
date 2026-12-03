@@ -21,8 +21,8 @@ from typing import Any, Dict, List, Tuple
 from .ir import CognitiveIR
 
 DCB_MAGIC = b"DCLB"
-DCB_VERSION_MAJOR = 0
-DCB_VERSION_MINOR = 3
+DCB_VERSION_MAJOR = 2
+DCB_VERSION_MINOR = 0
 
 
 class DclOpcode(IntEnum):
@@ -40,6 +40,10 @@ class DclOpcode(IntEnum):
     OP_USE_MOD = 0x1B
     OP_ROUTE = 0x1C
     OP_GUARD = 0x1D
+    OP_REG_AGT = 0x1E
+    OP_DELEGATE = 0x1F
+    OP_DISPUTE = 0x20
+    OP_RECALL = 0x21
     OP_HALT = 0xFF
 
 
@@ -58,6 +62,10 @@ _IR_TO_OPCODE: Dict[str, DclOpcode] = {
     "USE_UNIT": DclOpcode.OP_USE_MOD,
     "ROUTE_SIGNAL": DclOpcode.OP_ROUTE,
     "EVAL_GUARD": DclOpcode.OP_GUARD,
+    "REGISTER_AGENT": DclOpcode.OP_REG_AGT,
+    "DELEGATE_TASK": DclOpcode.OP_DELEGATE,
+    "DISPUTE_CLAIMS": DclOpcode.OP_DISPUTE,
+    "RECALL_MEMORY": DclOpcode.OP_RECALL,
 }
 
 

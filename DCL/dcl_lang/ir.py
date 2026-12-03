@@ -10,12 +10,16 @@ from typing import Any, Dict, Tuple
 from .ast_nodes import (
     AbstainStmt,
     AffectDecl,
+    AgentDecl,
     ClaimDecl,
     CommandStmt,
+    DelegateStmt,
+    DisputeStmt,
     GuardStmt,
     MemoryDecl,
     NodeDecl,
     ProposeStmt,
+    RecallStmt,
     ReflexDecl,
     RouteStmt,
     SandboxDecl,
@@ -226,6 +230,55 @@ def lower_to_ir(unit: UnitDecl) -> CognitiveIR:
                         "claim_name": stmt.claim_name,
                         "expected_state": stmt.expected_state,
                         "action_name": stmt.action_name,
+                    },
+                )
+            )
+        elif isinstance(stmt, AgentDecl):
+            insts.append(
+                IrInstruction(
+                    "REGISTER_AGENT",
+                    {
+                        "name": stmt.name,
+                        "role": stmt.role,
+                        "capabilities": list(stmt.capabilities),
+                        "budget": stmt.budget,
+                        "sandbox": stmt.sandbox,
+                    },
+                )
+            )
+        elif isinstance(stmt, DelegateStmt):
+            insts.append(
+                IrInstruction(
+                    "DELEGATE_TASK",
+                    {
+                        "name": stmt.name,
+                        "agent_name": stmt.agent_name,
+                        "task": stmt.task,
+                        "evidence_names": list(stmt.evidence_names),
+                        "risk_class": stmt.risk_class,
+                    },
+                )
+            )
+        elif isinstance(stmt, DisputeStmt):
+            insts.append(
+                IrInstruction(
+                    "DISPUTE_CLAIMS",
+                    {
+                        "name": stmt.name,
+                        "claim_a": stmt.claim_a,
+                        "claim_b": stmt.claim_b,
+                        "reason": stmt.reason,
+                    },
+                )
+            )
+        elif isinstance(stmt, RecallStmt):
+            insts.append(
+                IrInstruction(
+                    "RECALL_MEMORY",
+                    {
+                        "name": stmt.name,
+                        "scope": stmt.scope,
+                        "memory_class": stmt.memory_class,
                     },
                 )
             )

@@ -144,19 +144,25 @@ def tokenize(source: str) -> List[Token]:
             tokens.append(Token(TokenKind.NUMBER, "".join(buf), start_line, start_col))
             continue
 
-        # Version literal vMAJOR.MINOR.PATCH (e.g. v0.1.0)
+        # Version literal vMAJOR.MINOR.PATCH (e.g. v0.1.0), not identifiers like v2_council
         if ch == "v" and i + 1 < n and source[i + 1].isdigit():
-            advance()
-            buf = []
-            while i < n and (source[i].isdigit() or source[i] == "."):
-                buf.append(source[i])
+            look = i + 1
+            while look < n and (source[look].isdigit() or source[look] == "."):
+                look += 1
+            if look < n and (source[look].isalpha() or source[look] in "_-"):
+                pass  # Fall through to identifier lexing
+            else:
                 advance()
-            ver = "".join(buf)
-            parts = ver.split(".")
-            if len(parts) != 3 or not all(p.isdigit() for p in parts):
-                raise DclLexError(f"Invalid version literal 'v{ver}'.", start_line, start_col)
-            tokens.append(Token(TokenKind.VERSION, ver, start_line, start_col))
-            continue
+                buf = []
+                while i < n and (source[i].isdigit() or source[i] == "."):
+                    buf.append(source[i])
+                    advance()
+                ver = "".join(buf)
+                parts = ver.split(".")
+                if len(parts) != 3 or not all(p.isdigit() for p in parts):
+                    raise DclLexError(f"Invalid version literal 'v{ver}'.", start_line, start_col)
+                tokens.append(Token(TokenKind.VERSION, ver, start_line, start_col))
+                continue
 
         # Identifier / Keyword
         if ch.isalpha() or ch == "_":

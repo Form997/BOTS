@@ -12,6 +12,7 @@
 | **[Chương 1 — Cơ bản: Từ điển toàn bộ từ khóa & Cú pháp](01_CO_BAN_TU_KHOA_VA_CU_PHAP.md)** | Giải thích đầy đủ **100% từ khóa, ký hiệu, kiểu dữ liệu và 14 câu lệnh** của DCL từ đầu đến cuối, có ví dụ minh họa từng lệnh. | Người mới đọc & người bắt đầu viết `.dcog` |
 | **[Chương 2 — Trung cấp: Tư duy Tri thức & 12 Luật Quản trị (`DCL-G-01..12`)](02_TRUNG_CAP_TRI_THUC_VA_QUAN_TRI.md)** | Sơ đồ chuyển trạng thái sự thật, tách biệt cảm xúc khỏi bằng chứng, bảng lỗi **SAI → ĐÚNG** cho đủ 12 luật trình biên dịch. | Người viết & người sửa lỗi `.dcog` |
 | **[Chương 3 — Nâng cao: Lưới đa module, Bytecode `.dcb`/`.dcogm`, `DCVM` & `dcvm-rs`](03_NANG_CAO_MESH_BYTECODE_VA_DCVM.md)** | Liên kết `use`/`route`/`guard`, bảng đầy đủ **15 opcode nhị phân**, kiến trúc 4 bank thanh ghi `E/A/G/M`, sổ tay dòng lệnh CLI/REPL và quy trình thêm module mới. | Kỹ sư hệ thống, người bảo trì compiler/VM |
+| **[Chương 4 — DCL V2 (`2.0.0`): Đa tác tử, Tranh chấp & Truy hồi ký ức](04_V2_DA_TAC_TU_TRANH_CHAP_VA_TRUY_HOI.md)** | 4 câu lệnh V2 (`agent`, `delegate`, `dispute`, `recall`), 4 opcode mới (`0x1E..0x21`) và 3 luật quản trị tĩnh `DCL-G-13..15`. | Thiết kế hệ thống đa tác tử DCL V2 |
 
 ---
 

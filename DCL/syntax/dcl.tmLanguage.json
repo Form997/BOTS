@@ -75,7 +75,7 @@
       "patterns": [
         {
           "name": "keyword.control.dcog",
-          "match": "\\b(unit|use|as|signal|from|claim|state|conf|uncalibrated|affect|on|verify|via|using|propose|outcome|when|risk|evidence|command|cap|approval|none|memory|class|scope|important|reflex|limit|sandbox|branch|cpu|mem|net|release_gate|node|declare|grant|trust|abstain|reason|route|to|guard|is|then)\\b"
+          "match": "\\b(unit|use|as|signal|from|claim|state|conf|uncalibrated|affect|on|verify|via|using|propose|outcome|when|risk|evidence|command|cap|approval|none|memory|class|scope|important|reflex|limit|sandbox|branch|cpu|mem|net|release_gate|node|declare|grant|trust|abstain|reason|route|to|guard|is|then|agent|role|budget|delegate|task|dispute|between|recall)\\b"
         }
       ]
     },

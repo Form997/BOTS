@@ -16,6 +16,8 @@ unit dots_mesh_boot v0.3.0 {
     use salience_prioritizer as affect_prio;
     use release_gate_policy as rel_gate;
     use dcl_conformance_gate as dcl_conf;
+    use v2_multi_agent_council as v2_council;
+    use v2_avatar_vr_world as v2_vr;
 
     signal boot_heartbeat : telemetry from "hd-dots:service:mesh-boot" @internal;
 

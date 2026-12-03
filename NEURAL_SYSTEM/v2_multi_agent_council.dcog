@@ -1,0 +1,68 @@
+# HAI DAT DOTS V2 — Multi-Agent Cognitive Council (Pure DCL V2 / .dcog)
+# Demonstrates V2 constructs: `agent`, `delegate`, `dispute`, `recall`, and `guard`.
+
+unit v2_multi_agent_council v2.0.0 {
+    use cns_orchestrator as cns;
+    use world_model_conflict as wm;
+
+    signal sensor_alpha : telemetry from "hd-dots:node:probe-alpha" @internal;
+    signal sensor_beta  : telemetry from "hd-dots:node:probe-beta"  @internal;
+
+    # Declare bounded sandboxed sub-agents (DCL-G-13: positive budget, isolated/restricted sandbox).
+    agent diag_agent
+        role "Diagnostic Evidence Analyst"
+        cap ["telemetry.read", "log.correlate"]
+        budget 25.0
+        sandbox isolated;
+
+    agent verifier_agent
+        role "Independent Cross-Check Verifier"
+        cap ["probe.quorum.read"]
+        budget 15.0
+        sandbox restricted;
+
+    # Recall prior governed memory from scope:world_model (OP_RECALL).
+    recall prior_conflicts from "scope:world_model" class episodic;
+
+    claim alpha_ok := "Probe alpha reported storage node healthy"
+        state observed
+        from [sensor_alpha]
+        conf 0.91;
+
+    claim beta_fail := "Probe beta reported storage node unreachable"
+        state observed
+        from [sensor_beta]
+        conf 0.89;
+
+    # First-class V2 epistemic contradiction: marks both claims DISPUTED in E_BANK (OP_DISPUTE).
+    dispute storage_dispute
+        between [alpha_ok, beta_fail]
+        reason "Alpha and beta probes reported mutually exclusive storage health states.";
+
+    # Bounded R1 delegation to isolated sub-agent (R3 delegation is statically blocked by DCL-G-14).
+    delegate run_diag
+        to diag_agent
+        task "Correlate probe logs and packet loss counters without mutating cluster state"
+        evidence [alpha_ok, beta_fail]
+        risk R1;
+
+    delegate run_quorum
+        to verifier_agent
+        task "Query independent third-party quorum health endpoint"
+        evidence [alpha_ok, beta_fail]
+        risk R0;
+
+    propose manager_quorum_review
+        outcome "Present disputed probe evidence and sub-agent findings to Human Manager"
+        when "Manager resolves storage_dispute or approves maintenance"
+        risk R2
+        evidence [alpha_ok, beta_fail];
+
+    guard on_disputed_alpha when alpha_ok is disputed then manager_quorum_review;
+
+    memory v2_council_log
+        class episodic
+        scope "scope:cns"
+        important true
+        := "DCL V2 Multi-Agent Council disputed conflicting probes and delegated bounded R0/R1 diagnostics.";
+}

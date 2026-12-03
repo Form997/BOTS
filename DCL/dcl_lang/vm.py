@@ -59,8 +59,12 @@ class VmRegisterBanks:
     g_bank_imports: Dict[str, str] = field(default_factory=dict)
     g_bank_routes: Dict[str, Dict[str, str]] = field(default_factory=dict)
     g_bank_guards: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    g_bank_agents: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    g_bank_delegations: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    e_bank_disputes: Dict[str, Dict[str, str]] = field(default_factory=dict)
     e_bank_abstentions: Dict[str, Dict[str, str]] = field(default_factory=dict)
     m_bank_memories: Dict[str, MemoryRecord] = field(default_factory=dict)
+    m_bank_recalls: Dict[str, List[str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -85,7 +89,7 @@ class VmExecutionReport:
 class DclVirtualMachine:
     """Executes sealed `.dcb` bytecode directly against DOTS Foundation/CNS/Memory services."""
 
-    VM_ACTOR_ID = "hd-dots:vm:dcvm-0.3"
+    VM_ACTOR_ID = "hd-dots:vm:dcvm-2.0"
 
     def __init__(
         self,
@@ -305,6 +309,45 @@ class DclVirtualMachine:
                     "action_name": action,
                     "triggered": triggered,
                 }
+
+            elif op == DclOpcode.OP_REG_AGT:
+                if arg["budget"] <= 0 or arg["sandbox"] not in {"isolated", "restricted"}:
+                    raise DclVmTrap("VM Trap: OP_REG_AGT requires positive budget and isolated/restricted sandbox.")
+                banks.g_bank_agents[arg["name"]] = dict(arg)
+
+            elif op == DclOpcode.OP_DELEGATE:
+                if arg["agent_name"] not in banks.g_bank_agents:
+                    raise DclVmTrap(f"VM Trap: OP_DELEGATE target '{arg['agent_name']}' not in G_BANK.")
+                if arg["risk_class"] == "R3":
+                    raise DclVmTrap("VM Trap: OP_DELEGATE cannot delegate R3 autonomously.")
+                for ev in arg["evidence_names"]:
+                    if ev not in banks.e_bank_claims:
+                        raise DclVmTrap(f"VM Trap: OP_DELEGATE evidence '{ev}' not in E_BANK.")
+                banks.g_bank_delegations[arg["name"]] = dict(arg)
+
+            elif op == DclOpcode.OP_DISPUTE:
+                ca = banks.e_bank_claims.get(arg["claim_a"])
+                cb = banks.e_bank_claims.get(arg["claim_b"])
+                if ca is None or cb is None:
+                    raise DclVmTrap("VM Trap: OP_DISPUTE requires two Claims in E_BANK.")
+                self.evidence.mark_contradiction(
+                    ca.claim_id,
+                    cb.claim_id,
+                    initiated_by=self.VM_ACTOR_ID,
+                    policy_version=self.policy_version,
+                )
+                banks.e_bank_disputes[arg["name"]] = {
+                    "claim_a": ca.claim_id,
+                    "claim_b": cb.claim_id,
+                    "reason": arg["reason"],
+                }
+
+            elif op == DclOpcode.OP_RECALL:
+                recalled = self.memory.retrieve(
+                    requester_scope=arg["scope"],
+                    memory_class=MemoryClass(arg["memory_class"]),
+                )
+                banks.m_bank_recalls[arg["name"]] = [r.memory_id for r in recalled]
 
             elif op == DclOpcode.OP_HALT:
                 halted = True

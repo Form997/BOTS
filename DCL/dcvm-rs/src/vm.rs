@@ -17,7 +17,11 @@ pub struct VmBankSummary {
     pub g_bank_imports: usize,
     pub g_bank_routes: usize,
     pub g_bank_guards: usize,
+    pub g_bank_agents: usize,
+    pub g_bank_delegations: usize,
+    pub e_bank_disputes: usize,
     pub m_bank_memories: usize,
+    pub m_bank_recalls: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -62,6 +66,20 @@ pub fn verify_and_run_dcb(blob: &[u8]) -> Result<NativeVmReport, String> {
                 }
                 summary.g_bank_guards += 1;
             }
+            DclOpcode::OpRegAgt => summary.g_bank_agents += 1,
+            DclOpcode::OpDelegate => {
+                if summary.g_bank_agents == 0 || summary.e_bank_claims == 0 {
+                    return Err("DCVM-RS Trap: OP_DELEGATE requires Agent in G_BANK and Claim in E_BANK.".into());
+                }
+                summary.g_bank_delegations += 1;
+            }
+            DclOpcode::OpDispute => {
+                if summary.e_bank_claims < 2 {
+                    return Err("DCVM-RS Trap: OP_DISPUTE requires at least 2 Claims in E_BANK.".into());
+                }
+                summary.e_bank_disputes += 1;
+            }
+            DclOpcode::OpRecall => summary.m_bank_recalls += 1,
             DclOpcode::OpHalt => {
                 halted = true;
                 break;

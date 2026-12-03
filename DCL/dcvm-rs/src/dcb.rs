@@ -21,6 +21,10 @@ pub enum DclOpcode {
     OpUseMod = 0x1B,
     OpRoute = 0x1C,
     OpGuard = 0x1D,
+    OpRegAgt = 0x1E,
+    OpDelegate = 0x1F,
+    OpDispute = 0x20,
+    OpRecall = 0x21,
     OpHalt = 0xFF,
 }
 
@@ -41,6 +45,10 @@ impl DclOpcode {
             0x1B => Ok(Self::OpUseMod),
             0x1C => Ok(Self::OpRoute),
             0x1D => Ok(Self::OpGuard),
+            0x1E => Ok(Self::OpRegAgt),
+            0x1F => Ok(Self::OpDelegate),
+            0x20 => Ok(Self::OpDispute),
+            0x21 => Ok(Self::OpRecall),
             0xFF => Ok(Self::OpHalt),
             other => Err(format!("Unknown DCL opcode: 0x{:02X}", other)),
         }
@@ -62,6 +70,10 @@ impl DclOpcode {
             Self::OpUseMod => "OP_USE_MOD",
             Self::OpRoute => "OP_ROUTE",
             Self::OpGuard => "OP_GUARD",
+            Self::OpRegAgt => "OP_REG_AGT",
+            Self::OpDelegate => "OP_DELEGATE",
+            Self::OpDispute => "OP_DISPUTE",
+            Self::OpRecall => "OP_RECALL",
             Self::OpHalt => "OP_HALT",
         }
     }

@@ -7,12 +7,16 @@ from typing import Dict, List, Optional, Tuple
 from .ast_nodes import (
     AbstainStmt,
     AffectDecl,
+    AgentDecl,
     ClaimDecl,
     CommandStmt,
+    DelegateStmt,
+    DisputeStmt,
     GuardStmt,
     MemoryDecl,
     NodeDecl,
     ProposeStmt,
+    RecallStmt,
     ReflexDecl,
     RouteStmt,
     SandboxDecl,
@@ -105,6 +109,10 @@ class Parser:
             "use": self._parse_use,
             "route": self._parse_route,
             "guard": self._parse_guard,
+            "agent": self._parse_agent,
+            "delegate": self._parse_delegate,
+            "dispute": self._parse_dispute,
+            "recall": self._parse_recall,
         }
         handler = dispatch.get(tok.value)
         if handler is None:
@@ -390,6 +398,81 @@ class Parser:
             claim_name=claim_name,
             expected_state=expected_state,
             action_name=action_name,
+            line=kw.line,
+        )
+
+    def _parse_agent(self) -> AgentDecl:
+        kw = self._expect(TokenKind.IDENT, "agent")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "role")
+        role = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "cap")
+        capabilities = self._parse_string_list()
+        self._expect(TokenKind.IDENT, "budget")
+        budget = float(self._expect(TokenKind.NUMBER).value)
+        self._expect(TokenKind.IDENT, "sandbox")
+        sandbox = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return AgentDecl(
+            name=name,
+            role=role,
+            capabilities=capabilities,
+            budget=budget,
+            sandbox=sandbox,
+            line=kw.line,
+        )
+
+    def _parse_delegate(self) -> DelegateStmt:
+        kw = self._expect(TokenKind.IDENT, "delegate")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "to")
+        agent_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "task")
+        task = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "evidence")
+        evidence_names = self._parse_ident_list()
+        self._expect(TokenKind.IDENT, "risk")
+        risk_class = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return DelegateStmt(
+            name=name,
+            agent_name=agent_name,
+            task=task,
+            evidence_names=evidence_names,
+            risk_class=risk_class,
+            line=kw.line,
+        )
+
+    def _parse_dispute(self) -> DisputeStmt:
+        kw = self._expect(TokenKind.IDENT, "dispute")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "between")
+        pair = self._parse_ident_list()
+        if len(pair) != 2:
+            raise DclParseError("dispute between [...] requires exactly 2 claim identifiers.", kw)
+        self._expect(TokenKind.IDENT, "reason")
+        reason = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.SEMICOLON)
+        return DisputeStmt(
+            name=name,
+            claim_a=pair[0],
+            claim_b=pair[1],
+            reason=reason,
+            line=kw.line,
+        )
+
+    def _parse_recall(self) -> RecallStmt:
+        kw = self._expect(TokenKind.IDENT, "recall")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "from")
+        scope = self._expect(TokenKind.STRING).value
+        self._expect(TokenKind.IDENT, "class")
+        memory_class = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return RecallStmt(
+            name=name,
+            scope=scope,
+            memory_class=memory_class,
             line=kw.line,
         )
 

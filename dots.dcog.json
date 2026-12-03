@@ -1,9 +1,9 @@
 {
   "project": "HAI DAT DOTS",
   "repository": "Form997/BOTS",
-  "dcl_version": "0.3.0",
-  "bytecode_format": "DCLB/0.3",
-  "vm": "DCVM/0.3",
+  "dcl_version": "2.0.0",
+  "bytecode_format": "DCLB/2.0",
+  "vm": "DCVM/2.0",
   "modules": [
     "AFFECT/salience_prioritizer.dcog",
     "DCL/examples/thermal_guard.dcog",
@@ -22,6 +22,8 @@
     "NEURAL_SYSTEM/multilingual_voice.dcog",
     "NEURAL_SYSTEM/perception_router.dcog",
     "NEURAL_SYSTEM/pns_node_enrollment.dcog",
+    "NEURAL_SYSTEM/v2_avatar_vr_world.dcog",
+    "NEURAL_SYSTEM/v2_multi_agent_council.dcog",
     "NEURAL_SYSTEM/world_model_conflict.dcog",
     "SANDBOX/self_improve_guard.dcog",
     "SECURITY/emergency_stop_protocol.dcog",
