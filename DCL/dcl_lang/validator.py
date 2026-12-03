@@ -10,17 +10,21 @@ from .ast_nodes import (
     AffectDecl,
     ClaimDecl,
     CommandStmt,
+    GuardStmt,
     MemoryDecl,
     NodeDecl,
     ProposeStmt,
     ReflexDecl,
+    RouteStmt,
     SandboxDecl,
     SignalDecl,
     UnitDecl,
+    UseDecl,
     VerifyStmt,
 )
 
 VALID_CLASSIFICATIONS = {"public", "internal", "confidential", "restricted"}
+CLASSIF_RANK = {"public": 0, "internal": 1, "confidential": 2, "restricted": 3}
 VALID_EPISTEMIC = {
     "observed",
     "inferred",
@@ -54,6 +58,7 @@ class DclGovernanceError(ValueError):
 def validate_unit(unit: UnitDecl) -> Dict[str, str]:
     """Validate DCL unit and return symbol table mapping ident -> DCL type."""
     symbols: Dict[str, str] = {}
+    signal_classif: Dict[str, str] = {}
     diagnostics: List[ValidationDiagnostic] = []
 
     def declare(name: str, sym_type: str, line: int) -> None:
@@ -76,6 +81,8 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                         f"Invalid data classification '@{stmt.classification}'.",
                     )
                 )
+            else:
+                signal_classif[stmt.name] = stmt.classification
             declare(stmt.name, "Signal", stmt.line)
 
         elif isinstance(stmt, ClaimDecl):
@@ -334,6 +341,89 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
 
         elif isinstance(stmt, AbstainStmt):
             declare(stmt.name, "Abstain", stmt.line)
+
+        elif isinstance(stmt, UseDecl):
+            declare(stmt.alias, "UnitImport", stmt.line)
+
+        elif isinstance(stmt, RouteStmt):
+            if stmt.classification not in VALID_CLASSIFICATIONS:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-11",
+                        stmt.line,
+                        f"Invalid route classification '@{stmt.classification}'.",
+                    )
+                )
+            if stmt.source_name not in symbols:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Undeclared route source '{stmt.source_name}'.",
+                    )
+                )
+            elif symbols[stmt.source_name] not in {"Signal", "Claim"}:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-11",
+                        stmt.line,
+                        f"Route source '{stmt.source_name}' must be Signal or Claim, got '{symbols[stmt.source_name]}'.",
+                    )
+                )
+            elif stmt.source_name in signal_classif and stmt.classification in CLASSIF_RANK:
+                src_cls = signal_classif[stmt.source_name]
+                if CLASSIF_RANK[stmt.classification] < CLASSIF_RANK[src_cls]:
+                    diagnostics.append(
+                        ValidationDiagnostic(
+                            "DCL-G-11",
+                            stmt.line,
+                            f"Route '{stmt.name}' cannot downgrade classification from '@{src_cls}' to '@{stmt.classification}'.",
+                        )
+                    )
+            declare(stmt.name, "Route", stmt.line)
+
+        elif isinstance(stmt, GuardStmt):
+            if stmt.claim_name not in symbols:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Undeclared guard claim '{stmt.claim_name}'.",
+                    )
+                )
+            elif symbols[stmt.claim_name] != "Claim":
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-12",
+                        stmt.line,
+                        f"Guard condition '{stmt.claim_name}' must be a Claim (never '{symbols[stmt.claim_name]}').",
+                    )
+                )
+            if stmt.expected_state not in VALID_EPISTEMIC:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-12",
+                        stmt.line,
+                        f"Invalid epistemic state '{stmt.expected_state}' in guard.",
+                    )
+                )
+            if stmt.action_name not in symbols:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-02",
+                        stmt.line,
+                        f"Undeclared guard action '{stmt.action_name}'.",
+                    )
+                )
+            elif symbols[stmt.action_name] not in {"Proposal", "Abstain"}:
+                diagnostics.append(
+                    ValidationDiagnostic(
+                        "DCL-G-12",
+                        stmt.line,
+                        f"Guard action '{stmt.action_name}' must be Proposal or Abstain, never '{symbols[stmt.action_name]}'.",
+                    )
+                )
+            declare(stmt.name, "Guard", stmt.line)
 
     if diagnostics:
         raise DclGovernanceError(diagnostics)

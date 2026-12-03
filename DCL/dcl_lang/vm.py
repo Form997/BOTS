@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Tuple
 
 from CORE.dots_foundation import (
     AffectVector,
@@ -56,8 +56,18 @@ class VmRegisterBanks:
     g_bank_reflexes: Dict[str, Dict[str, object]] = field(default_factory=dict)
     g_bank_sandboxes: Dict[str, Dict[str, object]] = field(default_factory=dict)
     g_bank_nodes: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    g_bank_imports: Dict[str, str] = field(default_factory=dict)
+    g_bank_routes: Dict[str, Dict[str, str]] = field(default_factory=dict)
+    g_bank_guards: Dict[str, Dict[str, object]] = field(default_factory=dict)
     e_bank_abstentions: Dict[str, Dict[str, str]] = field(default_factory=dict)
     m_bank_memories: Dict[str, MemoryRecord] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class VmTraceStep:
+    pc: int
+    opcode: str
+    summary: str
 
 
 @dataclass(frozen=True)
@@ -69,12 +79,13 @@ class VmExecutionReport:
     halted_cleanly: bool
     correlation_id: str
     banks: VmRegisterBanks
+    trace: Tuple[VmTraceStep, ...] = field(default_factory=tuple)
 
 
 class DclVirtualMachine:
     """Executes sealed `.dcb` bytecode directly against DOTS Foundation/CNS/Memory services."""
 
-    VM_ACTOR_ID = "hd-dots:vm:dcvm-0.2"
+    VM_ACTOR_ID = "hd-dots:vm:dcvm-0.3"
 
     def __init__(
         self,
@@ -94,14 +105,16 @@ class DclVirtualMachine:
         bytecode: bytes,
         *,
         correlation_id: Optional[str] = None,
+        trace: bool = False,
     ) -> VmExecutionReport:
         decoded = decode_dcb(bytecode)
         corr = correlation_id or generate_canonical_id("workflow")
         banks = VmRegisterBanks()
         executed = 0
         halted = False
+        trace_steps: List[VmTraceStep] = []
 
-        for op, const_idx in decoded.instructions:
+        for pc, (op, const_idx) in enumerate(decoded.instructions):
             arg = decoded.constants[const_idx]
             executed += 1
 
@@ -262,11 +275,59 @@ class DclVirtualMachine:
                     "reason": arg["reason"],
                 }
 
+            elif op == DclOpcode.OP_USE_MOD:
+                banks.g_bank_imports[arg["alias"]] = arg["unit_name"]
+
+            elif op == DclOpcode.OP_ROUTE:
+                src = arg["source_name"]
+                if src not in banks.e_bank_signals and src not in banks.e_bank_claims:
+                    raise DclVmTrap(f"VM Trap: OP_ROUTE source '{src}' not in E_BANK.")
+                banks.g_bank_routes[arg["name"]] = {
+                    "source": src,
+                    "target_unit": arg["target_unit"],
+                    "classification": arg["classification"],
+                }
+
+            elif op == DclOpcode.OP_GUARD:
+                claim = banks.e_bank_claims.get(arg["claim_name"])
+                if claim is None:
+                    raise DclVmTrap(f"VM Trap: OP_GUARD claim '{arg['claim_name']}' not in E_BANK.")
+                action = arg["action_name"]
+                if action not in banks.g_bank_proposals and action not in banks.e_bank_abstentions:
+                    raise DclVmTrap(
+                        f"VM Trap: OP_GUARD action '{action}' must be a Proposal or Abstain."
+                    )
+                triggered = claim.epistemic_state.value == arg["expected_state"]
+                banks.g_bank_guards[arg["name"]] = {
+                    "claim_name": arg["claim_name"],
+                    "actual_state": claim.epistemic_state.value,
+                    "expected_state": arg["expected_state"],
+                    "action_name": action,
+                    "triggered": triggered,
+                }
+
             elif op == DclOpcode.OP_HALT:
                 halted = True
+                if trace:
+                    trace_steps.append(
+                        VmTraceStep(
+                            pc=pc,
+                            opcode=op.name,
+                            summary=f"HALT E={len(banks.e_bank_claims)} A={len(banks.a_bank_affects)} G={len(banks.g_bank_proposals)+len(banks.g_bank_commands)} M={len(banks.m_bank_memories)}",
+                        )
+                    )
                 break
             else:
                 raise DclBytecodeError(f"Unhandled opcode in DCVM: {op}")
+
+            if trace:
+                trace_steps.append(
+                    VmTraceStep(
+                        pc=pc,
+                        opcode=op.name,
+                        summary=f"E={len(banks.e_bank_claims)} A={len(banks.a_bank_affects)} G={len(banks.g_bank_proposals)+len(banks.g_bank_commands)+len(banks.g_bank_guards)} M={len(banks.m_bank_memories)}",
+                    )
+                )
 
         if self.audit.available:
             self.audit.append(
@@ -290,4 +351,5 @@ class DclVirtualMachine:
             halted_cleanly=halted,
             correlation_id=corr,
             banks=banks,
+            trace=tuple(trace_steps),
         )

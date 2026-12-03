@@ -110,6 +110,31 @@ class AbstainStmt:
     line: int
 
 
+@dataclass(frozen=True)
+class UseDecl:
+    unit_name: str
+    alias: str
+    line: int
+
+
+@dataclass(frozen=True)
+class RouteStmt:
+    name: str
+    source_name: str
+    target_unit: str
+    classification: str
+    line: int
+
+
+@dataclass(frozen=True)
+class GuardStmt:
+    name: str
+    claim_name: str
+    expected_state: str
+    action_name: str
+    line: int
+
+
 Statement = Union[
     SignalDecl,
     ClaimDecl,
@@ -122,6 +147,9 @@ Statement = Union[
     SandboxDecl,
     NodeDecl,
     AbstainStmt,
+    UseDecl,
+    RouteStmt,
+    GuardStmt,
 ]
 
 

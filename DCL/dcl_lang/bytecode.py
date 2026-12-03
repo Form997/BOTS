@@ -22,7 +22,7 @@ from .ir import CognitiveIR
 
 DCB_MAGIC = b"DCLB"
 DCB_VERSION_MAJOR = 0
-DCB_VERSION_MINOR = 2
+DCB_VERSION_MINOR = 3
 
 
 class DclOpcode(IntEnum):
@@ -37,6 +37,9 @@ class DclOpcode(IntEnum):
     OP_NEW_SBX = 0x18
     OP_REG_NOD = 0x19
     OP_ABSTAIN = 0x1A
+    OP_USE_MOD = 0x1B
+    OP_ROUTE = 0x1C
+    OP_GUARD = 0x1D
     OP_HALT = 0xFF
 
 
@@ -52,6 +55,9 @@ _IR_TO_OPCODE: Dict[str, DclOpcode] = {
     "DECLARE_SANDBOX": DclOpcode.OP_NEW_SBX,
     "DECLARE_NODE": DclOpcode.OP_REG_NOD,
     "RECORD_ABSTAIN": DclOpcode.OP_ABSTAIN,
+    "USE_UNIT": DclOpcode.OP_USE_MOD,
+    "ROUTE_SIGNAL": DclOpcode.OP_ROUTE,
+    "EVAL_GUARD": DclOpcode.OP_GUARD,
 }
 
 

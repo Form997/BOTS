@@ -9,14 +9,17 @@ from .ast_nodes import (
     AffectDecl,
     ClaimDecl,
     CommandStmt,
+    GuardStmt,
     MemoryDecl,
     NodeDecl,
     ProposeStmt,
     ReflexDecl,
+    RouteStmt,
     SandboxDecl,
     SignalDecl,
     Statement,
     UnitDecl,
+    UseDecl,
     VerifyStmt,
 )
 from .lexer import Token, TokenKind, tokenize
@@ -99,6 +102,9 @@ class Parser:
             "sandbox": self._parse_sandbox,
             "node": self._parse_node,
             "abstain": self._parse_abstain,
+            "use": self._parse_use,
+            "route": self._parse_route,
+            "guard": self._parse_guard,
         }
         handler = dispatch.get(tok.value)
         if handler is None:
@@ -341,6 +347,49 @@ class Parser:
             name=name,
             missing_evidence=missing_evidence,
             reason=reason,
+            line=kw.line,
+        )
+
+    def _parse_use(self) -> UseDecl:
+        kw = self._expect(TokenKind.IDENT, "use")
+        unit_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "as")
+        alias = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return UseDecl(unit_name=unit_name, alias=alias, line=kw.line)
+
+    def _parse_route(self) -> RouteStmt:
+        kw = self._expect(TokenKind.IDENT, "route")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "from")
+        source_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "to")
+        target_unit = self._expect(TokenKind.STRING).value
+        classification = self._expect(TokenKind.CLASSIF).value
+        self._expect(TokenKind.SEMICOLON)
+        return RouteStmt(
+            name=name,
+            source_name=source_name,
+            target_unit=target_unit,
+            classification=classification,
+            line=kw.line,
+        )
+
+    def _parse_guard(self) -> GuardStmt:
+        kw = self._expect(TokenKind.IDENT, "guard")
+        name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "when")
+        claim_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "is")
+        expected_state = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.IDENT, "then")
+        action_name = self._expect(TokenKind.IDENT).value
+        self._expect(TokenKind.SEMICOLON)
+        return GuardStmt(
+            name=name,
+            claim_name=claim_name,
+            expected_state=expected_state,
+            action_name=action_name,
             line=kw.line,
         )
 

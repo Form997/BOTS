@@ -38,17 +38,20 @@ def cmd_disasm(dcb_path: Path) -> int:
     return 0
 
 
-def cmd_run(dcb_path: Path) -> int:
+def cmd_run(dcb_path: Path, *, trace: bool = False) -> int:
     audit = AuditLog()
     evidence = EvidenceRegistry()
     memory = MemoryStore(manager_ids={"hd-dots:manager:haidat"}, audit_log=audit)
     vm = DclVirtualMachine(evidence=evidence, memory=memory, audit=audit)
-    report = vm.execute_dcb(dcb_path.read_bytes())
+    report = vm.execute_dcb(dcb_path.read_bytes(), trace=trace)
+    if trace:
+        for step in report.trace:
+            print(f"[{step.pc:04d}] {step.opcode:<12} | {step.summary}")
     print(
         f"DCVM halted={report.halted_cleanly} unit={report.unit_name} v{report.unit_version} "
         f"ops={report.instructions_executed} claims={len(report.banks.e_bank_claims)} "
-        f"proposals={len(report.banks.g_bank_proposals)} staged_cmds={len(report.banks.g_bank_commands)} "
-        f"memories={len(report.banks.m_bank_memories)}"
+        f"proposals={len(report.banks.g_bank_proposals)} guards={len(report.banks.g_bank_guards)} "
+        f"staged_cmds={len(report.banks.g_bank_commands)} memories={len(report.banks.m_bank_memories)}"
     )
     return 0
 
@@ -67,13 +70,18 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="Execute a .dcb binary bytecode file on DCVM")
     p_run.add_argument("bytecode", type=Path)
 
+    p_trace = sub.add_parser("trace", help="Step-by-step DCVM register trace debugger")
+    p_trace.add_argument("bytecode", type=Path)
+
     args = parser.parse_args(argv)
     if args.command == "compile":
         return cmd_compile(args.source, args.output)
     if args.command == "disasm":
         return cmd_disasm(args.bytecode)
     if args.command == "run":
-        return cmd_run(args.bytecode)
+        return cmd_run(args.bytecode, trace=False)
+    if args.command == "trace":
+        return cmd_run(args.bytecode, trace=True)
     return 1
 
 

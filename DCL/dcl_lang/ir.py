@@ -12,13 +12,16 @@ from .ast_nodes import (
     AffectDecl,
     ClaimDecl,
     CommandStmt,
+    GuardStmt,
     MemoryDecl,
     NodeDecl,
     ProposeStmt,
     ReflexDecl,
+    RouteStmt,
     SandboxDecl,
     SignalDecl,
     UnitDecl,
+    UseDecl,
     VerifyStmt,
 )
 from .validator import validate_unit
@@ -189,6 +192,40 @@ def lower_to_ir(unit: UnitDecl) -> CognitiveIR:
                         "name": stmt.name,
                         "missing_evidence": stmt.missing_evidence,
                         "reason": stmt.reason,
+                    },
+                )
+            )
+        elif isinstance(stmt, UseDecl):
+            insts.append(
+                IrInstruction(
+                    "USE_UNIT",
+                    {
+                        "unit_name": stmt.unit_name,
+                        "alias": stmt.alias,
+                    },
+                )
+            )
+        elif isinstance(stmt, RouteStmt):
+            insts.append(
+                IrInstruction(
+                    "ROUTE_SIGNAL",
+                    {
+                        "name": stmt.name,
+                        "source_name": stmt.source_name,
+                        "target_unit": stmt.target_unit,
+                        "classification": stmt.classification,
+                    },
+                )
+            )
+        elif isinstance(stmt, GuardStmt):
+            insts.append(
+                IrInstruction(
+                    "EVAL_GUARD",
+                    {
+                        "name": stmt.name,
+                        "claim_name": stmt.claim_name,
+                        "expected_state": stmt.expected_state,
+                        "action_name": stmt.action_name,
                     },
                 )
             )
