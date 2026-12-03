@@ -638,11 +638,19 @@
     const memCountTag = document.getElementById("memCountTag");
     const localFallbackMemories = [];
 
-    // Load user's real reference photo for authentic face rendering in Canvas mode too
-    const avatarPhoto = new Image();
+    // Load studio-grade 3D Cinema character renders (Front & 180° Back Hair views)
+    const modelBase = window.location.protocol === "file:" ? "models/" : "/models/";
+    const heroFrontImg = new Image();
+    const heroBackImg = new Image();
+    let heroFrontReady = false;
+    let heroBackReady = false;
+    heroFrontImg.onload = () => { heroFrontReady = true; };
+    heroBackImg.onload = () => { heroBackReady = true; };
+    heroFrontImg.src = modelBase + "hero_front.jpg";
+    heroBackImg.src = modelBase + "hero_back.jpg";
+
+    const avatarPhoto = heroFrontImg;
     let avatarPhotoReady = false;
-    avatarPhoto.onload = () => { avatarPhotoReady = true; };
-    avatarPhoto.src = window.location.protocol === "file:" ? "models/avatar_photo.jpg" : "/models/avatar_photo.jpg";
 
     function logEvent(msg) {
       const ts = new Date().toISOString().slice(11, 19);
@@ -851,6 +859,66 @@
       ctx.beginPath();
       ctx.rect(vx, 0, vw, vh);
       ctx.clip();
+
+      // STUDIO-GRADE 3D CINEMA CHARACTER MODE (hero_front.jpg + hero_back.jpg with 3D parallax & 360° back-hair crossfade)
+      if (heroFrontReady) {
+        const cosY = Math.cos(state.yaw);
+        const sinY = Math.sin(state.yaw);
+        const backMix = Math.max(0, Math.min(1, (0.18 - cosY) / 0.36));
+        const breatheZoom = state.estop ? 1.0 : 1.035 + Math.sin(state.t * (1.3 + state.arousal * 0.8)) * 0.008;
+        const speakPulse = state.speaking ? Math.abs(Math.sin(state.t * 10)) * 0.006 : 0;
+        const zoom = breatheZoom + speakPulse;
+        const panX = -sinY * vw * 0.038 - (eyeOffsetX || 0) * 0.65;
+        const panY = -state.pitch * vh * 0.06 + (state.nodTimer > 0 ? Math.sin(state.nodTimer * 12) * 5 : 0);
+
+        function drawCover(img, alpha) {
+          if (!img || !img.naturalWidth || alpha <= 0.01) return;
+          const imgRatio = img.naturalWidth / img.naturalHeight;
+          const boxRatio = vw / vh;
+          let dw, dh;
+          if (boxRatio > imgRatio) {
+            dw = vw * zoom;
+            dh = (vw / imgRatio) * zoom;
+          } else {
+            dh = vh * zoom;
+            dw = (vh * imgRatio) * zoom;
+          }
+          const dx = vx + (vw - dw) * 0.5 + panX;
+          const dy = (vh - dh) * 0.5 + panY;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.restore();
+        }
+
+        drawCover(heroFrontImg, 1 - backMix);
+        if (heroBackReady && backMix > 0.01) {
+          drawCover(heroBackImg, backMix);
+        }
+
+        // Warm cinematic floating sunlit dust motes + subtle vignette
+        ctx.fillStyle = "rgba(255, 232, 185, 0.36)";
+        for (let i = 0; i < 16; i++) {
+          const mx = vx + ((Math.sin(i * 11.3 + state.t * 0.18) * 0.5 + 0.5) * vw);
+          const my = ((Math.cos(i * 7.7) * 0.5 + 0.5 - state.t * (0.008 + (i % 4) * 0.003)) % 1 + 1) % 1 * vh;
+          ctx.beginPath();
+          ctx.arc(mx, my, 1.2 + (i % 3) * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (state.speaking) {
+          const glow = ctx.createRadialGradient(vx + vw * 0.5, vh * 0.45, vw * 0.08, vx + vw * 0.5, vh * 0.45, vw * 0.55);
+          glow.addColorStop(0, "rgba(236, 198, 122, 0.06)");
+          glow.addColorStop(1, "rgba(167, 116, 255, 0.09)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(vx, 0, vw, vh);
+        }
+        if (state.estop) {
+          ctx.fillStyle = "rgba(255, 40, 75, 0.22)";
+          ctx.fillRect(vx, 0, vw, vh);
+        }
+        ctx.restore();
+        return;
+      }
 
       drawMekongScenery(vx, vw, vh);
 
@@ -1974,9 +2042,6 @@
               btn.onclick = () => loadGlbFromUrl(`/models/${encodeURIComponent(name)}`, name);
               localModelsBox.appendChild(btn);
             });
-            // Auto-load the first available local 3D model into WebGL immediately on startup
-            const firstModel = d.models[0];
-            loadGlbFromUrl(`/models/${encodeURIComponent(firstModel)}`, firstModel);
           }
         })
         .catch(() => {});
