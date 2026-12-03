@@ -2,7 +2,7 @@
 
 - **Repository:** `Form997/BOTS`
 - **Profile:** Development / Local-First Edge Baseline
-- **Approval State:** **PENDING HUMAN MANAGER SIGN-OFF (HAI ĐẤT)**
+- **Approval State:** **APPROVED BY HUMAN MANAGER (HAI ĐẤT) — Development / Local-First Edge Baseline**
 - **Rollback Reference:** Prior baseline tag/commit `9cb1eaa` (specifications only) or any intermediate stage commit (`6666fbd`, `34e6fe6`, `3618b84`, `655f721`, `04d5f47`, `f0493a1`, `1406695`, `b97459a`, `cbb5b7a`).
 
 ---
@@ -34,6 +34,7 @@ python -m unittest discover -s TESTS -v
 | Field | Value |
 |---|---|
 | Reviewer / Authority | HAI ĐẤT (Human Manager) |
-| Decision | `PENDING` (`APPROVE` / `REJECT` / `DEFER`) |
-| Date | TBD |
-| Notes | — |
+| Decision | `APPROVED` (Development / Local-First Edge Baseline) |
+| Date | `2026-12-03T11:43:23+07:00` |
+| Approval Reference | `hd-dots:approval:MGR-RC-010-APPROVED-2026-12-03` |
+| Notes | Approved for Development & Local-First Edge baseline (`v0.1.0-rc1`). Production deployment remains gated on `ODR-001/004/005/006/007`. |

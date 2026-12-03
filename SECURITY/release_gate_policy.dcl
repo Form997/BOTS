@@ -40,7 +40,7 @@ unit release_gate_policy v0.3.0 {
         cap "release.tag.publish"
         on "hd-dots:release:0.1.0-rc1"
         risk R3
-        approval "hd-dots:approval:MGR-RC-010-PENDING";
+        approval "hd-dots:approval:MGR-RC-010-APPROVED-2026-12-03";
 
     memory rc_audit_entry
         class episodic
