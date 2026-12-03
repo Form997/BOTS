@@ -1,0 +1,65 @@
+# HAI DAT DOTS — GOVERNANCE & SECURITY 0.2 (Pure DCL 3.0 / .dcog)
+# Enforces Manager MFA, Node PKI & CRL, Artifact Signing, and MFA-Gated R3 Approval Board.
+
+unit governance_security_0_2 v0.2.0 {
+    use emergency_stop_protocol as estop;
+    use release_gate_policy as rel_gate;
+
+    signal mfa_challenge   : security  from "hd-dots:service:totp-mfa"      @confidential;
+    signal pki_cert_status : security  from "hd-dots:service:internal-pki"  @confidential;
+    signal artifact_digest : telemetry from "hd-dots:service:artifact-sign" @internal;
+
+    node compromised_edge_cert
+        class "pns_cert_subject"
+        declare ["pns.mtls.connect"]
+        grant []
+        trust quarantined;
+
+    route mfa_to_audit from mfa_challenge to "hd-dots:unit:release-gate-policy" @confidential;
+
+    claim mfa_verified_obs := "Human Manager TOTP MFA challenge verified without replay"
+        state observed
+        from [mfa_challenge]
+        conf 1.0;
+
+    claim security_0_2_ready := "MFA, Node PKI/CRL, artifact signing, and approval binding gates verified"
+        state inferred
+        from [mfa_verified_obs, pki_cert_status, artifact_digest]
+        conf uncalibrated;
+
+    verify security_0_2_ready via "gov_sec_0_2_posture_check" using [mfa_challenge, pki_cert_status, artifact_digest];
+
+    reflect security_vigilance
+        on security_0_2_ready
+        affect (V=0.58, R=0.44, I=0.95, N=0.30, S=0.90)
+        summary "MFA, PKI revocation, and artifact signing enforce least privilege and fail-closed security.";
+
+    propose enforce_mfa_approval_board
+        outcome "Require Manager TOTP MFA and immutable payload binding for all R3 approvals"
+        when "MFA, PKI CRL, and artifact signatures pass verification"
+        risk R2
+        evidence [security_0_2_ready];
+
+    plan security_0_2_dag
+        goal enforce_mfa_approval_board
+        steps [
+            "verify_manager_totp_mfa",
+            "verify_node_pki_and_crl",
+            "verify_signed_dcogm_artifact"
+        ]
+        rollback "deny_all_r3_approvals_fail_closed"
+        risk R2;
+
+    revoke revoke_compromised_cert
+        target compromised_edge_cert
+        reason "Revoked compromised edge certificate into PKI CRL (GOVERNANCE_SECURITY_SPEC_0.2)"
+        authority "hd-dots:manager:haidat";
+
+    guard on_sec_0_2_ready when security_0_2_ready is verified then enforce_mfa_approval_board;
+
+    memory security_0_2_ledger
+        class procedural
+        scope "scope:security"
+        important true
+        := "GOVERNANCE & SECURITY 0.2 active: RFC 6238 TOTP MFA, PKI/CRL, artifact signing, and approval binding.";
+}

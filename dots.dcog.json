@@ -34,6 +34,7 @@
     "NEURAL_SYSTEM/world_model_conflict.dcog",
     "SANDBOX/self_improve_guard.dcog",
     "SECURITY/emergency_stop_protocol.dcog",
+    "SECURITY/governance_security_0_2.dcog",
     "SECURITY/reflex_thermal_cutoff.dcog",
     "SECURITY/release_gate_policy.dcog"
   ]

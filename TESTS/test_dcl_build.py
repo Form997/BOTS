@@ -15,7 +15,7 @@ class TestDclMonorepoBuild(unittest.TestCase):
             m1 = build_workspace(out_dir=Path(tmp1) / "dcb", verify_on_vm=True)
             m2 = build_workspace(out_dir=Path(tmp2) / "dcb", verify_on_vm=True)
 
-            self.assertEqual(m1["module_count"], 31)
+            self.assertEqual(m1["module_count"], 32)
             self.assertEqual(m1, m2)
             for art in m1["artifacts"]:
                 self.assertTrue(art["vm_verified"], f"Failed VM verify: {art['source']}")
