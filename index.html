@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sun • HAI ĐẤT DOTS</title>
+<meta name="description" content="Không gian quan sát và thử nghiệm Sun 0.3, hệ thống DCL-Life, Mission và DCVM.">
+<link rel="stylesheet" href="INTERFACE/sun_dashboard/style.css">
+<script src="INTERFACE/sun_dashboard/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung</a>
+<div class="layout">
+<aside class="rail"><a href="./" class="brand"><span class="brand-mark" aria-hidden="true">☀</span><span>HAI ĐẤT<span class="brand-sub">DOTS / SUN</span></span></a>
+<div class="rail-caption">KHÔNG GIAN NGHIÊN CỨU</div>
+<nav aria-label="Mục điều khiển">
+<a href="#overview" class="nav-current">◉ <span>Tổng quan</span></a>
+<a href="#life">▤ <span>Vòng đời</span></a>
+<a href="#mission">◎ <span>Nhiệm vụ</span></a>
+<a href="#memory">▦ <span>Ký ức & bằng chứng</span></a>
+<a href="#events">≡ <span>Nhật ký</span></a>
+<a href="#governance">◇ <span>Quyền quản lý</span></a>
+</nav>
+<div class="rail-bottom"><span class="badge">DCL 3.0</span><span class="badge">SUN 0.3</span><a href="https://github.com/Form997/BOTS">Mã nguồn GitHub ↗</a></div></aside>
+<main id="main"><header class="top"><span class="eyebrow">TRUNG TÂM / SUN 0.3</span><a href="https://github.com/Form997/BOTS/blob/main/README.md" class="text-link">Tài liệu dự án ↗</a></header>
+<section id="overview" class="hero"><div><p class="eyebrow accent">HỆ THỰC THI DCL · THỬ NGHIỆM</p><h1>Quan sát <span>Sun.</span></h1><p>Vòng đời, nhiệm vụ và ký ức có thể kiểm chứng, trong một không gian nghiên cứu số.</p></div><div class="mode"><span class="dot"></span><strong id="mode">Bản tái hiện công khai</strong><small id="mode-detail">Dữ liệu tổng hợp từ VM; không phải tín hiệu ngoài đời.</small></div></section>
+<section class="panel control" aria-labelledby="control-title"><div class="panel-head"><div><p class="eyebrow">01 / ĐIỀU KHIỂN</p><h2 id="control-title">Phiên thử nghiệm</h2></div><span class="badge" id="trace-status">Chờ tải</span></div>
+<div class="control-row"><label class="scenario-label">Kịch bản<select id="scenario" disabled><option value="recovery">Phục hồi và hoàn thành nhiệm vụ</option><option value="unknown">Thiếu dữ liệu cảm nhận</option><option value="stop">Manager dừng vòng đời</option></select></label><button id="run" hidden type="button">Chạy lại VM cục bộ</button><div class="btn-group"><button id="reset" disabled type="button">Đầu</button><button id="prev" disabled type="button" aria-label="Bước trước">− Bước</button><button id="play" class="primary" disabled type="button">▶ Phát lại</button><button id="next" disabled type="button">+ Bước</button><button id="end" disabled type="button">Cuối</button></div></div>
+<div class="timeline"><label for="seek">Khung <strong id="frame">0 / 0</strong></label><input type="range" id="seek" min="0" max="0" value="0" disabled><span id="tick">Tick 0</span></div><p id="notice" class="muted" role="status">Đang tải dữ liệu…</p><noscript>Cần bật JavaScript để xem dữ liệu tái hiện.</noscript></section>
+<section id="life" aria-labelledby="life-title"><div class="section-head"><div><p class="eyebrow">02 / DCL-LIFE</p><h2 id="life-title">Trạng thái vòng đời</h2></div><span class="badge" id="life-status">—</span></div>
+<div class="metrics"><article class="metric"><span>Năng lượng dự trữ</span><strong id="reserve">—</strong><progress id="reserve-bar" value="0" max="100"></progress><small>Đơn vị trừu tượng / 100</small></article><article class="metric"><span>Tài nguyên nước</span><strong id="hydration">—</strong><progress id="hydration-bar" value="0" max="100"></progress><small>Đơn vị trừu tượng / 100</small></article><article class="metric"><span>Mệt mỏi</span><strong id="fatigue">—</strong><progress id="fatigue-bar" value="0" max="100"></progress><small>Trạng thái nội bộ / 100</small></article><article class="metric"><span>Khó chịu</span><strong id="discomfort">—</strong><progress id="discomfort-bar" value="0" max="100"></progress><small>Trạng thái nội bộ / 100</small></article></div>
+<div class="two"><article class="panel chart"><div class="panel-head"><h3>Diễn biến đến khung hiện tại</h3><span class="badge">LỊCH SỬ</span></div><svg id="chart" role="img" aria-label="Biểu đồ dự trữ năng lượng và tài nguyên nước" viewBox="0 0 560 180" preserveAspectRatio="none"></svg><div class="legend"><span><i></i> Năng lượng</span><span><i class="water"></i> Nước</span></div></article><article class="panel"><h3>Cảm nhận môi trường</h3><dl id="senses" class="list"></dl><p class="muted">Giá trị trống là chưa biết, không tự coi là số 0.</p></article></div>
+<article class="panel ledger"><h3>Sổ tài nguyên</h3><div class="two"><div><p class="muted">Năng lượng · tổng <strong id="energy-total">—</strong></p><dl class="list" id="energy-ledger"></dl></div><div><p class="muted">Nước · tổng <strong id="water-total">—</strong></p><dl class="list" id="water-ledger"></dl></div></div></article>
+</section>
+<section id="mission" class="panel" aria-labelledby="mission-title"><div class="panel-head"><div><p class="eyebrow">03 / DCL-MISSION</p><h2 id="mission-title">Nhiệm vụ RecoverySurvey</h2></div><span class="badge" id="task-phase">—</span></div><p id="task-reason" class="muted">—</p><div class="mission-progress"><strong id="task-count">0 / 2</strong><progress id="task-progress" max="2" value="0"></progress><span id="task-budget">—</span></div><div id="steps" class="steps"></div><p class="muted">Kế hoạch: ghi một quan sát ban đầu và một quan sát khi hồi phục. Chỉ đạt nếu giá trị ban đầu &gt; 70 và sau hồi phục ≤ 70.</p></section>
+<section id="memory" class="panel" aria-labelledby="memory-title"><div class="panel-head"><div><p class="eyebrow">04 / DCVM & SQLITE</p><h2 id="memory-title">Ký ức và bằng chứng</h2></div><span class="badge" id="memory-count">0 mục</span></div><p class="muted">Quan sát giữ trạng thái observed. Chỉ tính khớp của replay được verified; không xác minh sự thật ngoài đời. Các ký ức dưới đây là bản chiếu từ kho thử nghiệm sau khi replay, lọc theo khung đang xem.</p><div id="memories" class="memory-grid"></div></section>
+<section id="events" class="panel" aria-labelledby="events-title"><div class="panel-head"><div><p class="eyebrow">05 / LỊCH SỬ</p><h2 id="events-title">Nhật ký thực thi</h2></div><span id="event-count" class="badge">0 sự kiện</span></div><div class="table-wrap"><table><thead><tr><th scope="col">Tick</th><th scope="col">Nguồn</th><th scope="col">Sự kiện</th></tr></thead><tbody id="event-rows"></tbody></table></div></section>
+<section id="governance" class="panel" aria-labelledby="governance-title"><p class="eyebrow">06 / QUẢN TRỊ</p><h2 id="governance-title">Ranh giới quyền và nguồn gốc</h2><div class="two"><div><h3>Phạm vi</h3><dl class="list" id="authority"></dl><p class="muted">Dừng phát lại không phải dừng một thực thể trực tuyến. Kịch bản Manager dừng là một lệnh dừng thử nghiệm kết hợp trong VM; không phải xác thực Manager thật.</p></div><div><h3>Kiểm toán</h3><p id="verified">Chờ dữ liệu.</p><p class="muted">Trace SHA-256</p><code id="hash">—</code><p class="muted">Hash không phải chữ ký định danh. Không kết nối thiết bị, agent thật, API hay thông tin riêng tư.</p></div></div></section>
+<footer>HAI ĐẤT DOTS · Sun 0.3 · Nghiên cứu Local-First <a href="https://github.com/Form997/BOTS">Mã nguồn ↗</a></footer>
+</main></div></body></html>

@@ -4,7 +4,7 @@
 
 ![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.3](https://img.shields.io/badge/Sun-0.3%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
 
-[Chạy Sun](#chạy-sun) · [Công nghệ](#công-nghệ) · [Bản đồ mã nguồn](#bản-đồ-mã-nguồn) · [Lộ trình](#lộ-trình) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
+[Trang web Sun](https://form997.github.io/BOTS/) · [Chạy Sun](#chạy-sun) · [Công nghệ](#công-nghệ) · [Bản đồ mã nguồn](#bản-đồ-mã-nguồn) · [Lộ trình](#lộ-trình) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
 
 > **Chủ dự án:** HAI ĐẤT | **Trạng thái:** nghiên cứu Local-First. Sun là thực thể mô phỏng có quy luật thực thi được, chưa phải sinh vật, ý thức hay hệ thống được chứng minh vượt Agent. Không dùng 3D, video hoặc kết nối agent thật trong Sun.
 
@@ -19,17 +19,31 @@
 
 ## Chạy Sun
 
-**Người mới:** cần Git và Python 3.11 trở lên, không cần GPU hoặc thư viện Python bên ngoài cho hai toolchain Sun. Mốc thử nghiệm Sun 0.3 được phát triển trên [nhánh riêng](https://github.com/Form997/BOTS/tree/feat/sun-cognition-0.3); lấy đúng nhánh để thử:
+**Người mới:** [mở trang Sun](https://form997.github.io/BOTS/) để xem ba kịch bản tổng hợp đã chạy bằng VM. GitHub Pages chỉ phát lại kết quả; không vận hành Sun trực tuyến. Để chạy VM trên máy riêng cần Git và Python 3.11+, không cần GPU:
 
 ```bash
-git clone --branch feat/sun-cognition-0.3 https://github.com/Form997/BOTS.git
+git clone https://github.com/Form997/BOTS.git
 cd BOTS
+python -m INTERFACE.sun_dashboard
+```
+
+Mở `http://127.0.0.1:8765/`, chọn kịch bản rồi bấm **Chạy lại VM cục bộ**. Xem [hướng dẫn giao diện](INTERFACE/sun_dashboard/README.md).
+
+**DCL-Life 0.1 — chạy vòng đời:**
+
+```bash
 python -m DCL.life compile DCL/life/examples/sun.dclife -o sun.dcll
 python -m DCL.life run sun.dcll DCL/life/examples/day.json -o sun-trace.json
 python -m DCL.life replay sun.dcll sun-trace.json
 ```
 
 Kết quả: Sun chạy 50 bước mô phỏng, lưu trạng thái và sự kiện trong `sun-trace.json`. Xem [hướng dẫn giao nhiệm vụ, kiểm chứng và tiếp tục](DCL/life/README.md) để chạy DCL-Mission.
+
+**Kiểm chứng Sun 0.3 bằng một lệnh:**
+
+```bash
+python -m unittest -v TESTS.test_sun_cognition.SunCognitionTests.test_real_vm_verified_replay_only_and_durable_observations
+```
 
 **Kỹ thuật viên:** từ thư mục gốc, kiểm tra đầy đủ hệ thống:
 
@@ -40,7 +54,7 @@ python SECURITY/release_gate.py
 cargo test --manifest-path DCL/dcvm-rs/Cargo.toml
 ```
 
-Lệnh `cargo` cần Rust; không bắt buộc khi chỉ dùng Sun. [Kết quả CI](https://github.com/Form997/BOTS/actions): 34 mô-đun DCL, 152 bài kiểm thử Python đạt trên máy thử. DCL-Life 19, DCL-Mission 20, nhận thức Sun 20 kiểm thử. Kiểm thử không đồng nghĩa với phê duyệt phát hành.
+Lệnh `cargo` cần Rust; không bắt buộc khi chỉ dùng Sun. [Kết quả CI](https://github.com/Form997/BOTS/actions): 34 mô-đun DCL, 152 bài kiểm thử Python ở mốc Sun 0.3; giao diện bổ sung kiểm tra dữ liệu và HTTP. DCL-Life 19, DCL-Mission 20, nhận thức Sun 20 kiểm thử. Kiểm thử không đồng nghĩa với phê duyệt phát hành.
 
 ## Công nghệ
 
@@ -68,9 +82,9 @@ Các lớp trên là bản đồ kiến trúc, không phải tuyên bố mọi t
 
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
-| 0.1 | Ngôn ngữ sự sống số, compiler, VM và Sun | 🟢 TESTED · [PR #5](https://github.com/Form997/BOTS/pull/5) |
-| 0.2 | Điều kiện sống, hợp đồng nhiệm vụ, kiểm chứng, replay | 🟢 TESTED · [PR #6](https://github.com/Form997/BOTS/pull/6) |
-| 0.3 | [DCVM, bằng chứng replay và ký ức có định danh](ARCHITECTURE/SUN_COGNITION_SPEC_0.3.md) | 🟢 TESTED (local) |
+| 0.1 | Ngôn ngữ sự sống số, compiler, VM và Sun | 🟢 MERGED · [PR #5](https://github.com/Form997/BOTS/pull/5) |
+| 0.2 | Điều kiện sống, hợp đồng nhiệm vụ, kiểm chứng, replay | 🟢 MERGED · [PR #6](https://github.com/Form997/BOTS/pull/6) |
+| 0.3 | [DCVM, bằng chứng replay và ký ức có định danh](ARCHITECTURE/SUN_COGNITION_SPEC_0.3.md) | 🟢 MERGED · [PR #7](https://github.com/Form997/BOTS/pull/7) |
 | 0.4 | Môi trường xã hội mô phỏng và quyền nhiệm vụ | 🟡 PLANNED |
 
 Đề xuất → Manager duyệt → sandbox → kiểm thử → đánh giá độc lập → duyệt phát hành. Không tự gộp và không tự nâng quyền. Quan sát, suy luận, giả thuyết và kiến thức đã kiểm chứng phải tách biệt; affect không phải bằng chứng. Manager giữ quyền sửa, thu hồi, khôi phục và dừng. Không truy cập cảm biến/thiết bị thật mặc định. Production vẫn bị chặn bởi ODR-001/004/005/006/007.
