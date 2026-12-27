@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from DCL.dcl_build import build_workspace
@@ -15,7 +16,7 @@ class TestDclMonorepoBuild(unittest.TestCase):
             m1 = build_workspace(out_dir=Path(tmp1) / "dcb", verify_on_vm=True)
             m2 = build_workspace(out_dir=Path(tmp2) / "dcb", verify_on_vm=True)
 
-            self.assertEqual(m1["module_count"], 33)
+            self.assertEqual(m1["module_count"], len(json.loads((Path(__file__).resolve().parents[1] / "dots.dcog.json").read_text(encoding="utf-8"))["modules"]))
             self.assertEqual(m1, m2)
             for art in m1["artifacts"]:
                 self.assertTrue(art["vm_verified"], f"Failed VM verify: {art['source']}")
