@@ -108,7 +108,8 @@ class TestDclSixPillars(unittest.TestCase):
         self.assertGreater(perf["peak_heap_kib_max"], 0.0)
         # Reproducible manifest & report exist with zero external dependencies.
         cfg = json.loads((REPO_ROOT / "dots.dcog.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(cfg["modules"]), 33)
+        self.assertEqual(len(cfg["modules"]), len(set(cfg["modules"])))
+        self.assertIn("NEURAL_SYSTEM/embodied_human_foundation.dcog", cfg["modules"])
         self.assertTrue((REPO_ROOT / "build" / "dcl_benchmark_report.json").is_file())
 
 

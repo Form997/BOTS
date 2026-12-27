@@ -58,7 +58,7 @@ class TestAvatarLiveBridge(unittest.TestCase):
                 # 2. Live DCVM state reports all 26 .dcog units + valid SQLite audit chain
                 st = get_json("/api/state")
                 self.assertEqual(st["mode"], "DCVM_2.0_LIVE")
-                self.assertEqual(st["unit_count"], 33)
+                self.assertEqual(st["unit_count"], len(json.loads((Path(__file__).resolve().parents[1] / "dots.dcog.json").read_text(encoding="utf-8"))["modules"]))
                 self.assertTrue(st["audit_integrity"])
                 self.assertGreaterEqual(len(st["proposals"]), 10)
                 self.assertGreaterEqual(len(st["commands"]), 5)

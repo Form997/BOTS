@@ -151,6 +151,21 @@ def create_bridge_server(
                     assert runtime.chat_engine is not None
                     self._send_json({"ok": True, "memories": runtime.chat_engine.list_dialogue_memories()})
                 return
+            if self.path in {"/api/body/policy", "/api/body/demo"}:
+                # Only deterministic display-only fixtures. No user/device
+                # telemetry, no sensors, no live physiological measurements.
+                from dataclasses import asdict
+                from INTERFACE.embodiment_simulator import demo_frames, load_dcl_limits
+                if self.path == "/api/body/policy":
+                    limits, digest = load_dcl_limits()
+                    self._send_json({"ok": True, "authority": "display_only",
+                                     "calibration": "engineering_simulation_not_biology",
+                                     "policy_digest": digest, "limits": limits})
+                else:
+                    frames = demo_frames()
+                    self._send_json({"ok": True, "origin": "simulated",
+                                     "frames": [asdict(frame) for frame in frames]})
+                return
             if self.path == "/api/models":
                 MODELS_DIR.mkdir(parents=True, exist_ok=True)
                 files = sorted(

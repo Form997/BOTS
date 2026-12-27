@@ -1,0 +1,48 @@
+# HAI ĐẤT DOTS — virtual body, not biological life or a clinical model.
+# DCL owns the display-only authority and engineering motion limits.
+# Numeric angular limits are chosen for this rig; they are NOT human reference ranges.
+unit embodied_human_foundation v3.0.0 {
+    use avatar_embodiment as body_adapter;
+    use emergency_stop_protocol as stop_gate;
+    use perception_router as perception;
+
+    signal synthetic_scene : telemetry from "hd-dots:sim:virtual-environment" @internal;
+    signal synthetic_body : telemetry from "hd-dots:sim:body-frame" @internal;
+    signal chosen_context : user_input from "hd-dots:interface:operator-context" @internal;
+
+    node virtual_body_renderer
+        class "display_only_virtual_body"
+        declare ["avatar.motion.clamp", "avatar.expression.clamp", "avatar.display.regulate"]
+        grant ["avatar.motion.clamp", "avatar.expression.clamp", "avatar.display.regulate"]
+        trust active;
+
+    # Degrees and degrees per second; deliberately conservative animation constants.
+    reflex head_yaw_limit on "abs(head_yaw_deg)" limit 35.0 cap "avatar.motion.clamp" risk R4;
+    reflex head_pitch_limit on "abs(head_pitch_deg)" limit 20.0 cap "avatar.motion.clamp" risk R4;
+    reflex head_speed_limit on "head_speed_deg_s" limit 90.0 cap "avatar.motion.clamp" risk R4;
+    reflex shoulder_limit on "abs(shoulder_deg)" limit 70.0 cap "avatar.motion.clamp" risk R4;
+    reflex elbow_limit on "elbow_deg" limit 110.0 cap "avatar.motion.clamp" risk R4;
+    reflex limb_speed_limit on "limb_speed_deg_s" limit 120.0 cap "avatar.motion.clamp" risk R4;
+    reflex blink_limit on "blink" limit 1.0 cap "avatar.expression.clamp" risk R4;
+    reflex jaw_limit on "jaw_open" limit 1.0 cap "avatar.expression.clamp" risk R4;
+    reflex breathing_limit on "abs(breathing_scale - 1)" limit 0.012 cap "avatar.display.regulate" risk R4;
+    reflex resource_limit on "synthetic_energy" limit 1.0 cap "avatar.display.regulate" risk R4;
+    reflex frame_step_limit on "simulation_dt_seconds" limit 0.1 cap "avatar.display.regulate" risk R4;
+
+    claim design_scope := "Synthetic virtual body inputs are display parameters, not biometrics, diagnosis, consciousness or physical life."
+        state observed from [synthetic_scene, synthetic_body] conf uncalibrated;
+    claim operator_style := "Domain and communication style are explicitly chosen by the operator, never inferred from identity or appearance."
+        state observed from [chosen_context] conf uncalibrated;
+
+    abstain no_real_biology
+        when "A requested medical measurement, real-world perception, or physiological diagnosis lacks authorized and validated observations"
+        reason "The virtual body is not a patient or a clinician. Synthetic values cannot establish real-world truth.";
+    abstain unapproved_sensor
+        when "Sensor permission missing, revoked, stale, or emergency stop active"
+        reason "Use only explicit synthetic context / text and neutral posture; no camera, microphone or device activation.";
+    propose display_virtual_behavior
+        outcome "Drive bounded visible posture, gaze, gesture and appearance using a simulated frame and user-selected context"
+        when "Renderer remains display-only and the Manager may pause, reduce motion or stop it"
+        risk R1 evidence [design_scope, operator_style];
+    guard on_display_scope when design_scope is observed then display_virtual_behavior;
+}
