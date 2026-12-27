@@ -103,6 +103,7 @@ function render(){
  list('authority',[['Nguồn','Môi trường tổng hợp'],['Phạm vi',d.proposal.scope],['Chấp thuận','Bản ghi thử nghiệm local'],['Ngân sách',d.proposal.tick_budget+' tick / '+d.proposal.work_budget+' bước']]);
  text('verified',d.replay_verified&&d.vault_verified?'VM đã replay khớp; kho thử nghiệm xác minh thành công.':'Không có kết quả xác minh.');
  text('hash',d.trace_sha256);updateControls();
+ document.dispatchEvent(new CustomEvent('sun:frame',{detail:{life:l,task:t,memories,events:f.events,trace_sha256:d.trace_sha256}}));
  text('notice',`Đang xem khung ${ui.index} trên ${d.frames.length-1}. ${l.stopped?'Vòng đời đã dừng trong kịch bản.':'Chỉ hiển thị dữ liệu mô phỏng.'}`);
 }
 async function start(){
@@ -114,7 +115,7 @@ async function start(){
   ui.fixture=data;selectScenario('recovery');
   if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
    try{const res=await fetch('api/status',{cache:'no-store'});if(res.ok&&(await res.json()).mode==='local-sun-vm'){
-    ui.local=true;$('run').hidden=false; text('mode','VM cục bộ · thử nghiệm');text('mode-detail','Có thể chạy lại DCL thật; kết quả vẫn là dữ liệu tổng hợp.');updateControls();
+    ui.local=true;$('run').hidden=false;document.dispatchEvent(new CustomEvent('sun:local')); text('mode','VM cục bộ · thử nghiệm');text('mode-detail','Có thể chạy lại DCL thật; kết quả vẫn là dữ liệu tổng hợp.');updateControls();
    }}catch(_){/* Static localhost is a valid viewer. */}
   }
  }catch(e){text('notice','Không tải được bản tái hiện: '+e.message);badge('trace-status','Lỗi dữ liệu','danger');}

@@ -10,6 +10,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 from INTERFACE.sun_dashboard.__main__ import Handler
 from INTERFACE.sun_dashboard.export import ROOT
+from INTERFACE.sun_mcp.session import SunSession
 
 
 def check_page(page, url, local):
@@ -18,12 +19,23 @@ def check_page(page, url, local):
     page.goto(url)
     expect(page.locator('#trace-status')).to_have_text('Replay & kho nhớ đạt')
     expect(page.locator('#reserve')).to_have_text('60')
+    expect(page.locator('.portrait img')).to_be_visible()
+    page.wait_for_function('document.querySelector(".portrait img").complete && document.querySelector(".portrait img").naturalWidth>0')
     if local:
         expect(page.locator('#mode')).to_contain_text('VM cục bộ')
         expect(page.locator('#run')).to_be_visible()
+        expect(page.locator('#dialogue-mode')).to_contain_text('VM cục bộ')
+        page.locator('[data-intent=hello]').click()
+        expect(page.locator('#talk-log')).to_contain_text('Tui nhận được lời chào')
+        expect(page.locator('#live-state')).to_contain_text('đã nhận 1 khung')
     else:
         expect(page.locator('#mode')).to_have_text('Bản tái hiện công khai')
         expect(page.locator('#run')).to_be_hidden()
+        page.locator('[data-intent=hello]').click()
+        expect(page.locator('#talk-log')).to_contain_text('chưa tạo tín hiệu mới')
+        page.locator('#talk-input').fill('Mặt Trời đang làm gì?')
+        page.locator('#talk-send').click()
+        expect(page.locator('#talk-log')).to_contain_text('khung mô phỏng đã ghi')
     page.locator('#next').click()
     expect(page.locator('#tick')).to_have_text('Tick 1')
     expect(page.locator('#memory-count')).to_have_text('1 mục')
@@ -76,9 +88,10 @@ def main():
         assets = site / 'INTERFACE/sun_dashboard'
         assets.mkdir(parents=True)
         shutil.copy(ROOT / 'index.html', site)
-        for name in ('style.css','app.js','fixture.json'):
+        for name in ('style.css','app.js','fixture.json','meet.js','sun-portrait.webp','voice-sample.mp3'):
             shutil.copy(ROOT / 'INTERFACE/sun_dashboard' / name, assets)
         with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler,directory=tmp)) as public, HTTPServer(('127.0.0.1',0), Handler) as local:
+            local.sun_session=SunSession(True)
             for server in (public,local):
                 Thread(target=server.serve_forever,daemon=True).start()
             try:
@@ -96,6 +109,7 @@ def main():
             finally:
                 public.shutdown()
                 local.shutdown()
+                local.sun_session.close()
     print('Chromium: static prefix, local VM, three scenarios, playback, responsive widths passed.')
 
 

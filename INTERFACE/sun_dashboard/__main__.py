@@ -2,14 +2,21 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import argparse
 import json
+import hashlib
 
 from .export import ROOT, SCENARIOS, run_scenario
+from .dialogue import INTENTS, respond
+from INTERFACE.sun_mcp.session import SunSession
+from DCL.life import LifeError
 
 STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/index.html': ('index.html', 'text/html; charset=utf-8'),
     '/INTERFACE/sun_dashboard/style.css': ('INTERFACE/sun_dashboard/style.css', 'text/css; charset=utf-8'),
     '/INTERFACE/sun_dashboard/app.js': ('INTERFACE/sun_dashboard/app.js', 'text/javascript; charset=utf-8'),
+    '/INTERFACE/sun_dashboard/meet.js': ('INTERFACE/sun_dashboard/meet.js', 'text/javascript; charset=utf-8'),
+    '/INTERFACE/sun_dashboard/voice-sample.mp3': ('INTERFACE/sun_dashboard/voice-sample.mp3', 'audio/mpeg'),
+    '/INTERFACE/sun_dashboard/sun-portrait.webp': ('INTERFACE/sun_dashboard/sun-portrait.webp', 'image/webp'),
     '/INTERFACE/sun_dashboard/fixture.json': ('INTERFACE/sun_dashboard/fixture.json', 'application/json; charset=utf-8'),
 }
 
@@ -22,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(content)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
         self.wfile.write(content)
 
@@ -33,11 +40,24 @@ class Handler(BaseHTTPRequestHandler):
         port = self.server.server_address[1]
         return self.headers.get('Host') in (f'localhost:{port}', f'127.0.0.1:{port}')
 
+    def dialogue_result(self,result):
+        voice=getattr(self.server,'sun_voice',None)
+        token=hashlib.sha256((result['status']['trace_sha256']+result['reply']).encode('utf-8')).hexdigest()
+        self.server.last_reply=(token,result['reply'])
+        result['speech_token']=token
+        result['voice']=voice.label if voice is not None else None
+        return self.send_json(200,result)
+
     def do_GET(self):
         if not self.allowed_host():
             return self.send_json(403, {'error':'Host not allowed'})
         if self.path == '/api/status':
-            return self.send_json(200, {'mode':'local-sun-vm'})
+            return self.send_json(200, {'mode':'local-sun-vm','dialogue':getattr(self.server, 'sun_session', None) is not None})
+        if self.path == '/api/dialogue/status':
+            session=getattr(self.server,'sun_session',None)
+            if session is None:
+                return self.send_json(403, {'error':'Interactive mode not enabled'})
+            return self.dialogue_result(respond(session,'status'))
         if self.path not in STATIC:
             return self.send_json(404, {'error':'Unknown route'})
         name, content_type = STATIC[self.path]
@@ -46,7 +66,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed_host():
             return self.send_json(403, {'error':'Host not allowed'})
-        if self.path != '/api/run':
+        if self.path not in ('/api/run','/api/dialogue','/api/dialogue/speak'):
             return self.send_json(404, {'error':'Unknown route'})
         port = self.server.server_address[1]
         if self.headers.get('Origin') not in (f'http://localhost:{port}', f'http://127.0.0.1:{port}'):
@@ -56,25 +76,65 @@ class Handler(BaseHTTPRequestHandler):
             if not 1 <= length <= 256 or self.headers.get('Content-Type') != 'application/json':
                 raise ValueError('Invalid body')
             raw = json.loads(self.rfile.read(length))
-            if not isinstance(raw, dict) or set(raw) != {'scenario'} or raw['scenario'] not in SCENARIOS:
-                raise ValueError('Unsupported scenario')
+            if not isinstance(raw,dict):
+                raise ValueError('Unsupported request')
+            if self.path=='/api/run':
+                if set(raw)!={'scenario'} or raw['scenario'] not in SCENARIOS:
+                    raise ValueError('Unsupported scenario')
+            elif self.path=='/api/dialogue/speak':
+                if set(raw)!={'speech_token'} or not isinstance(raw['speech_token'],str):
+                    raise ValueError('Invalid speech request')
+            elif not set(raw)<={'intent','expected_trace_sha256'} or raw.get('intent') not in INTENTS:
+                raise ValueError('Unsupported dialogue intent')
         except (ValueError, TypeError, UnicodeError):
             return self.send_json(400, {'error':'Invalid synthetic scenario request'})
         try:
-            return self.send_json(200, run_scenario(raw['scenario']))
+            if self.path=='/api/run':
+                return self.send_json(200, run_scenario(raw['scenario']))
+            session=getattr(self.server,'sun_session',None)
+            if session is None:
+                return self.send_json(403, {'error':'Interactive mode not enabled'})
+            if self.path=='/api/dialogue/speak':
+                voice=getattr(self.server,'sun_voice',None)
+                last=getattr(self.server,'last_reply',None)
+                if voice is None or last is None:
+                    return self.send_json(403, {'error':'Local speech not enabled'})
+                if raw['speech_token']!=last[0]:
+                    return self.send_json(409, {'error':'Stale speech token'})
+                return self.send_bytes(200,voice.render(last[1]),'audio/wav')
+            return self.dialogue_result(respond(session,raw['intent'],raw.get('expected_trace_sha256')))
+        except LifeError as e:
+            return self.send_json(409, {'error':str(e)})
         except Exception:
             return self.send_json(500, {'error':'VM run or verification failed'})
 
 
-def serve(port=8765):
-    with HTTPServer(('127.0.0.1', port), Handler) as server:
-        server.timeout = 3
-        print(f'Sun local dashboard: http://127.0.0.1:{server.server_address[1]}/', flush=True)
-        server.serve_forever()
+def serve(port=8765, interactive=False, voice_model_dir=None, voice_profile=None):
+    if voice_profile and not voice_model_dir:
+        raise ValueError("Voice profile requires a local model directory")
+    if voice_model_dir and not interactive:
+        raise ValueError('Voice requires explicit --interactive mode')
+    voice=None
+    if voice_model_dir:
+        from .voice import LocalVoice
+        voice=LocalVoice(voice_model_dir,voice_profile) if voice_profile else LocalVoice(voice_model_dir)
+    session=SunSession(interactive=True) if interactive else None
+    try:
+        with HTTPServer(('127.0.0.1', port), Handler) as server:
+            server.sun_session=session
+            server.sun_voice=voice
+            server.timeout=3
+            print(f'Sun local dashboard: http://127.0.0.1:{server.server_address[1]}/', flush=True)
+            server.serve_forever()
+    finally:
+        if session is not None: session.close()
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--interactive',action='store_true',help='Explicit local synthetic dialogue session; no external action.')
+    parser.add_argument('--voice-model-dir',help='Optional local ONNX model directory, no network API.')
+    parser.add_argument("--voice-profile",help="Optional local preset profile (synthetic Vietnamese Southern male only).")
     args = parser.parse_args()
-    serve(args.port)
+    serve(args.port,args.interactive,args.voice_model_dir,args.voice_profile)
