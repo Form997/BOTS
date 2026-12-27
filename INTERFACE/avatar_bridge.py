@@ -20,7 +20,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from CORE.manager_console import ManagerGovernanceConsole
-from DCL.dcl_build import build_workspace
+from DCL.dcl_build import build_workspace, load_manifest_artifacts
 from DCL.dcl_lang import pack_mesh_bundle
 from MODEL_GATEWAY.cognitive_chat import CognitiveChatEngine
 
@@ -45,8 +45,8 @@ class LiveBridgeRuntime:
         if self.console is not None:
             self.console.close()
         dcb_dir = self.build_dir / "dcb"
-        build_workspace(repo_root=self.repo_root, out_dir=dcb_dir, verify_on_vm=False)
-        blobs = [p.read_bytes() for p in sorted(dcb_dir.glob("*.dcb"))]
+        manifest = build_workspace(repo_root=self.repo_root, out_dir=dcb_dir, verify_on_vm=False)
+        blobs = load_manifest_artifacts(dcb_dir, manifest)
         self.bundle_path.parent.mkdir(parents=True, exist_ok=True)
         self.bundle_path.write_bytes(pack_mesh_bundle(blobs))
 
@@ -92,7 +92,9 @@ class LiveBridgeRuntime:
             for r in self.console.audit.records()[-12:]
         ]
         return {
-            "mode": "DCVM_2.0_LIVE",
+            "mode": "DCVM_2.0_LIVE",  # Legacy client compatibility
+            "dcl_version": "3.0.0",
+            "runtime_profile": "development-local-first",
             "unit_count": len(rep.execution_order) if rep else 0,
             "total_ops": rep.total_instructions if rep else 0,
             "routes": len(rep.routed_messages) if rep else 0,

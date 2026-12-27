@@ -18,6 +18,8 @@ from typing import List, Tuple
 
 from .linker import resolve_link_order
 
+MAX_BUNDLE_BYTES = 128 * 1024 * 1024
+
 DCM_MAGIC = b"DCLM"
 DCM_VERSION_MAJOR = 0
 DCM_VERSION_MINOR = 1
@@ -37,6 +39,10 @@ class DecodedDcm:
 
 def pack_mesh_bundle(dcb_blobs: List[bytes]) -> bytes:
     """Link `.dcb` units in topological order and pack them into a sealed `.dcm` binary."""
+    if not dcb_blobs or len(dcb_blobs) > 65535:
+        raise DclBundleError("Mesh must contain 1..65535 units.")
+    if sum(len(b) + 4 for b in dcb_blobs) + 40 > MAX_BUNDLE_BYTES:
+        raise DclBundleError("Bundle exceeds the development profile size limit.")
     ordered = resolve_link_order(dcb_blobs)
     body = bytearray()
     body.extend(DCM_MAGIC)
@@ -51,6 +57,8 @@ def pack_mesh_bundle(dcb_blobs: List[bytes]) -> bytes:
 
 def unpack_mesh_bundle(bundle: bytes) -> DecodedDcm:
     """Verify `.dcm` magic header and SHA-256 trailer, then extract linked `.dcb` units."""
+    if len(bundle) > MAX_BUNDLE_BYTES:
+        raise DclBundleError("Bundle exceeds the development profile size limit.")
     if len(bundle) < 4 + 2 + 2 + 32:
         raise DclBundleError("Mesh bundle is too short to be valid .dcm.")
     if bundle[:4] != DCM_MAGIC:
@@ -63,6 +71,10 @@ def unpack_mesh_bundle(bundle: bytes) -> DecodedDcm:
         raise DclBundleError("Mesh bundle SHA-256 integrity check failed (tampered .dcm).")
 
     ver_major, ver_minor, unit_count = struct.unpack_from(">BBH", payload, 4)
+    if (ver_major, ver_minor) != (DCM_VERSION_MAJOR, DCM_VERSION_MINOR):
+        raise DclBundleError("Unsupported DCLM version; rebuild .dcogm to DCLM/0.1.")
+    if not unit_count:
+        raise DclBundleError("Mesh bundle must contain at least one unit.")
     offset = 8
     blobs: List[bytes] = []
     for _ in range(unit_count):
@@ -79,6 +91,8 @@ def unpack_mesh_bundle(bundle: bytes) -> DecodedDcm:
         raise DclBundleError("Unexpected trailing bytes in .dcm payload.")
 
     ordered = resolve_link_order(blobs)
+    if blobs != [blob for _, blob, _ in ordered]:
+        raise DclBundleError("Mesh bundle units are not in canonical link order.")
     return DecodedDcm(
         version=(ver_major, ver_minor),
         unit_names=tuple(name for name, _, _ in ordered),
