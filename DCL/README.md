@@ -28,3 +28,11 @@ python DCL/dclc.py run cns_signal_guard.dcb
 - `dcl_lang/vm.py` — `DCVM` virtual machine with separated `E_BANK`, `A_BANK`, `G_BANK`, `M_BANK`
 - `dclc.py` — Stage-0 CLI driver (`compile`, `disasm`, `run`)
 - `examples/thermal_guard.dcog`, `programs/cns_signal_guard.dcog`, `programs/memory_retention_policy.dcog` — Executable `.dcog` programs
+
+## DCL-Life 0.1 (experimental)
+
+A separate, headless life-state language prototype for the entity **Sun**:
+[DCL-Life README](life/README.md) · [Language specification](../ARCHITECTURE/DCL_LIFE_SPEC_0.1.md).
+Its `.dclife` programs compile to DCLL/0.1 and run in the reference VM with
+resource conservation and replay. It does not change DCLB/3.0 or the existing DCVM,
+does not depict a 3D/video avatar, and does not claim biological life or consciousness.
