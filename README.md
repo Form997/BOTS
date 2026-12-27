@@ -1,146 +1,87 @@
 # HAI ĐẤT DOTS
 
-![Primary Language: DCL 3.0 (.dcog)](https://img.shields.io/badge/Language-DCL%203.0%20(.dcog)-00B8A9?style=flat-square)
-![Bytecode: DCLB/3.0](https://img.shields.io/badge/Bytecode-DCLB%2F3.0%20%7C%20DCLM%2F0.1-2B5B84?style=flat-square)
-![VM: DCVM/3.0 + dcvm-rs 3.0.0](https://img.shields.io/badge/VM-DCVM%2F3.0%20%2B%20dcvm--rs%203.0.0-DEA584?style=flat-square)
-![Release: v3.0.0](https://img.shields.io/badge/Release-v3.0.0%20(Dev%2FEdge)-2EA44F?style=flat-square)
+**Nghiên cứu hệ thống trí tuệ số có khả năng cảm nhận, duy trì trạng thái, suy luận từ bằng chứng và hoàn thành nhiệm vụ trong giới hạn được cấp.**
 
-**Official monorepository for the complete HAI ĐẤT DOTS system.**
+![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.2](https://img.shields.io/badge/Sun-0.2%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
 
-> **Language architecture note:** HAI ĐẤT DOTS cognitive and governance modules (**27 pure `.dcog` modules** in `dots.dcog.json`) are authored in **DCL 3.0 (`.dcog`)** — an original cognitive programming language (`plan`, `revoke`, `reflect`, `agent`, `delegate`, `dispute`, `recall`) compiled to sealed `.dcb` (`DCLB/3.0`) bytecode and `.dcogm` (`DCLM/0.1`) mesh bundles. Python (`DCL/dcl_lang/`) serves as the zero-dependency Stage-0 bootstrap compiler/VM (`DCVM/3.0`), and Rust (`DCL/dcvm-rs/`) provides the zero-dependency Stage-1 native compiler/verifier/VM (`dcvm-rs 3.0.0`). TextMate grammar for `.dcog` is located at `DCL/syntax/dcl.tmLanguage.json`.
->
-> - **Giáo trình ngôn ngữ DCL V3 (Chương 1 → 5):** [`DOCUMENTATION/DCL_TEXTBOOK/README.md`](DOCUMENTATION/DCL_TEXTBOOK/README.md)
-> - **Báo cáo kiểm chuẩn 6 trụ cột DCL:** [`DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md`](DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md)
-> - **Quy tắc ưu tiên DCL (DCL-First):** [`DOCUMENTATION/DCL_FIRST_RULE.md`](DOCUMENTATION/DCL_FIRST_RULE.md)
-> - **Hồ sơ phát hành V3 (`3.0.0-rc1`):** [`DOCUMENTATION/RELEASE_CANDIDATE_3.0.0-rc1.md`](DOCUMENTATION/RELEASE_CANDIDATE_3.0.0-rc1.md)
+[Chạy Sun](#chạy-sun) · [Công nghệ](#công-nghệ) · [Bản đồ mã nguồn](#bản-đồ-mã-nguồn) · [Lộ trình](#lộ-trình) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
 
-- Repository: https://github.com/Form997/BOTS
-- Project owner: HAI ĐẤT
-- Architecture baseline: Master Architecture 0.1 + DCL V3 (`3.0.0`)
-- Repository model: Monorepo — one source of truth for all DOTS modules
-- Current stage: **V3 (`v3.0.0`, Manager-approved for Development / Local-First Edge)** — 79/79 executable tests PASS locally on Python 3.11.9; Stage-1 Rust `dcvm-rs 3.0.0` cross-verified in GitHub Actions CI; production remains gated on `ODR-001/004/005/006/007`.
+> **Chủ dự án:** HAI ĐẤT | **Trạng thái:** nghiên cứu Local-First. Sun là thực thể mô phỏng có quy luật thực thi được, chưa phải sinh vật, ý thức hay hệ thống được chứng minh vượt Agent. Không dùng 3D, video hoặc kết nối agent thật trong Sun.
 
-## Quickstart (Local-First Edge)
+## Sun làm được gì?
+
+| Chức năng | Cách hoạt động |
+|---|---|
+| 🌱 Duy trì tồn tại | Cảm nhận môi trường, cân bằng nguồn lực, nghỉ, phục hồi, dừng khi cạn. |
+| 🎯 Thực hiện nhiệm vụ | Đề xuất, phạm vi thử nghiệm, ngân sách, kế hoạch, kiểm điều kiện sống trước mỗi bước. |
+| 🔎 Kiểm chứng kết quả | Ghi quan sát tổng hợp, đối chiếu tiêu chí; chưa đạt thì không báo thành công. |
+| 💾 Lưu và tiếp tục | Lưu trace, replay có xác minh, tiếp tục mà không lặp kết quả đã hoàn thành. |
+
+## Chạy Sun
+
+**Người mới:** cần Git và Python 3.11 trở lên, không cần GPU hoặc thư viện Python bên ngoài cho hai toolchain Sun. Mốc thử nghiệm nằm trong [PR #6](https://github.com/Form997/BOTS/pull/6); lấy đúng nhánh để thử:
 
 ```bash
-# 1. Run automated security & SBOM release gate (27 .dcog modules)
-python SECURITY/release_gate.py
-
-# 2. Run full test suite (79 tests) & reproducible benchmark
-python -m unittest discover -s TESTS -v
-python TESTS/dcl_benchmark.py
-
-# 3. Run the headless Sun lifecycle prototype (no 3D or video)
+git clone --branch feat/dcl-mission-sun-0.2 https://github.com/Form997/BOTS.git
+cd BOTS
 python -m DCL.life compile DCL/life/examples/sun.dclife -o sun.dcll
 python -m DCL.life run sun.dcll DCL/life/examples/day.json -o sun-trace.json
+python -m DCL.life replay sun.dcll sun-trace.json
 ```
 
-## Mission
+Kết quả: Sun chạy 50 bước mô phỏng, lưu trạng thái và sự kiện trong `sun-trace.json`. Xem [hướng dẫn giao nhiệm vụ, kiểm chứng và tiếp tục](DCL/life/README.md) để chạy DCL-Mission.
 
-HAI ĐẤT DOTS is a governed, modular AI system designed to perceive signals, reason over evidence, manage long-term memory, propose goals, conduct bounded research and improvement in a sandbox, and operate approved digital or physical interfaces under explicit permissions.
+**Kỹ thuật viên:** từ thư mục gốc, kiểm tra đầy đủ hệ thống:
 
-DOTS must distinguish verified knowledge, observations, inferences, hypotheses, disputed claims and superseded information. Computational affect may influence attention and prioritization; it must never determine factual truth.
+```bash
+python DCL/dcl_build.py
+python -m unittest discover -s TESTS -v
+python SECURITY/release_gate.py
+cargo test --manifest-path DCL/dcvm-rs/Cargo.toml
+```
 
-### Sun · nghiên cứu thực thể số
+Lệnh `cargo` cần Rust; không bắt buộc khi chỉ dùng Sun. [Kết quả CI mốc 0.2](https://github.com/Form997/BOTS/actions/runs/52067149220): 33 mô-đun DCL cũ, 132 bài kiểm thử Python trên máy thử, cả hai job CI thành công. DCL-Life 19 kiểm thử, DCL-Mission 20 kiểm thử. Kiểm thử không đồng nghĩa với phê duyệt phát hành.
 
-Hai nền tảng thử nghiệm độc lập, không 3D/video:
+## Công nghệ
 
-- [DCL-Life 0.1](DCL/life/README.md): quy luật duy trì trạng thái, giới hạn nguồn lực, phục hồi và dừng.
-- [DCL-Mission 0.1](ARCHITECTURE/DCL_MISSION_SPEC_0.1.md): mốc Sun 0.2, đề xuất và chạy nhiệm vụ quan sát trong phạm vi local được người vận hành cho phép, có ngân sách và tiêu chí chấp nhận.
-- Hướng tiếp: cảm nhận có nguồn, suy luận DCL 3.0, kho nhớ và kiểm chứng, đề xuất mục tiêu, thử nghiệm có kiểm soát. Chưa có quyền truy cập bên ngoài, chưa tích hợp nhận thức DCL 3, chưa chứng minh sự sống sinh học, ý thức, hoặc năng lực vượt Agent.
-
-Chỉ triển khai từng mốc sau kiểm thử và Manager duyệt; không thay thế DCL 3.0 hay các cổng bảo mật hiện hành. Mã giao diện cũ được giữ nguyên làm lịch sử, không dùng cho Sun.
-
-## Governance principles
-
-1. DOTS may detect issues and propose goals independently; the human manager approves execution.
-2. Self-development takes place in an isolated sandbox. No change becomes official without review and release approval.
-3. The manager can edit, replace, revoke and restore modules, memories, models and rules.
-4. Permissions follow least privilege. No silent privilege escalation or unapproved production action.
-5. Every consequential action must be attributable, auditable and recoverable.
-6. No always-on camera or microphone access by default. Sensor access requires explicit authorization and visible controls.
-7. Safety, security and governance failures cannot be hidden by aggregate evaluation scores.
-
-## System map
-
-| Area | Responsibility |
+| Ngôn ngữ / lớp | Vai trò |
 |---|---|
-| Human Governance | Authority, approvals, policy and release control |
-| Central Nervous System (CNS) | Signal integration, perception, world model, reasoning, planning and coordination |
-| Peripheral Nervous System (PNS) | Authorized input/output adapters and device interfaces |
-| DCL | DOTS cognitive representation language, type system and runtime specification |
-| Intelligence | Native intelligence research and controlled model adaptation |
-| Memory | Episodic, semantic, procedural and affective memory services |
-| Affect | Computational salience and attention prioritization |
-| Infrastructure | Resource-aware operation within approved limits |
-| Sandbox | Isolated experiments, self-improvement and validation |
-| Security | Identity, permissions, isolation, audit, recovery and safety controls |
-| Tests | Unit, integration, system, security and acceptance tests |
+| [DCL 3.0](DCL/README.md) · `.dcog` | Ngôn ngữ nhận thức và quản trị, biên dịch DCLB/3.0, liên kết DCLM/0.1. |
+| [DCL-Life 0.1](ARCHITECTURE/DCL_LIFE_SPEC_0.1.md) · `.dclife` | Quy luật vòng đời và tài nguyên, bytecode DCLL/0.1. |
+| [DCL-Mission 0.1](ARCHITECTURE/DCL_MISSION_SPEC_0.1.md) · `.dcltask` | Hợp đồng nhiệm vụ và tiêu chí chấp nhận, bytecode DCLT/0.1. |
+| Python / Rust | Compiler, VM tham chiếu, máy thực thi native cho DCL 3 và kiểm thử. Ngôn ngữ của dự án không bị thay thế bằng Python/Rust. |
 
-## Repository layout
+## Bản đồ mã nguồn
 
-```text
-BOTS/
-├── README.md
-├── ARCHITECTURE/
-├── DCL/
-├── CORE/
-├── NEURAL_SYSTEM/
-├── MEMORY/
-├── AFFECT/
-├── INTELLIGENCE/
-├── MODEL_GATEWAY/
-├── INFRASTRUCTURE/
-├── INTERFACE/
-├── SANDBOX/
-├── SECURITY/
-├── TESTS/
-└── DOCUMENTATION/
-```
+| Khu vực | Thư mục |
+|---|---|
+| Ngôn ngữ và thực thể Sun | [`DCL/`](DCL/) · [`DCL/life/`](DCL/life/) |
+| Nền tảng, tín hiệu và nhận thức | [`CORE/`](CORE/) · [`NEURAL_SYSTEM/`](NEURAL_SYSTEM/) |
+| Ký ức, độ nổi bật và trí tuệ | [`MEMORY/`](MEMORY/) · [`AFFECT/`](AFFECT/) · [`INTELLIGENCE/`](INTELLIGENCE/) |
+| Kết nối mô hình, thiết bị, hạ tầng | [`MODEL_GATEWAY/`](MODEL_GATEWAY/) · [`INTERFACE/`](INTERFACE/) · [`INFRASTRUCTURE/`](INFRASTRUCTURE/) |
+| Sandbox, quản trị và bảo mật | [`SANDBOX/`](SANDBOX/) · [`SECURITY/`](SECURITY/) |
+| Tài liệu và kiểm thử | [`ARCHITECTURE/`](ARCHITECTURE/) · [`DOCUMENTATION/`](DOCUMENTATION/) · [`TESTS/`](TESTS/) |
 
-Directories will be introduced with their first real specification or implementation. A directory name is not evidence that a module is implemented.
+Các lớp trên là bản đồ kiến trúc, không phải tuyên bố mọi thành phần đã hoàn thiện. Giao diện 3D/video cũ không phải hướng phát triển Sun.
 
-## Development lifecycle
+## Lộ trình
 
-`Propose → Manager approval → Sandbox branch → Implement → Test → Independent evaluation → Release approval → Release → Monitor / rollback`
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| 0.1 | Ngôn ngữ sự sống số, compiler, VM và Sun | 🟢 TESTED · [PR #5](https://github.com/Form997/BOTS/pull/5) |
+| 0.2 | Điều kiện sống, hợp đồng nhiệm vụ, kiểm chứng, replay | 🟢 TESTED · [PR #6](https://github.com/Form997/BOTS/pull/6) |
+| 0.3 | Nhận thức DCL 3, nguồn gốc bằng chứng, ký ức có định danh | 🟡 PLANNED |
+| 0.4 | Môi trường xã hội mô phỏng và quyền nhiệm vụ | 🟡 PLANNED |
 
-Changes to policy, permissions, official models, memory schemas or production infrastructure require explicit governance review.
+Đề xuất → Manager duyệt → sandbox → kiểm thử → đánh giá độc lập → duyệt phát hành. Không tự gộp và không tự nâng quyền. Quan sát, suy luận, giả thuyết và kiến thức đã kiểm chứng phải tách biệt; affect không phải bằng chứng. Manager giữ quyền sửa, thu hồi, khôi phục và dừng. Không truy cập cảm biến/thiết bị thật mặc định. Production vẫn bị chặn bởi ODR-001/004/005/006/007.
 
-## Technology direction
+## Tài liệu kỹ thuật
 
-The current design direction is Rust for safety-critical core/runtime/compiler/sandbox components and Python for research, data preparation, training experiments and evaluation. This is a direction, not a claim that these components already exist. Specific frameworks, databases, vector indexes and deployment targets remain subject to documented evaluation.
+- [Kiến trúc tổng thể](ARCHITECTURE/MASTER_ARCHITECTURE_0.1.md) · [Thư mục đặc tả](ARCHITECTURE/)
+- [Giáo trình DCL V3](DOCUMENTATION/DCL_TEXTBOOK/README.md) · [Kiểm chuẩn 6 trụ cột](DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md)
+- [DCL-First](DOCUMENTATION/DCL_FIRST_RULE.md) · [Hồ sơ phát hành V3](DOCUMENTATION/RELEASE_CANDIDATE_3.0.0-rc1.md)
+- [Bài thử Sun](DCL/life/examples/sun.dclife) · [Nhiệm vụ mẫu](DCL/life/examples/recovery.dcltask)
 
-## Status discipline
+**Đóng góp:** thay đổi nhỏ có kiểm thử và nguồn gốc rõ, không commit bí mật, dữ liệu cá nhân hoặc dữ liệu chưa có quyền. Phiên bản phá vỡ tương thích phải có hướng dẫn chuyển đổi.
 
-Every module and milestone must be labelled one of:
-- **PLANNED** — agreed direction, not yet specified or implemented.
-- **SPECIFIED** — a reviewed specification exists.
-- **IMPLEMENTED** — source code exists.
-- **TESTED** — named tests have actually run and results are recorded.
-- **VALIDATED** — acceptance criteria and independent review have passed.
-- **RELEASED** — approved for official use.
-
-Never report a stage as tested or validated without reproducible evidence.
-
-## First milestones
-
-1. Establish the architecture and governance baseline.
-2. Define system-wide contracts, identifiers, event envelopes and error semantics.
-3. Specify CNS/PNS boundaries and authorization flow.
-4. Specify memory model, provenance and lifecycle.
-5. Specify DCL independently from general-purpose AL.
-6. Define security threat model and sandbox boundary.
-7. Create executable tests before claiming implementation readiness.
-
-## Contribution and change control
-
-- Keep architecture decisions and rationale in version control.
-- Prefer small, reviewable changes with explicit acceptance criteria.
-- Do not commit credentials, private keys, personal data or unlicensed datasets.
-- Record source, license, provenance and limitations for external data and models.
-- Breaking changes require versioned migration notes.
-- Do not silently replace approved specifications.
-
-## License
-
-No project-wide open-source license has been selected yet. Until a license is added, all rights remain reserved by the applicable copyright holder.
+**Giấy phép:** Chủ dự án chưa chọn giấy phép mã nguồn mở chung; các quyền vẫn thuộc chủ sở hữu bản quyền tương ứng.
