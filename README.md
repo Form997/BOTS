@@ -2,7 +2,7 @@
 
 **Nghiên cứu hệ thống trí tuệ số có khả năng cảm nhận, duy trì trạng thái, suy luận từ bằng chứng và hoàn thành nhiệm vụ trong giới hạn được cấp.**
 
-![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.2](https://img.shields.io/badge/Sun-0.2%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
+![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.3](https://img.shields.io/badge/Sun-0.3%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
 
 [Chạy Sun](#chạy-sun) · [Công nghệ](#công-nghệ) · [Bản đồ mã nguồn](#bản-đồ-mã-nguồn) · [Lộ trình](#lộ-trình) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
 
@@ -15,14 +15,14 @@
 | 🌱 Duy trì tồn tại | Cảm nhận môi trường, cân bằng nguồn lực, nghỉ, phục hồi, dừng khi cạn. |
 | 🎯 Thực hiện nhiệm vụ | Đề xuất, phạm vi thử nghiệm, ngân sách, kế hoạch, kiểm điều kiện sống trước mỗi bước. |
 | 🔎 Kiểm chứng kết quả | Ghi quan sát tổng hợp, đối chiếu tiêu chí; chưa đạt thì không báo thành công. |
-| 💾 Lưu và tiếp tục | Lưu trace, replay có xác minh, tiếp tục mà không lặp kết quả đã hoàn thành. |
+| 💾 Lưu và tiếp tục | Lưu SQLite có ID, nguồn gốc và vòng đời; DCVM recall ký ức cũ, replay không trùng. |
 
 ## Chạy Sun
 
-**Người mới:** cần Git và Python 3.11 trở lên, không cần GPU hoặc thư viện Python bên ngoài cho hai toolchain Sun. Mốc thử nghiệm nằm trong [PR #6](https://github.com/Form997/BOTS/pull/6); lấy đúng nhánh để thử:
+**Người mới:** cần Git và Python 3.11 trở lên, không cần GPU hoặc thư viện Python bên ngoài cho hai toolchain Sun. Mốc thử nghiệm Sun 0.3 được phát triển trên [nhánh riêng](https://github.com/Form997/BOTS/tree/feat/sun-cognition-0.3); lấy đúng nhánh để thử:
 
 ```bash
-git clone --branch feat/dcl-mission-sun-0.2 https://github.com/Form997/BOTS.git
+git clone --branch feat/sun-cognition-0.3 https://github.com/Form997/BOTS.git
 cd BOTS
 python -m DCL.life compile DCL/life/examples/sun.dclife -o sun.dcll
 python -m DCL.life run sun.dcll DCL/life/examples/day.json -o sun-trace.json
@@ -40,7 +40,7 @@ python SECURITY/release_gate.py
 cargo test --manifest-path DCL/dcvm-rs/Cargo.toml
 ```
 
-Lệnh `cargo` cần Rust; không bắt buộc khi chỉ dùng Sun. [Kết quả CI mốc 0.2](https://github.com/Form997/BOTS/actions/runs/52067149220): 33 mô-đun DCL cũ, 132 bài kiểm thử Python trên máy thử, cả hai job CI thành công. DCL-Life 19 kiểm thử, DCL-Mission 20 kiểm thử. Kiểm thử không đồng nghĩa với phê duyệt phát hành.
+Lệnh `cargo` cần Rust; không bắt buộc khi chỉ dùng Sun. [Kết quả CI](https://github.com/Form997/BOTS/actions): 34 mô-đun DCL, 152 bài kiểm thử Python đạt trên máy thử. DCL-Life 19, DCL-Mission 20, nhận thức Sun 20 kiểm thử. Kiểm thử không đồng nghĩa với phê duyệt phát hành.
 
 ## Công nghệ
 
@@ -70,7 +70,7 @@ Các lớp trên là bản đồ kiến trúc, không phải tuyên bố mọi t
 |---|---|---|
 | 0.1 | Ngôn ngữ sự sống số, compiler, VM và Sun | 🟢 TESTED · [PR #5](https://github.com/Form997/BOTS/pull/5) |
 | 0.2 | Điều kiện sống, hợp đồng nhiệm vụ, kiểm chứng, replay | 🟢 TESTED · [PR #6](https://github.com/Form997/BOTS/pull/6) |
-| 0.3 | Nhận thức DCL 3, nguồn gốc bằng chứng, ký ức có định danh | 🟡 PLANNED |
+| 0.3 | [DCVM, bằng chứng replay và ký ức có định danh](ARCHITECTURE/SUN_COGNITION_SPEC_0.3.md) | 🟢 TESTED (local) |
 | 0.4 | Môi trường xã hội mô phỏng và quyền nhiệm vụ | 🟡 PLANNED |
 
 Đề xuất → Manager duyệt → sandbox → kiểm thử → đánh giá độc lập → duyệt phát hành. Không tự gộp và không tự nâng quyền. Quan sát, suy luận, giả thuyết và kiến thức đã kiểm chứng phải tách biệt; affect không phải bằng chứng. Manager giữ quyền sửa, thu hồi, khôi phục và dừng. Không truy cập cảm biến/thiết bị thật mặc định. Production vẫn bị chặn bởi ODR-001/004/005/006/007.
@@ -80,7 +80,7 @@ Các lớp trên là bản đồ kiến trúc, không phải tuyên bố mọi t
 - [Kiến trúc tổng thể](ARCHITECTURE/MASTER_ARCHITECTURE_0.1.md) · [Thư mục đặc tả](ARCHITECTURE/)
 - [Giáo trình DCL V3](DOCUMENTATION/DCL_TEXTBOOK/README.md) · [Kiểm chuẩn 6 trụ cột](DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md)
 - [DCL-First](DOCUMENTATION/DCL_FIRST_RULE.md) · [Hồ sơ phát hành V3](DOCUMENTATION/RELEASE_CANDIDATE_3.0.0-rc1.md)
-- [Bài thử Sun](DCL/life/examples/sun.dclife) · [Nhiệm vụ mẫu](DCL/life/examples/recovery.dcltask)
+- [Bài thử Sun](DCL/life/examples/sun.dclife) · [Nhiệm vụ mẫu](DCL/life/examples/recovery.dcltask) · [Đối chiếu dự án liên quan](DOCUMENTATION/SUN_RELATED_WORK.md)
 
 **Đóng góp:** thay đổi nhỏ có kiểm thử và nguồn gốc rõ, không commit bí mật, dữ liệu cá nhân hoặc dữ liệu chưa có quyền. Phiên bản phá vỡ tương thích phải có hướng dẫn chuyển đổi.
 

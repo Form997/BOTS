@@ -1,0 +1,33 @@
+# DCL-first Sun bridge. Registered fixture only; no physical observation.
+# The host binds these literals ONLY after exact DCL-Mission replay.
+unit sun_cognition_bridge v0.3.0 {
+    signal receipt : sensor from "hd-dots:signal:sun-receipt-fixture" @internal;
+    signal replay_result : document from "hd-dots:signal:sun-replay-fixture" @internal;
+    recall prior_episodes from "scope:sun:fixture" class episodic;
+
+    claim observation := "SUN_OBSERVATION_FIXTURE: synthetic example, not a physical measurement"
+        state observed
+        from [receipt]
+        conf uncalibrated;
+
+    claim replay_consistency := "SUN_REPLAY_FIXTURE: declarative compiler test, not a world fact"
+        state inferred
+        from [observation, replay_result]
+        conf uncalibrated;
+
+    # Only a computational claim can be verified. Actual replay must precede
+    # runtime binding; this registered static case is a compiler/VM fixture.
+    verify replay_consistency via "sun_exact_mission_replay_v1" using [receipt, replay_result];
+
+    abstain physical_claim
+        when "no authorized physical sensor measurement"
+        reason "Synthetic evidence cannot establish external world knowledge.";
+
+    guard no_world_inference when observation is observed then physical_claim;
+
+    memory receipt_episode
+        class episodic
+        scope "scope:sun:fixture"
+        important true
+        := "SUN_MEMORY_FIXTURE";
+}

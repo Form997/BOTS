@@ -14,3 +14,11 @@ venv/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# Sun prototype generated artifacts and local records
+*.dcll
+*.dclt
+/sun-trace.json
+/recovery-trace.json
+/next-trace.json
+/consent.json

@@ -42,7 +42,7 @@ Dấu vết được kiểm lại toàn bộ trước khi tiếp tục; không n
 
 1. **Mốc 0.1:** ngôn ngữ + compiler + VM + Sun độc lập. Các kiểm thử tự động phải đạt; main giữ nguyên đến khi Manager duyệt.
 2. **Mốc 0.2 (thử nghiệm):** ngôn ngữ DCL-Mission, nhu cầu sống tách nhiệm vụ, tiêu chí hoàn thành và biên nhận quan sát. Chưa có kho nhớ định danh hoặc cảm biến thật.
-3. **Mốc 0.3 (chưa triển khai):** liên kết DCL 3.0 qua hợp đồng quan sát có nguồn, bộ nhớ có định danh và vòng đời, không biến trạng thái chủ quan thành bằng chứng.
+3. **Mốc 0.3 (thử nghiệm):** cầu nối DCL 3.0, E_BANK observed/verification replay, M_BANK và SQLite có định danh, vòng đời; chưa nhận thức tự chủ hoặc cảm biến thật.
 4. **Mốc 0.4 (chưa triển khai):** môi trường xã hội, giao tiếp và cửa dành cho khách giả lập. Chưa kết nối agent thật.
 5. **Sau nghiệm thu từng tầng:** xem xét cơ chế thời gian thực, bản native, kiểm thử độc lập và quyền được cấp. Không vượt mốc hoặc tự gộp/phát hành.
 
@@ -72,3 +72,30 @@ python -m DCL.life.mission resume sun.dcll recovery.dclt consent.json recovery-t
 ```
 
 Sau mốc này, kiến trúc đích vẫn là DCL 3 cho nhận thức/bằng chứng, nhớ, đề xuất và quản trị; chưa đưa ra claim verified, chưa cấp quyền thật, chưa kết nối Agent. Các tầng phải nghiệm thu riêng.
+
+## Mốc Sun 0.3 · DCL 3 và kho nhớ
+
+Từ trace nhiệm vụ hợp lệ (đã tạo theo mốc 0.2), chuyển quan sát vào DCVM thật và lưu SQLite riêng. [Đặc tả mốc 0.3](../../ARCHITECTURE/SUN_COGNITION_SPEC_0.3.md) phân biệt claim observed và claim verified về replay; không gọi chúng là kiến thức đã kiểm chứng về thế giới.
+
+```bash
+python -m DCL.life.cognition ingest sun.sqlite sun.dcll recovery.dclt consent.json recovery-trace.json --run demo
+python -m DCL.life.cognition status sun.sqlite
+python -m DCL.life.cognition verify sun.sqlite
+```
+
+Lệnh ingest trả entity ID và memory ID. Sao chép entity ID thật vào lệnh recall (thay ENTITY_ID):
+
+```bash
+python -m DCL.life.cognition recall sun.sqlite --entity ENTITY_ID
+python -m DCL.life.cognition history sun.sqlite
+```
+
+Nhập lại cùng trace hoặc nối trace với cùng nhãn `demo` không tạo trùng ký ức; dùng nhãn khác cho lần thử độc lập. Chỉ người vận hành chỉ định rõ mới archive, restore hoặc revoke (thay MEMORY_ID lấy từ ingest). Thu hồi không xóa dữ liệu vật lý và không thể mở lại bằng import.
+
+```bash
+python -m DCL.life.cognition archive sun.sqlite MEMORY_ID --operator local_demo --reason "local maintenance" --confirm-local
+python -m DCL.life.cognition restore sun.sqlite MEMORY_ID --operator local_demo --reason "local restore" --confirm-local
+python -m unittest TESTS.test_sun_cognition -v
+```
+
+Giữ DB, trace, artifact và consent trên máy cục bộ; không commit dữ liệu tạo ra. Chỉ các nguồn synthetic đã replay được nhận vào. ID/nhãn local không phải xác thực Manager. Không tự cấp quyền, không lấy cảm biến thật, không dùng Agent hoặc video.
