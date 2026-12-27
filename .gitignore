@@ -22,3 +22,6 @@ Thumbs.db
 /recovery-trace.json
 /next-trace.json
 /consent.json
+
+# Local persistent Sun vault owner lock (not a deployable artifact)
+*.sqlite.lock

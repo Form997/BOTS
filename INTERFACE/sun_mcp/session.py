@@ -18,6 +18,19 @@ SENSOR_LIMITS = {'warmth': (0,100), 'food_near': (0,1), 'water_near': (0,1), 'gr
 class SunSession:
     """One process-local simulation; no clock, external I/O, or permanent identity."""
     def __init__(self, interactive=False):
+        self._configure(interactive, "mcp_local_demo")
+        examples = ROOT / "DCL/life/examples"
+        initial = [] if interactive else json.loads((examples/"recovery.json").read_text(encoding="utf-8"))
+        self.temp = TemporaryDirectory(prefix="sun-mcp-")
+        self.vault_path = Path(self.temp.name)/"state.sqlite"
+        try:
+            self.trace = run_mission(self.life, self.mission, self.approval, initial)
+            self.entity_id = self._ingest(self.trace)["entity_id"]
+        except Exception:
+            self.temp.cleanup()
+            raise
+
+    def _configure(self, interactive, operator):
         self.interactive = interactive
         self.lock = RLock()
         examples = ROOT / 'DCL/life/examples'
@@ -25,16 +38,7 @@ class SunSession:
         self.mission = compile_mission((examples/'recovery.dcltask').read_text(encoding='utf-8'), self.life)
         # An explicit launch flag grants local synthetic observation only.
         # This is NOT an authenticated Manager identity or real-world authorization.
-        self.approval = local_approval(self.life, self.mission, 'mcp_local_demo')
-        initial = [] if interactive else json.loads((examples/'recovery.json').read_text(encoding='utf-8'))
-        self.temp = TemporaryDirectory(prefix='sun-mcp-')
-        self.vault_path = Path(self.temp.name)/'state.sqlite'
-        try:
-            self.trace = run_mission(self.life, self.mission, self.approval, initial)
-            self.entity_id = self._ingest(self.trace)['entity_id']
-        except Exception:
-            self.temp.cleanup()
-            raise
+        self.approval = local_approval(self.life, self.mission, operator)
 
     def close(self):
         with self.lock:

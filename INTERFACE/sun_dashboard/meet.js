@@ -2,7 +2,7 @@
 (() => {
  const $=id=>document.getElementById(id);
  const labels={hello:'Chào Mặt Trời',status:'Mặt Trời đang làm gì?',mission:'Nhiệm vụ ra sao?',memory:'Mặt Trời nhớ gì?',mild:'Môi trường dịu',warm:'Môi trường nóng',unknown:'Chưa biết điều kiện',stop:'Dừng phiên'};
- const state={frame:null,live:null,busy:false,last:'Chào cậu! Tui là Mặt Trời nè.',speechToken:null,voice:null,audio:null,audioUrl:null,speaking:false};
+ const state={frame:null,live:null,busy:false,last:'Chào cậu! Tui là Mặt Trời nè.',speechToken:null,voice:null,audio:null,audioUrl:null,speaking:false, disconnected:false};
  const speech=window.speechSynthesis;
  const phase = {
   pending:'Tui đang chờ bắt đầu nhiệm vụ quan sát.',working:'Tui đã ghi nhận một bước và đang thực hiện nhiệm vụ.',
@@ -26,18 +26,32 @@
   $('talk-log').scrollTop=$('talk-log').scrollHeight;
  }
  function updateControls(){
-  for(const b of document.querySelectorAll('[data-intent]'))b.disabled=state.speaking||state.busy || (!!state.live && state.live.status.life.stopped && ['hello','mild','warm','unknown','stop'].includes(b.dataset.intent));
-  $('talk-send').disabled=state.busy||state.speaking;$('talk-input').disabled=state.busy||state.speaking;
+  for(const b of document.querySelectorAll('[data-intent]')){
+   const intent=b.dataset.intent, local=state.live?.status, clock=local?.clock?.state;
+   const disabledMutation=local && ((local.life.stopped&&['hello','mild','warm','unknown','stop'].includes(intent))||
+     (['fault','budget_exhausted'].includes(clock)&&['hello','mild','warm','unknown'].includes(intent)));
+   b.disabled=state.speaking||state.busy||state.disconnected||!!disabledMutation;
+  }
+  $('talk-send').disabled=state.busy||state.speaking||state.disconnected;$('talk-input').disabled=state.busy||state.speaking||state.disconnected;
   $('speak').disabled=state.speaking||state.busy||!state.last||(!(state.voice&&state.speechToken)&&$('speech-voice').options.length===0);
   $('speech-stop').disabled=!state.speaking;
  }
  function updateLocal(result){
-  state.live=result;state.voice=result.voice;state.speechToken=result.speech_token;
+  state.live=result;state.disconnected=false;
+  if('voice' in result)state.voice=result.voice;
+  if('speech_token' in result)state.speechToken=result.speech_token;
   $('dialogue-mode').textContent='VM cục bộ · tương tác';
   $('human-status').textContent=narrative(result.status.life)+' '+phase[result.status.task.phase];
   $('live-signals').hidden=false;
   $('live-state').textContent='Phiên giao tiếp riêng: '+(result.status.life.stopped?'đã dừng':result.status.life.states.resting?'đang nghỉ':'đang hoạt động')+' · đã nhận '+result.status.frames_used+' khung mô phỏng.';
   $('talk-mode-note').textContent='Lời phản hồi dựa trên trạng thái VM cục bộ. Phòng kỹ thuật bên dưới vẫn là bản phát lại riêng, không phải trạng thái phiên giao tiếp. Không có LLM hoặc cảm biến thật.';
+  if(result.status.clock){
+   const c=result.status.clock;
+   const label={running:'đồng hồ đang chạy',idle:'đang chờ',fault:'lỗi, đã ngừng đồng hồ',stopped:'đã dừng không thể tiếp tục',budget_exhausted:'hết ngân sách khung',closed:'đã đóng'}[c.state]||'không xác định';
+   $('dialogue-mode').textContent='VM cục bộ · lưu bền vững';
+   $('live-state').textContent='Mặt Trời • '+label+' · nhịp '+result.status.life.tick+' · '+result.status.frames_used+'/'+result.status.max_frames+' khung (lệnh dừng riêng).';
+   $('talk-mode-note').textContent='Danh tính lưu trong SQLite, tiếp tục khi khởi động lại. Mỗi '+c.interval_seconds+' giây đồng hồ cấp một khung không có cảm biến; không bù khi tắt máy. Phòng kỹ thuật bên dưới vẫn là bản phát lại riêng. Không có ý thức, cảm biến vật lý hay truy cập mạng.';
+  }
   if(result.voice){$('speech-voice').hidden=true;$('voice-status').textContent=result.voice+'; chỉ phát khi cậu bấm Nghe.';}
   updateControls();
  }
@@ -51,6 +65,26 @@
    if(r.ok){const result=await r.json();updateLocal(result);state.last=result.reply;}
   }catch(_){/* Replay remains available. */}
  });
+ let refreshing=false;
+ async function refreshRuntime(){
+  if(!state.live?.status.clock||state.busy||state.speaking||refreshing)return;
+  refreshing=true;
+  try{
+   const r=await fetch('api/runtime/status',{cache:'no-store'});
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const snapshot=await r.json();
+   if(!state.busy&&!state.speaking){
+    if(snapshot.status.entity_id!==state.live.status.entity_id)throw Error('Danh tính thay đổi');
+    if(snapshot.status.frames_used>=state.live.status.frames_used)updateLocal(snapshot);
+   }
+  }catch(_){
+   state.disconnected=true;
+   $('dialogue-mode').textContent='Mất kết nối VM';
+   $('live-state').textContent='Không xác minh được trạng thái mới. Không gửi lệnh cho tới khi kết nối lại.';
+   updateControls();
+  }finally{refreshing=false;}
+ }
+ setInterval(refreshRuntime,2000);
  function classify(text){
   const v=text.toLocaleLowerCase('vi').normalize('NFC').replace(/mặt trời/gu,'sun').trim().replace(/[.!?…]+$/u,'').trim();
   if(/^(xin )?chào( sun| cậu| bạn| nha| nghen)?$|^hello( sun)?$|^hi( sun)?$|^chào cậu nghen$/u.test(v))return 'hello';
@@ -69,7 +103,7 @@
   return 'Chức năng gửi tín hiệu chỉ mở ở phiên VM cục bộ.';
  }
  async function ask(intent,question){
-  if(state.busy||state.speaking)return;
+  if(state.busy||state.speaking||state.disconnected)return;
   bubble('user',question);
   if(!intent){const m='Tui mới hỗ trợ một số câu hỏi về bản thân, nhiệm vụ và ký ức. Cậu thử một nút gợi ý nghen.';bubble('sun',m);state.last=m;state.speechToken=null;updateControls();return;}
   if(intent==='stop' && (!state.live || !window.confirm('Dừng hẳn phiên mô phỏng cục bộ này? Không thể tiếp tục phiên đã dừng.')))return;
@@ -84,7 +118,7 @@
   }catch(e){
    state.speechToken=null;
    bubble('sun','Chưa nhận được phản hồi hợp lệ từ VM. Cậu tải lại trạng thái nếu cần. '+e.message);
-  }finally{state.busy=false;updateControls();}
+  }finally{state.busy=false;updateControls();if(state.live?.status.clock)void refreshRuntime();}
  }
  document.querySelectorAll('[data-intent]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.intent,labels[b.dataset.intent])));
  $('talk-form').addEventListener('submit',e=>{e.preventDefault();const v=$('talk-input').value.trim();if(!v)return;$('talk-input').value='';ask(classify(v),v);});

@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright, expect
 from INTERFACE.sun_dashboard.__main__ import Handler
 from INTERFACE.sun_dashboard.export import ROOT
 from INTERFACE.sun_mcp.session import SunSession
+from INTERFACE.sun_runtime.session import PersistentSun
 
 
 def check_page(page, url, local):
@@ -82,6 +83,29 @@ def check_page(page, url, local):
         page.screenshot(path=dest / ('local-mobile.png' if local else 'public-mobile.png'),full_page=True)
 
 
+def check_persistent(page, server):
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    session=server.sun_session
+    page.goto(f'http://127.0.0.1:{server.server_address[1]}/')
+    expect(page.locator('#dialogue-mode')).to_have_text('VM cục bộ · lưu bền vững')
+    expect(page.locator('#live-state')).to_contain_text('đồng hồ đang chạy')
+    # Advance from outside the page; polling must reflect actual committed state.
+    session.advance(session.status()['trace_sha256'],{'greeting':1})
+    expect(page.locator('#live-state')).to_contain_text('nhịp 1')
+    expect(page.locator('#tick')).to_have_text('Tick 0')  # replay not mutated
+    page.locator('[data-intent=hello]').click()
+    expect(page.locator('#talk-log')).to_contain_text('Tui nhận được lời chào')
+    expect(page.locator('#live-state')).to_contain_text('nhịp 2')
+    page.once('dialog',lambda dialog: dialog.accept())
+    page.locator('[data-intent=stop]').click()
+    expect(page.locator('#live-state')).to_contain_text('đã dừng không thể tiếp tục')
+    expect(page.locator('[data-intent=hello]')).to_be_disabled()
+    page.set_viewport_size({'width':320,'height':900})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors, errors
+
+
 def main():
     with TemporaryDirectory() as tmp:
         site = Path(tmp) / 'BOTS'
@@ -105,6 +129,19 @@ def main():
                         page=browser.new_page(viewport={'width':1440,'height':1000})
                         check_page(page,f'http://127.0.0.1:{server.server_address[1]}{path}',is_local)
                         page.close()
+                    with HTTPServer(('127.0.0.1',0),Handler) as persistent:
+                        persistent.sun_session=PersistentSun(Path(tmp)/'state.sqlite',60)
+                        persistent.sun_session.start_clock()
+                        thread=Thread(target=persistent.serve_forever,daemon=True)
+                        thread.start()
+                        try:
+                            page=browser.new_page(viewport={'width':1440,'height':1000})
+                            check_persistent(page,persistent)
+                            page.close()
+                        finally:
+                            persistent.shutdown()
+                            thread.join(timeout=5)
+                            persistent.sun_session.close()
                     browser.close()
             finally:
                 public.shutdown()
