@@ -41,9 +41,34 @@ Dấu vết được kiểm lại toàn bộ trước khi tiếp tục; không n
 ## Mốc nghiệm thu
 
 1. **Mốc 0.1:** ngôn ngữ + compiler + VM + Sun độc lập. Các kiểm thử tự động phải đạt; main giữ nguyên đến khi Manager duyệt.
-2. **Mốc 0.2 (chưa triển khai):** nhiều môi trường và tín hiệu có nguồn gốc, bộ lưu trữ có định danh, quyền riêng tư và vòng đời dữ liệu.
-3. **Mốc 0.3 (chưa triển khai):** liên kết DCL 3.0 qua hợp đồng quan sát có nguồn, không biến trạng thái chủ quan thành bằng chứng.
+2. **Mốc 0.2 (thử nghiệm):** ngôn ngữ DCL-Mission, nhu cầu sống tách nhiệm vụ, tiêu chí hoàn thành và biên nhận quan sát. Chưa có kho nhớ định danh hoặc cảm biến thật.
+3. **Mốc 0.3 (chưa triển khai):** liên kết DCL 3.0 qua hợp đồng quan sát có nguồn, bộ nhớ có định danh và vòng đời, không biến trạng thái chủ quan thành bằng chứng.
 4. **Mốc 0.4 (chưa triển khai):** môi trường xã hội, giao tiếp và cửa dành cho khách giả lập. Chưa kết nối agent thật.
 5. **Sau nghiệm thu từng tầng:** xem xét cơ chế thời gian thực, bản native, kiểm thử độc lập và quyền được cấp. Không vượt mốc hoặc tự gộp/phát hành.
 
 Mốc 0.1 không sửa DCLB/3.0, DCLM/0.1, DCVM hay quyền Manager. DCL-Life không phải mô-đun .dcog, không được đăng ký giả vào lưới nhận thức cũ. Python chỉ hiện thực toolchain và test; quy luật thực thể nằm ở .dclife.
+
+## Mốc Sun 0.2 · DCL-Mission 0.1
+
+Ngôn ngữ nhiệm vụ riêng `.dcltask`: đề xuất → xác nhận chạy thử cục bộ → kiểm trạng thái sống → ghi bằng chứng → chấp nhận hoặc từ chối. Đặc tả và liên hệ với nhiệm vụ của README gốc: [DCL-Mission 0.1](../../ARCHITECTURE/DCL_MISSION_SPEC_0.1.md). Giữ nguyên Sun và DCLL/0.1 của mốc trước. Đây chưa phải tự lập kế hoạch hoặc trí tuệ vượt Agent; mới là thực thi nhiệm vụ theo hợp đồng kiểm chứng được.
+
+```bash
+python -m DCL.life compile DCL/life/examples/sun.dclife -o sun.dcll
+python -m DCL.life.mission compile sun.dcll DCL/life/examples/recovery.dcltask -o recovery.dclt
+python -m DCL.life.mission propose sun.dcll recovery.dclt
+# Chỉ khi người chạy đồng ý thử nghiệm local; không phải chữ ký Manager.
+python -m DCL.life.mission approve-local sun.dcll recovery.dclt --operator local_demo -o consent.json
+python -m DCL.life.mission run sun.dcll recovery.dclt consent.json DCL/life/examples/recovery.json -o recovery-trace.json
+python -m DCL.life.mission replay sun.dcll recovery.dclt consent.json recovery-trace.json
+python -m unittest TESTS.test_dcl_mission -v
+```
+
+Kịch bản có hai quan sát (90 và 50 là **đơn vị tổng hợp**, không phải nhiệt độ thực). Sun ghi bước 1 tại tick 1, nghỉ ở tick 5–16, bước 2 và kiểm định ở tick 17. Sinh mệnh mô phỏng không đồng nghĩa với hoàn thành công việc. Manager stop, cạn nguồn lực, thiếu cảm nhận hoặc không đạt tiêu chí → không báo thành công.
+
+Để tiếp tục vòng đời và lịch sử nhiệm vụ từ trace đã xác minh, cung cấp thêm tệp more.json gồm các frame ví dụ `[{"senses":{"warmth":50}},{}]`:
+
+```bash
+python -m DCL.life.mission resume sun.dcll recovery.dclt consent.json recovery-trace.json more.json -o next-trace.json
+```
+
+Sau mốc này, kiến trúc đích vẫn là DCL 3 cho nhận thức/bằng chứng, nhớ, đề xuất và quản trị; chưa đưa ra claim verified, chưa cấp quyền thật, chưa kết nối Agent. Các tầng phải nghiệm thu riêng.

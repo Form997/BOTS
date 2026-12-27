@@ -1,0 +1,10 @@
+# Nhiệm vụ Sun: ghi nhận hai quan sát môi trường tổng hợp.
+# Đề xuất không tự chạy; host phải duyệt phạm vi local_observation.
+mission 0.1 RecoverySurvey
+scope local_observation
+budget ticks 20 work 2
+requires reserve >= 3 and hydration >= 2 and known(warmth)
+
+step baseline when tick >= 1 capture warmth
+step recovery when tick >= 5 capture warmth
+accept when baseline > 70 and recovery <= 70

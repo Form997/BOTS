@@ -30,8 +30,9 @@ python SECURITY/release_gate.py
 python -m unittest discover -s TESTS -v
 python TESTS/dcl_benchmark.py
 
-# 3. Launch VIP 3D/VR Virtual Human Studio with live SQLite memory & DCVM/3.0 (127.0.0.1:8765)
-python INTERFACE/avatar_bridge.py
+# 3. Run the headless Sun lifecycle prototype (no 3D or video)
+python -m DCL.life compile DCL/life/examples/sun.dclife -o sun.dcll
+python -m DCL.life run sun.dcll DCL/life/examples/day.json -o sun-trace.json
 ```
 
 ## Mission
@@ -39,6 +40,16 @@ python INTERFACE/avatar_bridge.py
 HAI ĐẤT DOTS is a governed, modular AI system designed to perceive signals, reason over evidence, manage long-term memory, propose goals, conduct bounded research and improvement in a sandbox, and operate approved digital or physical interfaces under explicit permissions.
 
 DOTS must distinguish verified knowledge, observations, inferences, hypotheses, disputed claims and superseded information. Computational affect may influence attention and prioritization; it must never determine factual truth.
+
+### Sun · nghiên cứu thực thể số
+
+Hai nền tảng thử nghiệm độc lập, không 3D/video:
+
+- [DCL-Life 0.1](DCL/life/README.md): quy luật duy trì trạng thái, giới hạn nguồn lực, phục hồi và dừng.
+- [DCL-Mission 0.1](ARCHITECTURE/DCL_MISSION_SPEC_0.1.md): mốc Sun 0.2, đề xuất và chạy nhiệm vụ quan sát trong phạm vi local được người vận hành cho phép, có ngân sách và tiêu chí chấp nhận.
+- Hướng tiếp: cảm nhận có nguồn, suy luận DCL 3.0, kho nhớ và kiểm chứng, đề xuất mục tiêu, thử nghiệm có kiểm soát. Chưa có quyền truy cập bên ngoài, chưa tích hợp nhận thức DCL 3, chưa chứng minh sự sống sinh học, ý thức, hoặc năng lực vượt Agent.
+
+Chỉ triển khai từng mốc sau kiểm thử và Manager duyệt; không thay thế DCL 3.0 hay các cổng bảo mật hiện hành. Mã giao diện cũ được giữ nguyên làm lịch sử, không dùng cho Sun.
 
 ## Governance principles
 
