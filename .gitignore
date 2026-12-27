@@ -25,3 +25,6 @@ Thumbs.db
 
 # Local persistent Sun vault owner lock (not a deployable artifact)
 *.sqlite.lock
+
+# Private local MCP capability. Never commit token files.
+*.token

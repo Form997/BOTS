@@ -90,6 +90,7 @@ def check_persistent(page, server):
     page.goto(f'http://127.0.0.1:{server.server_address[1]}/')
     expect(page.locator('#dialogue-mode')).to_have_text('VM cục bộ · lưu bền vững')
     expect(page.locator('#live-state')).to_contain_text('đồng hồ đang chạy')
+    expect(page.locator('#talk-mode-note')).to_contain_text('độ ấm ảo theo lịch Phục hồi')
     # Advance from outside the page; polling must reflect actual committed state.
     session.advance(session.status()['trace_sha256'],{'greeting':1})
     expect(page.locator('#live-state')).to_contain_text('nhịp 1')
@@ -130,7 +131,7 @@ def main():
                         check_page(page,f'http://127.0.0.1:{server.server_address[1]}{path}',is_local)
                         page.close()
                     with HTTPServer(('127.0.0.1',0),Handler) as persistent:
-                        persistent.sun_session=PersistentSun(Path(tmp)/'state.sqlite',60)
+                        persistent.sun_session=PersistentSun(Path(tmp)/'state.sqlite',60,'recovery')
                         persistent.sun_session.start_clock()
                         thread=Thread(target=persistent.serve_forever,daemon=True)
                         thread.start()

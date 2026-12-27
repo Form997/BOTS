@@ -9,6 +9,8 @@ from .dialogue import INTENTS, respond
 from INTERFACE.sun_mcp.session import SunSession
 from DCL.life import LifeError
 from INTERFACE.sun_runtime.session import PersistentSun
+from INTERFACE.sun_runtime.environment import FEEDS
+from INTERFACE.sun_runtime.access import prepare_token, authorized
 
 STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
@@ -54,6 +56,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(403, {'error':'Host not allowed'})
         if self.path == '/api/status':
             return self.send_json(200, {'mode':'local-sun-vm','dialogue':getattr(self.server, 'sun_session', None) is not None})
+        if self.path == '/api/runtime/mcp':
+            session = getattr(self.server, 'sun_session', None)
+            token = getattr(self.server, 'mcp_token', None)
+            if not isinstance(session, PersistentSun) or not authorized(self.headers.get('Authorization'), token):
+                return self.send_json(403, {'error':'Private runtime read capability required'})
+            try:
+                return self.send_json(200, session.snapshot())
+            except LifeError:
+                return self.send_json(409, {'error':'Runtime snapshot verification failed'})
         if self.path == '/api/runtime/status':
             session = getattr(self.server, 'sun_session', None)
             if not isinstance(session, PersistentSun):
@@ -118,7 +129,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(500, {'error':'VM run or verification failed'})
 
 
-def serve(port=8765, interactive=False, voice_model_dir=None, voice_profile=None, state_db=None, tick_seconds=None):
+def serve(port=8765, interactive=False, voice_model_dir=None, voice_profile=None, state_db=None, tick_seconds=None, environment="unknown", mcp_token_file=None):
+    if (environment != "unknown" or mcp_token_file) and not state_db:
+        raise ValueError("Environment and private MCP require persistent state.")
     if state_db and not interactive:
         raise ValueError("Persistent state requires explicit --interactive")
     if tick_seconds is not None and not state_db:
@@ -131,12 +144,13 @@ def serve(port=8765, interactive=False, voice_model_dir=None, voice_profile=None
     if voice_model_dir:
         from .voice import LocalVoice
         voice=LocalVoice(voice_model_dir,voice_profile) if voice_profile else LocalVoice(voice_model_dir)
-    session=(PersistentSun(state_db, tick_seconds if tick_seconds is not None else 60)
+    session=(PersistentSun(state_db, tick_seconds if tick_seconds is not None else 60, environment)
              if state_db else SunSession(interactive=True) if interactive else None)
     try:
         with HTTPServer(('127.0.0.1', port), Handler) as server:
             server.sun_session=session
             server.sun_voice=voice
+            server.mcp_token=prepare_token(mcp_token_file) if mcp_token_file else None
             server.timeout=3
             if isinstance(session, PersistentSun):
                 session.start_clock()
@@ -154,9 +168,11 @@ if __name__ == '__main__':
     parser.add_argument("--voice-profile",help="Optional local preset profile (synthetic Vietnamese Southern male only).")
     parser.add_argument('--state-db',help='Dedicated private SQLite state file; enables persistent clock, explicit --interactive required.')
     parser.add_argument('--tick-seconds',type=int,help='Local clock interval 1..3600 seconds; default 60. No offline catchup.')
+    parser.add_argument("--environment",choices=FEEDS,default="unknown",help="Explicit synthetic clock feed (default unknown); no physical sensor.")
+    parser.add_argument("--mcp-token-file",help="Optional private read capability file; create if absent, never print token.")
     args = parser.parse_args()
     try:
-        serve(args.port,args.interactive,args.voice_model_dir,args.voice_profile,args.state_db,args.tick_seconds)
+        serve(args.port,args.interactive,args.voice_model_dir,args.voice_profile,args.state_db,args.tick_seconds,args.environment,args.mcp_token_file)
     except KeyboardInterrupt:
         pass
     except (LifeError, ValueError, OSError) as error:

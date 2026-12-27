@@ -8,6 +8,7 @@ Các chế độ tách biệt, không kết nối môi trường thật:
 | Cục bộ (phát lại) | `python -m INTERFACE.sun_dashboard` từ thư mục gốc; mở `http://127.0.0.1:8765/`. Nút **Chạy lại VM cục bộ** thực thi lại kịch bản bằng compiler/VM hiện có và kho SQLite tạm. Sau đó giao diện xem kết quả vừa chạy. Không phải vòng đời nền liên tục. |
 | Cục bộ (giao tiếp) | `python -m INTERFACE.sun_dashboard --interactive` cho phép tín hiệu chào, môi trường dịu/nóng/chưa biết và dừng. Phản hồi tiếng Việt lấy từ trạng thái SunSession/DCL của phiên cục bộ riêng, không phải phát lại. |
 | Cục bộ (vận hành 0.4) | `python -m INTERFACE.sun_dashboard --interactive --state-db sun-state.sqlite --tick-seconds 60` · chạy đồng hồ, lưu và tiếp tục cùng một ID. Xem [lõi vận hành](../sun_runtime/README.md). |
+| Cục bộ (môi trường 0.5) | Thêm `--environment recovery` để chạy lịch cảm nhận tổng hợp; tùy chọn `--mcp-token-file sun-read.token` cho client cục bộ đọc cùng ID. [Hướng dẫn](../sun_runtime/ENVIRONMENT.md). |
 
 ## Gặp Mặt Trời
 
