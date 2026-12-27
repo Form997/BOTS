@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from CORE.dots_foundation import AuditLog, EpistemicState, EvidenceRegistry
@@ -51,7 +52,7 @@ class TestStage5SecurityAndRelease(unittest.TestCase):
             rc = generate_release_candidate(REPO_ROOT, rc_version="0.1.0-rc1", out_dir=Path(tmp))
             self.assertTrue(rc["automated_gate_passed"])
             self.assertEqual(rc["secret_scan"]["status"], "CLEAN")
-            self.assertEqual(rc["module_count"], 34)
+            self.assertEqual(rc["module_count"], len(json.loads((Path(__file__).resolve().parents[1] / "dots.dcog.json").read_text(encoding="utf-8"))["modules"]))
             # Automated gate MUST NEVER self-approve a release.
             self.assertEqual(rc["manager_approval"], "PENDING")
             self.assertTrue((Path(tmp) / "release_candidate_0.1.0-rc1.json").is_file())

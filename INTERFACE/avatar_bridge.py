@@ -8,6 +8,7 @@ Then open: http://127.0.0.1:8765/
 from __future__ import annotations
 
 import json
+import re
 import sys
 import threading
 from http import HTTPStatus
@@ -20,10 +21,12 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from CORE.manager_console import ManagerGovernanceConsole
-from DCL.dcl_build import build_workspace
+from DCL.dcl_build import build_workspace, load_manifest_artifacts
 from DCL.dcl_lang import pack_mesh_bundle
 from MODEL_GATEWAY.cognitive_chat import CognitiveChatEngine
+from INTERFACE.portrait_video import PortraitController, MAX_VIDEO_BYTES
 
+PORTRAIT_DIR = _REPO_ROOT / "INTERFACE" / "portrait_studio"
 STUDIO_HTML = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "index.html"
 MODELS_DIR = _REPO_ROOT / "INTERFACE" / "avatar_studio" / "models"
 _ALLOWED_MODEL_EXTS = {".glb", ".gltf", ".vrm", ".jpg", ".jpeg", ".png"}
@@ -37,6 +40,7 @@ class LiveBridgeRuntime:
         self.build_dir = repo_root / "build"
         self.db_path = db_path or (self.build_dir / "dots_live.sqlite")
         self.bundle_path = self.build_dir / "dots.dcogm"
+        self.portrait = PortraitController(PORTRAIT_DIR / "portrait.jpg", self.build_dir)
         self.console: Optional[ManagerGovernanceConsole] = None
         self.chat_engine: Optional[CognitiveChatEngine] = None
         self.boot()
@@ -45,8 +49,8 @@ class LiveBridgeRuntime:
         if self.console is not None:
             self.console.close()
         dcb_dir = self.build_dir / "dcb"
-        build_workspace(repo_root=self.repo_root, out_dir=dcb_dir, verify_on_vm=False)
-        blobs = [p.read_bytes() for p in sorted(dcb_dir.glob("*.dcb"))]
+        manifest = build_workspace(repo_root=self.repo_root, out_dir=dcb_dir, verify_on_vm=False)
+        blobs = load_manifest_artifacts(dcb_dir, manifest)
         self.bundle_path.parent.mkdir(parents=True, exist_ok=True)
         self.bundle_path.write_bytes(pack_mesh_bundle(blobs))
 
@@ -55,6 +59,7 @@ class LiveBridgeRuntime:
         self.chat_engine = CognitiveChatEngine(self.console)
 
     def close(self) -> None:
+        self.portrait.stop(emergency=True)
         if self.console is not None:
             self.console.close()
             self.console = None
@@ -92,7 +97,9 @@ class LiveBridgeRuntime:
             for r in self.console.audit.records()[-12:]
         ]
         return {
-            "mode": "DCVM_2.0_LIVE",
+            "mode": "DCVM_2.0_LIVE",  # Legacy client compatibility
+            "dcl_version": "3.0.0",
+            "runtime_profile": "development-local-first",
             "unit_count": len(rep.execution_order) if rep else 0,
             "total_ops": rep.total_instructions if rep else 0,
             "routes": len(rep.routed_messages) if rep else 0,
@@ -112,6 +119,8 @@ def create_bridge_server(
     repo_root: Path = _REPO_ROOT,
     db_path: Optional[Path] = None,
 ) -> tuple[ThreadingHTTPServer, LiveBridgeRuntime]:
+    if host != "127.0.0.1":
+        raise ValueError("Local avatar bridge may only bind to 127.0.0.1.")
     runtime = LiveBridgeRuntime(repo_root=repo_root, db_path=db_path)
     lock = threading.Lock()
 
@@ -133,8 +142,72 @@ def create_bridge_server(
                 return {}
             return json.loads(self.rfile.read(length).decode("utf-8"))
 
+        def _send_file(self, path: Path, ctype: str) -> None:
+            if not path.is_file() or path.is_symlink() or path.stat().st_size > MAX_VIDEO_BYTES:
+                self._send_json({"error": "File not available."}, HTTPStatus.NOT_FOUND)
+                return
+            data = path.read_bytes()
+            start, end = 0, len(data) - 1
+            header = self.headers.get("Range")
+            if header:
+                match = re.fullmatch(r"bytes=(\d+)-(\d*)", header)
+                if not match:
+                    self.send_error(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    return
+                start = int(match.group(1))
+                end = min(end, int(match.group(2))) if match.group(2) else end
+                if start > end:
+                    self.send_error(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    return
+            self.send_response(HTTPStatus.PARTIAL_CONTENT if header else HTTPStatus.OK)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Accept-Ranges", "bytes")
+            if header:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{len(data)}")
+            self.send_header("Content-Length", str(end-start+1))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data[start:end+1])
+
+        def _portrait_request_allowed(self) -> bool:
+            # Never permit a foreign web page to start a local inference job.
+            expected = f"127.0.0.1:{self.server.server_address[1]}"
+            host = self.headers.get("Host", "")
+            origin = self.headers.get("Origin")
+            valid_hosts = {expected, f"localhost:{self.server.server_address[1]}"}
+            return host in valid_hosts and (origin is None or origin == "http://" + host) and self.headers.get("Content-Type", "").split(";")[0] == "application/json"
+
         def do_GET(self) -> None:  # noqa: N802
-            if self.path in {"/", "/index.html"}:
+            if self.path in {"/", "/index.html", "/portrait/"}:
+                html = (PORTRAIT_DIR / "index.html").read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(html)
+                return
+            if self.path == "/portrait/portrait.jpg":
+                self._send_file(PORTRAIT_DIR / "portrait.jpg", "image/jpeg")
+                return
+            if self.path == "/api/portrait/status":
+                with lock:
+                    state = runtime.portrait.status()
+                    state["demo_available"] = (PORTRAIT_DIR / "demo.mp4").is_file()
+                    self._send_json(state)
+                return
+            if self.path == "/portrait/demo.mp4":
+                self._send_file(PORTRAIT_DIR / "demo.mp4", "video/mp4")
+                return
+            match = re.fullmatch(r"/portrait/output/([0-9a-f]{32})\.mp4", self.path)
+            if match:
+                output = runtime.portrait.video_path(match.group(1))
+                if output is not None:
+                    self._send_file(output, "video/mp4")
+                else:
+                    self._send_json({"error": "Video not available."}, HTTPStatus.NOT_FOUND)
+                return
+            if self.path in {"/studio-3d", "/studio-3d/"}:
                 html = STUDIO_HTML.read_bytes()
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -150,6 +223,21 @@ def create_bridge_server(
                 with lock:
                     assert runtime.chat_engine is not None
                     self._send_json({"ok": True, "memories": runtime.chat_engine.list_dialogue_memories()})
+                return
+            if self.path in {"/api/body/policy", "/api/body/demo"}:
+                # Only deterministic display-only fixtures. No user/device
+                # telemetry, no sensors, no live physiological measurements.
+                from dataclasses import asdict
+                from INTERFACE.embodiment_simulator import demo_frames, load_dcl_limits
+                if self.path == "/api/body/policy":
+                    limits, digest = load_dcl_limits()
+                    self._send_json({"ok": True, "authority": "display_only",
+                                     "calibration": "engineering_simulation_not_biology",
+                                     "policy_digest": digest, "limits": limits})
+                else:
+                    frames = demo_frames()
+                    self._send_json({"ok": True, "origin": "simulated",
+                                     "frames": [asdict(frame) for frame in frames]})
                 return
             if self.path == "/api/models":
                 MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -192,8 +280,24 @@ def create_bridge_server(
         def do_POST(self) -> None:  # noqa: N802
             assert runtime.console is not None
             try:
+                if self.path in {"/api/portrait/render", "/api/portrait/cancel"}:
+                    if not self._portrait_request_allowed():
+                        self._send_json({"error": "Only same-origin local JSON requests are allowed."}, HTTPStatus.FORBIDDEN)
+                        return
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < length <= 8192:
+                        self._send_json({"error": "Invalid request size."}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+                        return
                 body = self._read_json()
                 with lock:
+                    if self.path == "/api/portrait/render":
+                        if runtime.console.emergency_stopped:
+                            raise ValueError("Manager emergency stop is active.")
+                        self._send_json(runtime.portrait.start(body.get("text")))
+                        return
+                    if self.path == "/api/portrait/cancel":
+                        self._send_json(runtime.portrait.stop())
+                        return
                     if self.path == "/api/proposals/approve":
                         prop = runtime.console.approve_proposal(
                             body["goal_id"], reason=body.get("reason", "Approved in Avatar Studio")
@@ -221,13 +325,16 @@ def create_bridge_server(
                         )
                         return
                     if self.path == "/api/emergency-stop":
+                        runtime.portrait.stop(emergency=True)
                         runtime.console.emergency_stop(
                             reason=body.get("reason", "Emergency Stop pressed in Avatar Studio")
                         )
                         self._send_json({"ok": True, "state": runtime.snapshot_state()})
                         return
                     if self.path == "/api/reboot":
+                        runtime.portrait.stop()
                         runtime.boot()
+                        runtime.portrait.resume()
                         self._send_json({"ok": True, "state": runtime.snapshot_state()})
                         return
                     if self.path == "/api/chat":

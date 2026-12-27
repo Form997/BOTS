@@ -9,7 +9,7 @@ from typing import Dict, List, Optional, Tuple
 from CORE.dots_foundation import AuditLog, EvidenceRegistry, generate_canonical_id
 from MEMORY.dots_memory import MemoryStore
 
-from .bytecode import DclOpcode, DecodedDcb, decode_dcb
+from .bytecode import DclOpcode, DecodedDcb, decode_dcb, validate_decoded_program
 from .vm import DclVirtualMachine, VmExecutionReport
 
 
@@ -41,6 +41,7 @@ def resolve_link_order(dcb_blobs: List[bytes]) -> List[Tuple[str, bytes, Decoded
 
     for blob in dcb_blobs:
         decoded = decode_dcb(blob)
+        validate_decoded_program(decoded)
         if decoded.unit_name in by_name:
             raise DclLinkError(f"Duplicate unit '{decoded.unit_name}' in DCL mesh.")
         by_name[decoded.unit_name] = (blob, decoded)

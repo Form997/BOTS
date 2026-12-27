@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from CORE.dots_foundation import EvidenceRegistry
@@ -34,7 +35,7 @@ class TestDclBundleAndRustParser(unittest.TestCase):
             self.assertEqual(dcm, pack_mesh_bundle(blobs))
 
             decoded = unpack_mesh_bundle(dcm)
-            self.assertEqual(len(decoded.unit_names), 34)
+            self.assertEqual(len(decoded.unit_names), len(json.loads((Path(__file__).resolve().parents[1] / "dots.dcog.json").read_text(encoding="utf-8"))["modules"]))
             self.assertEqual(decoded.unit_names[-1], "dots_mesh_boot")
 
             # Tamper detection on .dcm bundle
@@ -51,7 +52,7 @@ class TestDclBundleAndRustParser(unittest.TestCase):
             try:
                 mesh = DclMesh(evidence=EvidenceRegistry(), memory=mem, audit=audit)
                 report = mesh.execute_mesh(list(decoded.dcb_blobs))
-                self.assertEqual(len(report.execution_order), 34)
+                self.assertEqual(len(report.execution_order), len(json.loads((Path(__file__).resolve().parents[1] / "dots.dcog.json").read_text(encoding="utf-8"))["modules"]))
                 self.assertGreaterEqual(report.total_instructions, 130)
                 self.assertTrue(audit.verify_integrity())
             finally:

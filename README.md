@@ -10,6 +10,8 @@
 
 > **Chủ dự án:** HAI ĐẤT | **Trạng thái:** nghiên cứu Local-First. Sun là thực thể mô phỏng có quy luật thực thi được, chưa phải sinh vật, ý thức hay hệ thống được chứng minh vượt Agent. Không dùng 3D, video hoặc kết nối agent thật trong Sun.
 
+**Chân dung cục bộ** — Chạy `python INTERFACE/avatar_bridge.py` để mở [giao diện video](DOCUMENTATION/PORTRAIT_VIDEO.md). Xem [mô phỏng cơ thể](ARCHITECTURE/EMBODIED_HUMAN_FOUNDATION.md) và [kiểm tra bytecode DCL](ARCHITECTURE/DCL_ADMISSION_3.0.md). Trình dựng video cần cấu hình riêng.
+
 ## Sun làm được gì?
 
 | Chức năng | Cách hoạt động |

@@ -66,6 +66,7 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
     """Validate DCL unit and return symbol table mapping ident -> DCL type."""
     symbols: Dict[str, str] = {}
     signal_classif: Dict[str, str] = {}
+    claim_states: Dict[str, str] = {}
     diagnostics: List[ValidationDiagnostic] = []
 
     def declare(name: str, sym_type: str, line: int) -> None:
@@ -142,6 +143,7 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                     )
                 )
             declare(stmt.name, "Claim", stmt.line)
+            claim_states[stmt.name] = stmt.epistemic_state
 
         elif isinstance(stmt, AffectDecl):
             if stmt.target not in symbols:
@@ -186,6 +188,13 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                         f"Only Claim symbols can be verified; '{stmt.claim_name}' is '{symbols[stmt.claim_name]}'.",
                     )
                 )
+            if stmt.claim_name in claim_states:
+                if claim_states[stmt.claim_name] not in {"inferred", "hypothesized", "disputed"}:
+                    diagnostics.append(ValidationDiagnostic("DCL-G-03", stmt.line, "Invalid transition to verified."))
+                else:
+                    claim_states[stmt.claim_name] = "verified"
+            if not stmt.procedure.strip():
+                diagnostics.append(ValidationDiagnostic("DCL-G-03", stmt.line, "Verification requires a named procedure."))
             if not stmt.evidence_names:
                 diagnostics.append(
                     ValidationDiagnostic(
@@ -259,7 +268,7 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                     )
                 )
             # DCL-G-06: R3 commands MUST declare an approval reference.
-            if stmt.risk_class == "R3" and stmt.approval_ref is None:
+            if stmt.risk_class == "R3" and not (stmt.approval_ref or "").strip():
                 diagnostics.append(
                     ValidationDiagnostic(
                         "DCL-G-06",
@@ -519,6 +528,9 @@ def validate_unit(unit: UnitDecl) -> Dict[str, str]:
                         f"Dispute '{stmt.name}' requires two distinct Claim identifiers.",
                     )
                 )
+            for name in (stmt.claim_a, stmt.claim_b):
+                if claim_states.get(name) in {"observed", "inferred", "hypothesized", "verified"}:
+                    claim_states[name] = "disputed"
             declare(stmt.name, "Dispute", stmt.line)
 
         elif isinstance(stmt, RecallStmt):

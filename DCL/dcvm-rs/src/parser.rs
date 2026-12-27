@@ -1,4 +1,4 @@
-//! Native Rust Stage-1 `.dcog` Parser & Static Governance Validator (DCL-G-01..DCL-G-12).
+//! Native Rust Stage-1 `.dcog` Parser & Static Governance Validator (DCL-G-01..DCL-G-18).
 
 use std::collections::{HashMap, HashSet};
 
@@ -29,6 +29,8 @@ fn is_valid_epistemic(s: &str) -> bool {
     )
 }
 
+fn is_valid_mem(c: &str) -> bool { matches!(c, "episodic" | "semantic" | "procedural" | "affective") }
+
 fn is_valid_risk(r: &str) -> bool {
     matches!(r, "R0" | "R1" | "R2" | "R3" | "R4")
 }
@@ -38,6 +40,7 @@ struct Parser {
     pos: usize,
     symbols: HashMap<String, &'static str>,
     signal_classif: HashMap<String, String>,
+    claim_states: HashMap<String, String>,
     diagnostics: Vec<String>,
 }
 
@@ -48,6 +51,7 @@ impl Parser {
             pos: 0,
             symbols: HashMap::new(),
             signal_classif: HashMap::new(),
+            claim_states: HashMap::new(),
             diagnostics: Vec::new(),
         }
     }
@@ -172,7 +176,8 @@ impl Parser {
                 if self.peek().kind == TokenKind::Ident && self.peek().value == "uncalibrated" {
                     self.advance();
                 } else {
-                    let _num = self.expect(TokenKind::Number, None)?;
+                    let n = self.expect(TokenKind::Number, None)?.value.parse::<f64>().unwrap_or(f64::NAN);
+                    if !(0.0..=1.0).contains(&n) { self.diagnostics.push(format!("[DCL-G-02 line {}] Confidence out of range",line)); }
                 }
                 self.expect(TokenKind::Semicolon, None)?;
                 if !is_valid_epistemic(&st) {
@@ -181,6 +186,7 @@ impl Parser {
                 if st == "verified" {
                     self.diagnostics.push(format!("[DCL-G-03 line {}] Claim '{}' cannot be declared directly as verified", line, name));
                 }
+                if sources.is_empty() { self.diagnostics.push(format!("[DCL-G-02 line {}] Claim needs source",line)); }
                 for s in &sources {
                     match self.symbols.get(s) {
                         None => self.diagnostics.push(format!("[DCL-G-02 line {}] Undeclared source '{}'", line, s)),
@@ -190,16 +196,19 @@ impl Parser {
                         _ => {}
                     }
                 }
+                self.claim_states.insert(name.clone(), st);
                 self.declare(name, "Claim", line);
             }
             "affect" => {
                 let name = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Assign, None)?;
                 self.expect(TokenKind::LParen, None)?;
+                let mut axes = HashSet::new();
                 loop {
                     let axis = self.expect(TokenKind::Ident, None)?.value;
                     self.expect(TokenKind::Equals, None)?;
                     let val: f64 = self.expect(TokenKind::Number, None)?.value.parse().unwrap_or(99.0);
+                    if !axes.insert(axis.clone()) { return Err("Duplicate affect axis.".into()); }
                     if !matches!(axis.as_str(), "V" | "R" | "I" | "N" | "S") {
                         self.diagnostics.push(format!("[DCL-G-07 line {}] Unknown affect axis '{}'", line, axis));
                     } else if (axis == "V" && !(-1.0..=1.0).contains(&val)) || (axis != "V" && !(0.0..=1.0).contains(&val)) {
@@ -223,13 +232,20 @@ impl Parser {
             "verify" => {
                 let clm = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Ident, Some("via"))?;
-                let _proc = self.expect(TokenKind::StringLit, None)?;
+                let proc = self.expect(TokenKind::StringLit, None)?.value;
+                if proc.trim().is_empty() { self.diagnostics.push(format!("[DCL-G-03 line {}] Verification requires a procedure",line)); }
                 self.expect(TokenKind::Ident, Some("using"))?;
                 let evs = self.parse_ident_list()?;
                 self.expect(TokenKind::Semicolon, None)?;
                 if self.symbols.get(&clm) != Some(&"Claim") {
                     self.diagnostics.push(format!("[DCL-G-02 line {}] verify target '{}' must be Claim", line, clm));
                 }
+                if let Some(state) = self.claim_states.get_mut(&clm) {
+                    if !matches!(state.as_str(), "inferred" | "hypothesized" | "disputed") {
+                        self.diagnostics.push(format!("[DCL-G-03 line {}] Invalid transition to verified",line));
+                    } else { *state = "verified".into(); }
+                }
+                if evs.is_empty() { self.diagnostics.push(format!("[DCL-G-03 line {}] Verify needs evidence",line)); }
                 for ev in &evs {
                     match self.symbols.get(ev) {
                         None => self.diagnostics.push(format!("[DCL-G-02 line {}] Undeclared evidence '{}'", line, ev)),
@@ -255,6 +271,7 @@ impl Parser {
                 if !is_valid_risk(&risk) {
                     self.diagnostics.push(format!("[DCL-G-02 line {}] Invalid risk '{}'", line, risk));
                 }
+                if evs.is_empty() { self.diagnostics.push(format!("[DCL-G-05 line {}] Proposal needs claim evidence",line)); }
                 for ev in &evs {
                     if self.symbols.get(ev) != Some(&"Claim") {
                         self.diagnostics.push(format!("[DCL-G-05 line {}] Proposal evidence '{}' must be Claim", line, ev));
@@ -275,10 +292,10 @@ impl Parser {
                     self.advance();
                     true
                 } else {
-                    self.expect(TokenKind::StringLit, None)?;
-                    false
+                    self.expect(TokenKind::StringLit, None)?.value.trim().is_empty()
                 };
                 self.expect(TokenKind::Semicolon, None)?;
+                if !is_valid_risk(&risk) { self.diagnostics.push(format!("[DCL-G-02 line {}] Invalid risk",line)); }
                 if risk == "R3" && approval_none {
                     self.diagnostics.push(format!("[DCL-G-06 line {}] R3 command '{}' cannot use approval none", line, name));
                 }
@@ -287,11 +304,13 @@ impl Parser {
             "memory" => {
                 let name = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Ident, Some("class"))?;
-                let _mc = self.expect(TokenKind::Ident, None)?;
+                let mc = self.expect(TokenKind::Ident, None)?.value;
+                if !is_valid_mem(&mc) { self.diagnostics.push(format!("[DCL-G-02 line {}] Invalid memory class",line)); }
                 self.expect(TokenKind::Ident, Some("scope"))?;
                 let _sc = self.expect(TokenKind::StringLit, None)?;
                 self.expect(TokenKind::Ident, Some("important"))?;
-                let _imp = self.expect(TokenKind::Ident, None)?;
+                let imp = self.expect(TokenKind::Ident, None)?.value;
+                if !matches!(imp.as_str(), "true" | "false") { return Err("Expected boolean literal.".into()); }
                 self.expect(TokenKind::Assign, None)?;
                 let _content = self.expect(TokenKind::StringLit, None)?;
                 self.expect(TokenKind::Semicolon, None)?;
@@ -318,15 +337,15 @@ impl Parser {
                 self.expect(TokenKind::Ident, Some("branch"))?;
                 let _br = self.expect(TokenKind::StringLit, None)?;
                 self.expect(TokenKind::Ident, Some("cpu"))?;
-                let _cpu = self.expect(TokenKind::Number, None)?;
+                let cpu = self.expect(TokenKind::Number, None)?.value.parse::<f64>().unwrap_or(0.0);
                 self.expect(TokenKind::Ident, Some("mem"))?;
-                let _mem = self.expect(TokenKind::Number, None)?;
+                let mem = self.expect(TokenKind::Number, None)?.value.parse::<f64>().unwrap_or(0.0);
                 self.expect(TokenKind::Ident, Some("net"))?;
                 let net = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Ident, Some("release_gate"))?;
                 let gate = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Semicolon, None)?;
-                if gate != "manager" || !matches!(net.as_str(), "isolated" | "restricted") {
+                if !cpu.is_finite() || !mem.is_finite() || cpu <= 0.0 || mem <= 0.0 || gate != "manager" || !matches!(net.as_str(), "isolated" | "restricted") {
                     self.diagnostics.push(format!("[DCL-G-09 line {}] Invalid sandbox '{}'", line, name));
                 }
                 self.declare(name, "Sandbox", line);
@@ -340,9 +359,9 @@ impl Parser {
                 self.expect(TokenKind::Ident, Some("grant"))?;
                 let grant: HashSet<String> = self.parse_string_list()?.into_iter().collect();
                 self.expect(TokenKind::Ident, Some("trust"))?;
-                let _tr = self.expect(TokenKind::Ident, None)?;
+                let tr = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Semicolon, None)?;
-                if !grant.is_subset(&decl) {
+                if !grant.is_subset(&decl) || !matches!(tr.as_str(), "active" | "offline" | "quarantined" | "revoked") {
                     self.diagnostics.push(format!("[DCL-G-10 line {}] Node '{}' grant exceeds declare", line, name));
                 }
                 self.declare(name, "Node", line);
@@ -371,6 +390,7 @@ impl Parser {
                 let _tgt = self.expect(TokenKind::StringLit, None)?;
                 let cls = self.expect(TokenKind::Classif, None)?.value;
                 self.expect(TokenKind::Semicolon, None)?;
+                if !matches!(self.symbols.get(&src), Some(&"Signal") | Some(&"Claim")) || classif_rank(&cls).is_none() { self.diagnostics.push(format!("[DCL-G-11 line {}] Invalid route source or classification",line)); }
                 if let (Some(src_cls), Some(dst_r)) = (self.signal_classif.get(&src), classif_rank(&cls)) {
                     if let Some(src_r) = classif_rank(src_cls) {
                         if dst_r < src_r {
@@ -385,7 +405,8 @@ impl Parser {
                 self.expect(TokenKind::Ident, Some("when"))?;
                 let clm = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Ident, Some("is"))?;
-                let _st = self.expect(TokenKind::Ident, None)?;
+                let st = self.expect(TokenKind::Ident, None)?.value;
+                if !is_valid_epistemic(&st) { self.diagnostics.push(format!("[DCL-G-12 line {}] Invalid guard state",line)); }
                 self.expect(TokenKind::Ident, Some("then"))?;
                 let act = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Semicolon, None)?;
@@ -408,7 +429,7 @@ impl Parser {
                 self.expect(TokenKind::Ident, Some("sandbox"))?;
                 let sbx = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Semicolon, None)?;
-                if budget <= 0.0 || !matches!(sbx.as_str(), "isolated" | "restricted") {
+                if !budget.is_finite() || budget <= 0.0 || !matches!(sbx.as_str(), "isolated" | "restricted") {
                     self.diagnostics.push(format!("[DCL-G-13 line {}] Invalid agent '{}'", line, name));
                 }
                 for c in &caps {
@@ -429,7 +450,7 @@ impl Parser {
                 self.expect(TokenKind::Ident, Some("risk"))?;
                 let risk = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Semicolon, None)?;
-                if self.symbols.get(&agt) != Some(&"Agent") || risk == "R3" || evs.is_empty() {
+                if self.symbols.get(&agt) != Some(&"Agent") || !is_valid_risk(&risk) || risk == "R3" || evs.is_empty() {
                     self.diagnostics.push(format!("[DCL-G-14 line {}] Invalid delegate '{}'", line, name));
                 }
                 for ev in &evs {
@@ -449,6 +470,11 @@ impl Parser {
                 if pair.len() != 2 || pair[0] == pair[1] || self.symbols.get(&pair[0]) != Some(&"Claim") || self.symbols.get(&pair[1]) != Some(&"Claim") {
                     self.diagnostics.push(format!("[DCL-G-15 line {}] Invalid dispute '{}'", line, name));
                 }
+                for claim in &pair {
+                    if let Some(state) = self.claim_states.get_mut(claim) {
+                        if matches!(state.as_str(), "observed" | "inferred" | "hypothesized" | "verified") { *state = "disputed".into(); }
+                    }
+                }
                 self.declare(name, "Dispute", line);
             }
             "recall" => {
@@ -456,7 +482,8 @@ impl Parser {
                 self.expect(TokenKind::Ident, Some("from"))?;
                 let _scope = self.expect(TokenKind::StringLit, None)?;
                 self.expect(TokenKind::Ident, Some("class"))?;
-                let _mc = self.expect(TokenKind::Ident, None)?;
+                let mc = self.expect(TokenKind::Ident, None)?.value;
+                if !is_valid_mem(&mc) { self.diagnostics.push(format!("[DCL-G-02 line {}] Invalid memory class",line)); }
                 self.expect(TokenKind::Semicolon, None)?;
                 self.declare(name, "Recall", line);
             }
@@ -469,9 +496,9 @@ impl Parser {
                 self.expect(TokenKind::Ident, Some("rollback"))?;
                 let rb = self.expect(TokenKind::StringLit, None)?.value;
                 self.expect(TokenKind::Ident, Some("risk"))?;
-                let _risk = self.expect(TokenKind::Ident, None)?;
+                let risk = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Semicolon, None)?;
-                if self.symbols.get(&goal) != Some(&"Proposal") || steps.is_empty() || rb.trim().is_empty() {
+                if self.symbols.get(&goal) != Some(&"Proposal") || steps.is_empty() || rb.trim().is_empty() || !is_valid_risk(&risk) {
                     self.diagnostics.push(format!("[DCL-G-16 line {}] Invalid plan '{}'", line, name));
                 }
                 self.declare(name, "Plan", line);
@@ -498,17 +525,19 @@ impl Parser {
                 let clm = self.expect(TokenKind::Ident, None)?.value;
                 self.expect(TokenKind::Ident, Some("affect"))?;
                 self.expect(TokenKind::LParen, None)?;
+                let mut axes = HashSet::new();
                 while self.peek().kind != TokenKind::RParen {
                     let k = self.expect(TokenKind::Ident, None)?.value;
                     self.expect(TokenKind::Equals, None)?;
                     let v: f64 = self.expect(TokenKind::Number, None)?.value.parse().unwrap_or(99.0);
+                    if !axes.insert(k.clone()) { return Err("Duplicate affect axis.".into()); }
                     let ok = if k == "V" { (-1.0..=1.0).contains(&v) } else { (0.0..=1.0).contains(&v) };
-                    if !ok {
+                    if !ok || !matches!(k.as_str(), "V" | "R" | "I" | "N" | "S") {
                         self.diagnostics.push(format!("[DCL-G-18 line {}] Reflect component {}={} out of bounds", line, k, v));
                     }
                     if self.peek().kind == TokenKind::Comma {
                         self.advance();
-                    }
+                    } else { break; }
                 }
                 self.expect(TokenKind::RParen, None)?;
                 self.expect(TokenKind::Ident, Some("summary"))?;

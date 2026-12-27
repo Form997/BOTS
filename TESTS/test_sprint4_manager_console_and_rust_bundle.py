@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from CORE.dots_foundation import AuthorizationOutcome, RiskClass
@@ -29,7 +30,7 @@ class TestSprint4ManagerConsoleAndRustBundle(unittest.TestCase):
             console = ManagerGovernanceConsole(db_path=db_path)
             try:
                 mesh_rep = console.boot_bundle(bundle_path)
-                self.assertEqual(len(mesh_rep.execution_order), 34)
+                self.assertEqual(len(mesh_rep.execution_order), len(json.loads((Path(__file__).resolve().parents[1] / "dots.dcog.json").read_text(encoding="utf-8"))["modules"]))
 
                 proposals = console.list_proposals()
                 commands = console.list_staged_commands()
