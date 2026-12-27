@@ -1,5 +1,6 @@
 """Persistent clock acceptance, real process restart, single owner, fail closed."""
 import json
+from contextlib import closing
 from pathlib import Path
 import re
 import sqlite3
@@ -112,22 +113,22 @@ class RuntimeTests(unittest.TestCase):
         s = self.make()
         s.advance(s.status()['trace_sha256'], {})
         s.close()
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             conn.execute("UPDATE runs SET trace_sha='invalid'")
         with self.assertRaises(LifeError):
             PersistentSun(self.db)
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             self.assertEqual(conn.execute('SELECT trace_sha FROM runs').fetchone()[0], 'invalid')
 
     def test_reject_foreign_db_and_bad_clock(self):
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             conn.execute('CREATE TABLE unrelated (value INTEGER)')
         for interval in [False,0,3601,1.5]:
             with self.assertRaises(LifeError):
                 PersistentSun(self.db, interval)
         with self.assertRaises(LifeError):
             PersistentSun(self.db)
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             self.assertEqual(conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(), [('unrelated',)])
 
     def start_process(self, interval):
