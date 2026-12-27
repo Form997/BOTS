@@ -350,6 +350,22 @@
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.7rem;
       line-height: 1.5; max-height: 150px; overflow-y: auto; color: #b1b8d8; scrollbar-width: thin;
     }
+    @media (max-width: 620px) {
+      :root { --topbar-h: 95px; }
+      .topbar { flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; padding: 6px 8px; }
+      .brand-title { font-size: .78rem; letter-spacing: .01em; }
+      .topbar-actions { gap: 4px; flex-wrap: wrap; }
+      .topbar-actions button { padding: 4px 7px; font-size: .67rem; }
+      .workspace { padding: 6px; gap: 6px; grid-template-rows: 53% minmax(0,1fr); }
+      .stage-hud-top { left: 5px; right: 5px; top: 5px; gap: 3px; align-items: flex-start; }
+      .glass-chip { padding: 4px 6px; font-size: .64rem; border-radius: 8px; }
+      .subtitle-box { left: 5px; right: 5px; bottom: 74px; max-width: none; min-width: 0; padding: 6px 8px; }
+      .subtitle-text { max-height: 3em; overflow-y: auto; font-size: .72rem; }
+      .subtitle-thought { display:none; }
+      .quick-dock { flex-wrap: wrap; justify-content: center; }
+      .quick-dock button { font-size: .67rem; padding: 3px 6px; }
+      .hud-mini { display:none; }
+    }
   </style>
 </head>
 <body>
@@ -357,15 +373,15 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-dot" id="brandDot"></span>
-        <h1 class="brand-title">HAI ĐẤT DOTS V3 • Cô Gái Miền Tây 3D/VR Studio</h1>
+        <h1 class="brand-title">HAI ĐẤT DOTS • Nhân vật ảo 3D</h1>
         <div class="pill-row">
-          <span class="pill" id="unitPill">DCL V3 • 27 Units</span>
-          <span class="pill teal" id="statusPill">CNS ONLINE • SELF-THINKING</span>
+          <span class="pill" id="unitPill">DCL V3 • Chờ kết nối</span>
+          <span class="pill teal" id="statusPill">Chưa xác nhận kết nối DCVM</span>
         </div>
       </div>
       <div class="topbar-actions">
-        <input id="glbInput" type="file" accept=".glb,.gltf,.vrm" style="display:none" />
-        <button id="btnLoadGlb" type="button" class="sm ok" title="Nạp mô hình 3D thật (.glb / .vrm) từ ảnh thật">Nạp 3D (.glb/.vrm)</button>
+        <input id="glbInput" type="file" accept=".glb,.vrm" style="display:none" />
+        <button id="btnLoadGlb" type="button" class="sm ok" title="Nạp GLB/VRM tự chứa (hiển thị hình học)">Nạp 3D (.glb/.vrm)</button>
         <button id="dockSideBtn" type="button" class="sm">Ghim: Trái</button>
         <button id="vrToggleBtn" type="button" class="sm">VR Stereo</button>
         <button id="resetCamBtn" type="button" class="sm">Chính diện</button>
@@ -384,7 +400,7 @@
             <span id="rigTelemetry">Góc nhìn: CHÍNH DIỆN • Mắt: MỞ • Miệng: 0%</span>
           </div>
           <div class="glass-chip">
-            <span>Kéo ngang xoay 360° (thấy tóc sau lưng khi quay lại)</span>
+            <span id="rigMode" aria-live="polite">Đang tải 3D • ảnh tạm thời</span>
           </div>
         </div>
 
@@ -395,10 +411,10 @@
             <span class="sub-wave"><i></i><i></i><i></i><i></i></span>
           </div>
           <div class="subtitle-text" id="subtitleText">
-            Chào Manager HAI ĐẤT! Em đang ngồi bên bàn sách nhìn ra dòng sông miền Tây, sẵn sàng tự suy nghĩ, ghi nhớ và trò chuyện cùng anh.
+            Xin chào HAI ĐẤT! Em là nhân vật ảo thử nghiệm, sẵn sàng trò chuyện khi có kết nối.
           </div>
           <div class="subtitle-thought" id="subtitleThought">
-            Suy nghĩ nội tâm: 27 module DCL V3 đang đồng bộ • Affect ≠ Truth (DCL-G-04)
+            Trạng thái xử lý: Chờ kết nối DCL • Affect ≠ Truth (DCL-G-04)
           </div>
         </div>
 
@@ -408,11 +424,12 @@
             <button id="btnCloseEyes" type="button" class="sm">Nhắm mắt</button>
             <button id="btnOpenMouth" type="button" class="sm">Mở miệng</button>
             <button id="btnWave" type="button" class="sm">Vẫy tay</button>
-            <button id="btnHat" type="button" class="sm active">Nón lá: BẬT</button>
+            <button id="btnNod" type="button" class="sm">Gật đầu</button>
+            <button id="btnHat" type="button" class="sm">Nón lá: TẮT</button>
             <button id="btnAutoBlink" type="button" class="sm active">Auto-Blink</button>
           </div>
           <div class="hud-mini" id="hudOverlay">
-            E_BANK: 27 .dcog | A_BANK: V=+0.72 R=0.42
+            E_BANK: chưa xác nhận | A_BANK: V=+0.72 R=0.42
           </div>
         </div>
       </section>
@@ -456,7 +473,7 @@
 
             <section class="card">
               <div class="card-head">
-                <h2 class="card-title">Giọng nói 6 ngôn ngữ (Lip-Sync)</h2>
+                <h2 class="card-title">Giọng nói cục bộ • khẩu hình gần đúng</h2>
                 <span class="card-tag">multilingual_voice.dcog</span>
               </div>
               <div class="voice-row">
@@ -470,7 +487,7 @@
                 </select>
                 <button id="btnSpeak" type="button" class="ok">Đọc &amp; Phụ đề</button>
               </div>
-              <textarea id="speechText">Chào Manager HAI ĐẤT! Em đang ngồi bên bàn sách nhìn ra dòng sông miền Tây, sẵn sàng tự suy nghĩ và ghi nhớ bền vững cùng anh.</textarea>
+              <textarea id="speechText">Xin chào HAI ĐẤT! Em là nhân vật ảo thử nghiệm. Rất vui được trò chuyện cùng anh.</textarea>
             </section>
           </div>
 
@@ -478,15 +495,18 @@
           <div class="tab-panel" id="tab-style">
             <section class="card">
               <div class="card-head">
-                <h2 class="card-title">Mô hình 3D thật (WebGL GLB / VRM)</h2>
-                <span class="card-tag" id="webglStatusTag">Canvas Mode</span>
+                <h2 class="card-title">Nhân vật 3D (GLB / VRM)</h2>
+                <span class="card-tag" id="webglStatusTag">Đang tải 3D</span>
               </div>
               <div class="btn-grid">
                 <button type="button" class="sm ok" id="btnLoadGlbCard">Chọn file .glb / .vrm</button>
-                <button type="button" class="sm" id="btnToggleCanvas">Về chế độ Canvas</button>
+                <button type="button" class="sm" id="btnToggleCanvas">Ảnh tham chiếu</button>
+                <button type="button" class="sm ok" id="btnLiving">Mở nhân vật sống động</button>
+                <button type="button" class="sm" id="btnPortrait">Cận cảnh khuôn mặt</button>
               </div>
+              <div class="card-tag" id="motorPolicyTag">Giới hạn hiển thị cục bộ</div>
               <div id="localModelsBox" style="font-size:0.74rem; color:var(--text-2); line-height:1.45;">
-                Kéo-thả trực tiếp file <code>.glb</code> hoặc <code>.vrm</code> (tạo từ ảnh thật qua Tripo3D/Meshy/Avaturn) vào khung nhân vật, hoặc đặt vào <code>INTERFACE/avatar_studio/models/</code>.
+                Kéo-thả tệp <code>.glb</code> hoặc <code>.vrm</code> tự chứa. Mô hình phải có rig/morph tương thích để chuyển động.
               </div>
             </section>
 
@@ -505,7 +525,7 @@
             <section class="card">
               <div class="card-head">
                 <h2 class="card-title">Xoay góc nhìn 360° (Kiểm tra tóc &amp; mặt)</h2>
-                <span class="card-tag">True 3D Yaw</span>
+                <span class="card-tag">Khi mở 3D</span>
               </div>
               <div class="btn-grid">
                 <button type="button" class="sm cam-preset" data-yaw="0" data-pitch="0.03">Chính diện (0°)</button>
@@ -581,7 +601,7 @@
 
   <script>
     const SAMPLE_PHRASES = {
-      "vi-VN": "Chào Manager HAI ĐẤT! Em đang ngồi bên bàn sách nhìn ra dòng sông miền Tây, sẵn sàng tự suy nghĩ và ghi nhớ bền vững cùng anh.",
+      "vi-VN": "Xin chào HAI ĐẤT! Em là nhân vật ảo thử nghiệm. Rất vui được trò chuyện cùng anh.",
       "en-US": "Hello Manager HAI DAT! Seated by my wooden book desk overlooking the Mekong River, I am ready to think and remember with you.",
       "ja-JP": "こんにちは、HAI DATマネージャー。メコン川のほとりの机で、自律思考と記憶の準備ができています。",
       "fr-FR": "Bonjour Manager HAI DAT. Assise près de mon bureau de livres face au Mékong, je suis prête à réfléchir avec vous.",
@@ -607,7 +627,7 @@
       speaking: false,
       thinking: false,
       waving: false, waveBlend: 0,
-      wearHat: true,
+      wearHat: false,
       nodTimer: 0,
       estop: false,
       valence: 0.72, targetValence: 0.72,
@@ -617,7 +637,10 @@
       scene: "sunset",
       lookX: 0, lookY: 0,
       smoothLookX: 0, smoothLookY: 0,
-      unitCount: 33,
+      unitCount: null,
+      webglActive: false,
+      listening: false,
+      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       t: 0
     };
     window.__DOTS_AVATAR_STATE = state;
@@ -1420,7 +1443,7 @@
       state.valence = lerp(state.valence, state.targetValence, Math.min(1, dt * 4));
       state.arousal = lerp(state.arousal, state.targetArousal, Math.min(1, dt * 4));
 
-      if (state.autoBlink && !state.eyesClosed && !state.estop) {
+      if ((state.autoBlink || blinkTimer >= 3.2) && !state.eyesClosed && !state.estop && (!state.reducedMotion || blinkTimer >= 3.2)) {
         blinkTimer += dt;
         if (blinkTimer > 3.2) {
           state.blinkAmt = Math.sin(((blinkTimer - 3.2) / 0.16) * Math.PI);
@@ -1430,13 +1453,15 @@
         state.blinkAmt = Math.max(0, state.blinkAmt - dt * 7);
       }
 
-      if (state.speaking && !state.estop) {
-        state.targetMouth = 0.22 + Math.abs(Math.sin(state.t * 15.5)) * 0.72;
+      if (state.estop) { state.targetMouth = 0; state.manualMouth = false; }
+      else if (state.speaking) {
+        state.targetMouth = 0.17 + Math.abs(Math.sin(state.t * 14)) * 0.65;
       } else if (!state.manualMouth) {
         state.targetMouth = 0;
       }
       state.mouthOpen = lerp(state.mouthOpen, state.targetMouth, Math.min(1, dt * 14));
 
+      if (!state.webglActive) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (state.vrStereo) {
         const half = canvas.width / 2;
@@ -1448,22 +1473,25 @@
         drawAvatarViewport(0, canvas.width, canvas.height, 0);
       }
 
-      const cosY = Math.cos(state.yaw);
-      const viewLbl = cosY <= 0.08 ? "SAU LƯNG (TÓC)" : (cosY < 0.78 ? (Math.sin(state.yaw) > 0 ? "NGHIÊNG PHẢI" : "NGHIÊNG TRÁI") : "CHÍNH DIỆN");
+      }
+      const cosY = Math.cos(state.webglActive ? (state.orbitYaw || 0) : state.yaw);
+      const viewLbl = cosY <= 0.08 ? "SAU LƯNG (TÓC)" : (cosY < 0.78 ? (Math.sin(state.webglActive ? (state.orbitYaw || 0) : state.yaw) > 0 ? "NGHIÊNG PHẢI" : "NGHIÊNG TRÁI") : "CHÍNH DIỆN");
       const eyeLbl = state.eyesClosed ? "NHẮM" : (state.blinkAmt > 0.4 ? "CHỚP" : "MỞ");
-      rigTelemetry.textContent = `Góc nhìn: ${viewLbl} • Mắt: ${eyeLbl} • Miệng: ${Math.round(state.mouthOpen * 100)}%`;
-      hudOverlay.textContent = `E_BANK: ${state.unitCount} .dcog | A_BANK: V=${state.valence >= 0 ? "+" : ""}${state.valence.toFixed(2)} R=${state.arousal.toFixed(2)}`;
+      rigTelemetry.textContent = state.webglActive ? `${viewLbl} • Mắt: ${eyeLbl} • Miệng: ${Math.round(state.mouthOpen * 100)}%` : "Ảnh/Canvas • không phải mô hình 3D";
+      hudOverlay.textContent = `E_BANK: ${state.unitCount ?? "chưa kết nối"} .dcog | A_BANK: V=${state.valence >= 0 ? "+" : ""}${state.valence.toFixed(2)} R=${state.arousal.toFixed(2)}`;
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
 
     // Quick Stage Controls
-    document.getElementById("btnBlink").onclick = () => { state.eyesClosed = false; blinkTimer = 3.21; };
+    document.getElementById("btnBlink").onclick = () => { if (state.estop) return; state.eyesClosed = false; blinkTimer = 3.21; };
     document.getElementById("btnCloseEyes").onclick = (e) => {
+      if (state.estop) return;
       state.eyesClosed = !state.eyesClosed;
       e.target.classList.toggle("active", state.eyesClosed);
     };
     document.getElementById("btnOpenMouth").onclick = (e) => {
+      if (state.estop) return;
       state.manualMouth = !state.manualMouth;
       state.targetMouth = state.manualMouth ? 0.85 : 0;
       e.target.classList.toggle("active", state.manualMouth);
@@ -1473,6 +1501,7 @@
       state.waving = !state.waving;
       e.target.classList.toggle("active", state.waving);
     };
+    document.getElementById("btnNod").onclick = () => { if (!state.estop) state.nodTimer = .9; };
     document.getElementById("btnHat").onclick = (e) => {
       state.wearHat = !state.wearHat;
       e.target.classList.toggle("active", state.wearHat);
@@ -1483,11 +1512,12 @@
       e.target.classList.toggle("active", state.autoBlink);
     };
     document.getElementById("vrToggleBtn").onclick = (e) => {
+      if (state.webglActive) { logEvent("VR Stereo hiện chỉ có ở chế độ Canvas; không phải WebXR."); return; }
       state.vrStereo = !state.vrStereo;
       e.target.classList.toggle("active", state.vrStereo);
     };
     document.getElementById("resetCamBtn").onclick = () => {
-      state.targetYaw = 0.08; state.targetPitch = 0.04;
+      state.targetYaw = 0.08; state.targetPitch = 0.04; window.__DOTS_ORBIT?.(0,.04);
     };
 
     document.querySelectorAll(".outfit-btn").forEach((b) => {
@@ -1508,6 +1538,7 @@
       b.onclick = () => {
         state.targetYaw = parseFloat(b.dataset.yaw);
         state.targetPitch = parseFloat(b.dataset.pitch);
+        window.__DOTS_ORBIT?.(state.targetYaw,state.targetPitch);
       };
     });
 
@@ -1515,7 +1546,7 @@
     let subtitleTimer = null;
     function showSubtitle(text, thought, lang) {
       subtitleSpeaker.textContent = `DOTS MIỀN TÂY • ${lang.toUpperCase()}`;
-      subtitleThought.textContent = thought ? `Suy nghĩ nội tâm: ${thought}` : "";
+      subtitleThought.textContent = thought ? `Trạng thái xử lý: ${thought}` : "";
       if (subtitleTimer) clearInterval(subtitleTimer);
       const words = text.split(/\s+/);
       let idx = 0;
@@ -1531,22 +1562,36 @@
     const speechText = document.getElementById("speechText");
     langSelect.onchange = () => { speechText.value = SAMPLE_PHRASES[langSelect.value] || ""; };
 
+    let speechGeneration = 0;
+    function stopSpeech() {
+      speechGeneration++;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.speaking = false; state.targetMouth = 0;
+      subtitleBox.classList.remove("speaking");
+    }
     function speakUtterance(text, lang, thought) {
       if (state.estop) return logEvent("BLOCKED: Speech denied under Emergency Stop");
       if (!text) return;
-      showSubtitle(text, thought || "Đang phát âm đồng bộ Lip-Sync", lang);
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = lang;
-        utter.onstart = () => { state.speaking = true; subtitleBox.classList.add("speaking"); };
-        utter.onend = () => { state.speaking = false; state.targetMouth = 0; subtitleBox.classList.remove("speaking"); };
-        utter.onerror = () => { state.speaking = false; subtitleBox.classList.remove("speaking"); };
-        window.speechSynthesis.speak(utter);
-      } else {
+      stopSpeech();
+      showSubtitle(text, thought || "Phát âm cục bộ • khẩu hình gần đúng", lang);
+      if (!("speechSynthesis" in window)) return logEvent("Không có tổng hợp giọng nói; chỉ hiển thị chữ.");
+      // Web Speech may expose remote voices. Never send conversation text to them.
+      const voices = window.speechSynthesis.getVoices().filter(v => v.localService === true);
+      const voice = voices.find(v => v.lang.toLowerCase() === lang.toLowerCase()) ||
+                    voices.find(v => v.lang.toLowerCase().split("-")[0] === lang.toLowerCase().split("-")[0]);
+      if (!voice) return logEvent("Không có giọng cục bộ cho ngôn ngữ này; chỉ hiển thị chữ.");
+      const generation = speechGeneration;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang; utter.voice = voice;
+      utter.onstart = () => {
+        if (state.estop || generation !== speechGeneration) return;
         state.speaking = true; subtitleBox.classList.add("speaking");
-        setTimeout(() => { state.speaking = false; state.targetMouth = 0; subtitleBox.classList.remove("speaking"); }, 3600);
-      }
+      };
+      utter.onend = utter.onerror = () => {
+        if (generation !== speechGeneration) return;
+        state.speaking = false; state.targetMouth = 0; subtitleBox.classList.remove("speaking");
+      };
+      window.speechSynthesis.speak(utter);
     }
     document.getElementById("btnSpeak").onclick = () => {
       speakUtterance(speechText.value.trim(), langSelect.value, "Phát âm đa ngôn ngữ theo yêu cầu Manager");
@@ -1610,6 +1655,7 @@
       }
     }
 
+    let chatGeneration = 0;
     async function askDots(customMsg) {
       const msg = (customMsg || chatInput.value).trim();
       if (!msg) return;
@@ -1618,12 +1664,14 @@
         showSubtitle("Hệ thống đang ở trạng thái EMERGENCY STOP (fail-closed).", "Bị khóa an toàn theo Foundation §7.4", langSelect.value);
         return;
       }
+      const turnGeneration = ++chatGeneration;
       state.thinking = true;
       thinkTag.textContent = "Đang suy nghĩ...";
-      subtitleThought.textContent = "Suy nghĩ nội tâm: Đang truy xuất ký ức SQLite & suy luận DCL V3...";
+      subtitleThought.textContent = "Trạng thái xử lý: Đang truy xuất ký ức SQLite & suy luận DCL V3...";
 
       if (liveConnected) {
         const res = await postApi("/api/chat", { message: msg, lang: langSelect.value });
+        if (state.estop || turnGeneration !== chatGeneration) return;
         state.thinking = false;
         if (res && res.ok && res.turn) {
           const t = res.turn;
@@ -1639,6 +1687,7 @@
       }
 
       setTimeout(() => {
+        if (state.estop || turnGeneration !== chatGeneration) return;
         state.thinking = false;
         thinkTag.textContent = "Standalone R0/R1";
         let reply = "";
@@ -1670,45 +1719,58 @@
     // Governed 2-Way Voice Microphone Input (OFF by default — Governance Principle #6)
     const btnMic = document.getElementById("btnMic");
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null, micActive = false;
+    let recognition = null, micActive = false, localStopLatch = false;
+    function stopMic() {
+      const rec = recognition;
+      recognition = null; micActive = false; state.listening = false;
+      if (rec) { try { rec.abort(); } catch (_) {} }
+      btnMic.textContent = "Micro: TẮT"; btnMic.classList.remove("danger");
+      btnMic.setAttribute("aria-pressed","false");
+    }
+    btnMic.setAttribute("aria-pressed","false");
     btnMic.onclick = () => {
       if (state.estop) return logEvent("BLOCKED: Mic denied under Emergency Stop");
-      if (!SpeechRec) {
-        showSubtitle("Trình duyệt hiện tại chưa hỗ trợ Web Speech Recognition. Hãy dùng Chrome/Edge hoặc gõ câu hỏi trực tiếp.", "Fallback nhập văn bản an toàn", langSelect.value);
-        return;
-      }
-      if (micActive && recognition) { recognition.stop(); return; }
-      recognition = new SpeechRec();
-      recognition.lang = langSelect.value;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      recognition.onstart = () => {
-        micActive = true; btnMic.textContent = "MIC: ĐANG THU..."; btnMic.classList.add("danger");
-        thinkTag.textContent = "Đang nghe Micro...";
+      if (recognition) { stopMic(); return; }
+      if (!SpeechRec) return showSubtitle("Không hỗ trợ nhận dạng giọng nói cục bộ. Hãy nhập chữ.", "Micro tắt", langSelect.value);
+      const rec = new SpeechRec();
+      if (!("processLocally" in rec)) return showSubtitle("Trình duyệt không xác nhận nhận dạng giọng nói trên thiết bị. Micro vẫn tắt để bảo mật.", "Chỉ nhận chữ", langSelect.value);
+      rec.processLocally = true; rec.continuous = false;
+      rec.lang = langSelect.value; rec.interimResults = false; rec.maxAlternatives = 1;
+      recognition = rec; btnMic.textContent = "Micro: ĐANG XIN QUYỀN";
+      rec.onstart = () => {
+        if (state.estop || recognition !== rec) { try { rec.abort(); } catch (_) {} return; }
+        micActive = true; state.listening = true; btnMic.textContent = "MIC: ĐANG THU...";
+        btnMic.classList.add("danger"); btnMic.setAttribute("aria-pressed","true");
+        thinkTag.textContent = "Đang nghe Micro cục bộ...";
       };
-      recognition.onresult = (ev) => {
-        const transcript = ev.results[0][0].transcript;
-        chatInput.value = transcript; askDots(transcript);
+      rec.onresult = ev => {
+        if (state.estop || recognition !== rec) return;
+        const transcript = ev.results?.[0]?.[0]?.transcript;
+        if (transcript) { chatInput.value = transcript; askDots(transcript); }
       };
-      recognition.onend = () => {
-        micActive = false; btnMic.textContent = "Micro: TẮT"; btnMic.classList.remove("danger");
-        thinkTag.textContent = "CNS V3 • R0/R1";
-      };
-      recognition.start();
+      rec.onend = () => { if (recognition === rec) stopMic(); };
+      rec.onerror = () => { if (recognition === rec) { stopMic(); logEvent("Micro cục bộ không khả dụng."); } };
+      try { rec.start(); } catch (_) { stopMic(); }
     };
-
+    function stopEmbodiment() {
+      chatGeneration++;
+      stopSpeech(); stopMic();
+      state.thinking = false; state.waving = false; state.waveBlend = 0;
+      state.manualMouth = false; state.targetMouth = 0; state.mouthOpen = 0;
+      state.blinkAmt = 0; state.nodTimer = 0; state.eyesClosed = false;
+      ["btnWave","btnOpenMouth","btnCloseEyes"].forEach(id=>document.getElementById(id).classList.remove("active"));
+    }
     document.getElementById("estopBtn").onclick = async (e) => {
+      const wasStopped = state.estop;
+      if (!wasStopped) { localStopLatch = true; state.estop = true; stopEmbodiment(); }
       if (liveConnected) {
-        const res = !state.estop
-          ? await postApi("/api/emergency-stop", { reason: "Manager pressed Emergency Stop in Avatar Studio" })
-          : await postApi("/api/reboot", {});
-        if (res && res.state) applyLiveState(res.state);
-        return;
-      }
-      state.estop = !state.estop;
-      if (state.estop && "speechSynthesis" in window) window.speechSynthesis.cancel();
-      state.speaking = false; state.waving = false;
-      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "CNS ONLINE • SELF-THINKING";
+        const res = await postApi(wasStopped ? "/api/reboot" : "/api/emergency-stop",
+          wasStopped ? {} : {reason:"Manager pressed Emergency Stop in Avatar Studio"});
+        if (res && res.state) { if (wasStopped && !res.state.emergency_stopped) localStopLatch=false; applyLiveState(res.state); return; }
+        // Fail closed locally on API failure.
+        state.estop = true;
+      } else { localStopLatch = !wasStopped; state.estop = localStopLatch; }
+      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "Chưa xác nhận kết nối DCVM";
       statusPill.classList.toggle("danger", state.estop);
       brandDot.classList.toggle("danger", state.estop);
       e.target.textContent = state.estop ? "RESUME SYSTEM" : "EMERGENCY STOP";
@@ -1716,13 +1778,14 @@
 
     function applyLiveState(s) {
       liveConnected = true;
-      state.estop = Boolean(s.emergency_stopped);
-      state.unitCount = s.unit_count || 27;
+      state.estop = localStopLatch || Boolean(s.emergency_stopped);
+      if (state.estop) stopEmbodiment();
+      state.unitCount = s.unit_count ?? null;
       unitPill.textContent = `DCL V3 • ${s.unit_count} Units • ${s.total_ops} Ops`;
       liveModeTag.textContent = `LIVE • ${s.proposals.length} Proposals`;
       cmdCountTag.textContent = `${(s.commands || []).length} staged`;
       auditTag.textContent = s.audit_integrity ? `SQLite SHA-256 OK (${s.audit_count})` : "AUDIT TAMPERED!";
-      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "DCVM/3.0 LIVE • SELF-THINKING";
+      statusPill.textContent = state.estop ? "EMERGENCY STOP • FAIL-CLOSED" : "DCVM/3.0 LIVE";
       statusPill.classList.toggle("danger", state.estop);
       brandDot.classList.toggle("danger", state.estop);
       document.getElementById("estopBtn").textContent = state.estop ? "REBOOT MESH" : "EMERGENCY STOP";
@@ -1793,259 +1856,305 @@
       document.getElementById("val4d").textContent = `${state.timeScale.toFixed(1)}x`;
     };
 
-    logEvent("Booted HAI DAT DOTS V3 — Cô Gái Miền Tây 3D/VR Studio (33 .dcog units).");
+    logEvent("Booted HAI DAT DOTS V3 — Nhân vật ảo 3D Studio; chờ kết nối DCVM.");
   </script>
 
-  <!-- REAL WEBGL 3D ENGINE (Three.js GLTFLoader + OrbitControls + 3D Mekong Desk Stage) -->
+  <!-- Actual 3D GLB renderer. Geometry and motion are local; the existing pinned Three.js CDN is only a library dependency. -->
   <script type="module">
-    const stagePane = document.getElementById("stagePane");
-    const webglStage = document.getElementById("webglStage");
-    const glbInput = document.getElementById("glbInput");
-    const webglStatusTag = document.getElementById("webglStatusTag");
-    const localModelsBox = document.getElementById("localModelsBox");
+    const stage = document.getElementById("stagePane");
+    const webgl = document.getElementById("webglStage");
+    const status = document.getElementById("webglStatusTag");
+    const modelList = document.getElementById("localModelsBox");
+    const mode = document.getElementById("rigMode");
+    const input = document.getElementById("glbInput");
+    const st = window.__DOTS_AVATAR_STATE;
+    const base = location.protocol === "file:" ? "models/" : "/models/";
+    let THREE, Loader, OrbitControls, renderer, scene, camera, controls, keyLight, rimLight;
+    let model = null, morphs = [], joints = {}, selectedOutfit = "";
+    let request = 0, portrait = true, modelLabel = "", fitHeight = 1.65, builtIn = false;
+    let frame = 0, last = 0, loadError = "";
+    const localLimits={head_yaw_limit:17,head_pitch_limit:13,head_speed_limit:60,shoulder_limit:70,
+      elbow_limit:110,limb_speed_limit:100,blink_limit:1,jaw_limit:1,breathing_limit:.01,frame_step_limit:.05};
+    let motorLimits={...localLimits}, policyLabel="Giới hạn hiển thị cục bộ";
+    const rad=deg=>deg*Math.PI/180;
+    // Optional read-only contract from body foundation. Remote values can only
+    // tighten local display bounds, never grant permissions or widen limits.
+    if(location.protocol!=="file:")fetch("/api/body/policy").then(r=>r.ok?r.json():null).then(data=>{
+      if(!data?.ok||data.authority!=="display_only"||data.calibration!=="engineering_simulation_not_biology"||
+         !data.limits||typeof data.policy_digest!=="string"||!/^[a-f0-9]{64}$/i.test(data.policy_digest))return;
+      for(const key of Object.keys(localLimits)){
+        const value=data.limits[key]; if(typeof value!=="number"||!Number.isFinite(value)||value<0)return;
+      }
+      motorLimits=Object.fromEntries(Object.entries(localLimits).map(([key,value])=>[key,Math.min(value,data.limits[key])]));
+      policyLabel="Giới hạn hiển thị DCL · đã đọc";
+      document.getElementById("motorPolicyTag").textContent=policyLabel;
+    }).catch(()=>{});
+    function approach(current,target,speed,dt){
+      const max=rad(speed)*dt;
+      return current+Math.max(-max,Math.min(max,target-current));
+    }
+    let pendingThree;
+    const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,Number.isFinite(Number(v))?Number(v):0));
+    const lerp = (a,b,k) => a+(b-a)*k;
+    const node = name => model?.getObjectByName(name);
+    function modeText(text) { if (mode.textContent !== text) mode.textContent = text; }
 
-    let THREE = null;
-    let GLTFLoader = null;
-    let OrbitControls = null;
-    let renderer = null;
-    let scene = null;
-    let camera = null;
-    let controls = null;
-    let currentModel = null;
-    let morphMeshes = [];
-    let webglActive = false;
+    function fallback(reason) {
+      st.webglActive = false;
+      webgl.classList.remove("active");
+      status.textContent = "Ảnh/Canvas";
+      modeText("Ảnh tham chiếu • không phải 3D");
+      loadError = reason || "";
+      if (reason) modelList.textContent = reason;
+    }
+
+    function stopMotion() {
+      st.waveBlend = 0;
+      if (joints.head) joints.head.rotation.set(0,0,0);
+      if (joints.chest) { joints.chest.scale.set(1,1,1); joints.chest.rotation.set(0,0,0); }
+      for (const key of ["shoulder","elbow","wrist"]) joints[key]?.rotation.set(0,0,0);
+      for (const lid of [joints.lidL,joints.lidR]) if(lid) lid.visible=false;
+      if (joints.mouth) { joints.mouth.visible=false; joints.mouth.scale.set(1,1,1); }
+      for (const mesh of morphs) mesh.morphTargetInfluences.fill(0);
+    }
 
     async function ensureThree() {
-      if (THREE) return true;
-      try {
-        THREE = await import("three");
-        ({ GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js"));
-        ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
-        return true;
-      } catch (err) {
-        webglStatusTag.textContent = "Cần mạng tải Three.js";
-        localModelsBox.textContent = `Không tải được Three.js ES module (offline?): ${err}`;
-        return false;
-      }
+      if (!pendingThree) pendingThree = Promise.all([
+        import("three"), import("three/addons/loaders/GLTFLoader.js"),
+        import("three/addons/controls/OrbitControls.js")
+      ]).then(([t,g,o])=>{ THREE=t; Loader=g.GLTFLoader; OrbitControls=o.OrbitControls; });
+      try { await pendingThree; return true; }
+      catch (_) { pendingThree=null; fallback("Không tải được thư viện Three.js. Ảnh dự phòng không chuyển động 3D. Thử mở lại 3D khi có kết nối."); return false; }
     }
 
-    function initWebglScene() {
-      if (renderer) return;
-      const w = Math.max(300, stagePane.clientWidth);
-      const h = Math.max(300, stagePane.clientHeight);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
-      renderer.shadowMap.enabled = true;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-      webglStage.innerHTML = "";
-      webglStage.appendChild(renderer.domElement);
-
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color("#2b2438");
-      scene.fog = new THREE.FogExp2("#2b2438", 0.055);
-
-      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
-      camera.position.set(0, 1.45, 3.1);
-
-      controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(0, 1.05, 0);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.07;
-      controls.minDistance = 1.1;
-      controls.maxDistance = 7.0;
-      controls.update();
-
-      // Warm Mekong Sunset 3-Point Studio Lighting
-      const hemi = new THREE.HemisphereLight(0xffe6c2, 0x263845, 1.15);
-      scene.add(hemi);
-      const key = new THREE.DirectionalLight(0xffdfb0, 1.8);
-      key.position.set(2.5, 4.2, 3.2);
-      key.castShadow = true;
-      scene.add(key);
-      const rim = new THREE.DirectionalLight(0x88b8ff, 0.9);
-      rim.position.set(-2.8, 2.5, -2.5);
-      scene.add(rim);
-
-      // Real 3D Wooden Veranda Floor + Mekong Wooden Chair & Book Desk
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.72, metalness: 0.05 });
-      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3f2412, roughness: 0.8 });
-      const floor = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.12, 48), darkWoodMat);
-      floor.position.y = -0.06;
-      floor.receiveShadow = true;
-      scene.add(floor);
-
-      // 3D Wooden Desk with 3D Stacked Books in front-left of character
-      const deskGroup = new THREE.Group();
-      const topMesh = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.07, 0.62), woodMat);
-      topMesh.position.set(0, 0.72, 0.72);
-      topMesh.castShadow = true;
-      topMesh.receiveShadow = true;
-      deskGroup.add(topMesh);
-      for (const [lx, lz] of [[-0.68, 0.48], [0.68, 0.48], [-0.68, 0.96], [0.68, 0.96]]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.07), darkWoodMat);
-        leg.position.set(lx, 0.36, lz);
-        deskGroup.add(leg);
-      }
-      // 3D Books on desk
-      const bookCols = [0x2d5a4c, 0x8c2f39, 0x3d5a80];
-      bookCols.forEach((col, i) => {
-        const bk = new THREE.Mesh(
-          new THREE.BoxGeometry(0.28 - i * 0.02, 0.055, 0.21),
-          new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 })
-        );
-        bk.position.set(-0.46, 0.78 + i * 0.056, 0.72);
-        bk.rotation.y = (i - 1) * 0.08;
-        deskGroup.add(bk);
-      });
-      scene.add(deskGroup);
-
-      if ("ResizeObserver" in window) {
-        new ResizeObserver(() => {
-          if (!renderer || !camera) return;
-          const rw = Math.max(300, stagePane.clientWidth);
-          const rh = Math.max(300, stagePane.clientHeight);
-          camera.aspect = rw / rh;
-          camera.updateProjectionMatrix();
-          renderer.setSize(rw, rh);
-        }).observe(stagePane);
-      }
-
-      function animateWebgl() {
-        requestAnimationFrame(animateWebgl);
-        if (!webglActive) return;
-        const st = window.__DOTS_AVATAR_STATE || {};
-        if (currentModel) {
-          // Subtle lifelike breathing + gentle speaking motion
-          const t = performance.now() * 0.001;
-          currentModel.position.y = Math.sin(t * 1.6) * 0.008;
-          if (st.speaking) {
-            currentModel.rotation.y = Math.sin(t * 2.4) * 0.05;
-          }
-          // Drive VRM / GLB morph targets for real Lip-Sync & Blinking when present
-          for (const mesh of morphMeshes) {
-            const dict = mesh.morphTargetDictionary;
-            const infl = mesh.morphTargetInfluences;
-            if (!dict || !infl) continue;
-            for (const key of Object.keys(dict)) {
-              const low = key.toLowerCase();
-              if (low === "aa" || low === "a" || low.includes("mouthopen") || low.includes("jawopen") || low.includes("viseme_aa")) {
-                infl[dict[key]] = st.mouthOpen || 0;
-              } else if (low.includes("blink")) {
-                infl[dict[key]] = st.eyesClosed ? 1 : (st.blinkAmt || 0);
-              }
-            }
-          }
-        }
-        controls.update();
-        renderer.render(scene, camera);
-      }
-      animateWebgl();
-    }
-
-    async function loadGlbFromUrl(url, label) {
-      const ok = await ensureThree();
-      if (!ok) return;
-      initWebglScene();
-      webglStatusTag.textContent = `Đang nạp ${label}...`;
-
-      const loader = new GLTFLoader();
-      loader.load(
-        url,
-        (gltf) => {
-          if (currentModel) scene.remove(currentModel);
-          currentModel = gltf.scene;
-          morphMeshes = [];
-
-          // Auto-scale model to ~1.65m natural human height & plant feet at y=0
-          const box = new THREE.Box3().setFromObject(currentModel);
-          const size = new THREE.Vector3();
-          const center = new THREE.Vector3();
-          box.getSize(size);
-          box.getCenter(center);
-          const maxDim = Math.max(size.y, 0.01);
-          const scaleFactor = 1.65 / maxDim;
-          currentModel.scale.setScalar(scaleFactor);
-          box.setFromObject(currentModel);
-          box.getCenter(center);
-          currentModel.position.x -= center.x;
-          currentModel.position.z -= center.z;
-          currentModel.position.y -= box.min.y;
-
-          currentModel.traverse((obj) => {
-            if (obj.isMesh) {
-              obj.castShadow = true;
-              obj.receiveShadow = true;
-              if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
-                morphMeshes.push(obj);
-              }
-            }
-          });
-
-          scene.add(currentModel);
-          webglActive = true;
-          webglStage.classList.add("active");
-          webglStatusTag.textContent = `WebGL 3D: ${label} (${morphMeshes.length} morphs)`;
-        },
-        undefined,
-        (err) => {
-          webglStatusTag.textContent = "Lỗi nạp 3D";
-          localModelsBox.textContent = `Không đọc được file 3D '${label}': ${err}`;
-        }
+    function orbit(yaw=0,pitch=.03, distance=null) {
+      if (!camera || !controls) return;
+      const d=distance ?? camera.position.distanceTo(controls.target);
+      const elev=clamp(pitch,-.38,.38);
+      camera.position.set(
+        controls.target.x + d*Math.sin(yaw)*Math.cos(elev),
+        controls.target.y + d*Math.sin(elev),
+        controls.target.z + d*Math.cos(yaw)*Math.cos(elev)
       );
+      controls.update();
+    }
+    window.__DOTS_ORBIT = orbit;
+    function fit() {
+      if (!camera || !controls || !model) return;
+      const h=fitHeight;
+      controls.target.set(0,h*(portrait?.72:.5),0);
+      const visibleHeight=h*(portrait?.72:1.30);
+      const d = Math.max(visibleHeight/(2*Math.tan(camera.fov*Math.PI/360)),
+                        (portrait?.75:1.1)/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(.25,camera.aspect)));
+      orbit(0,.015,d);
     }
 
-    function handleFile(file) {
-      if (!file) return;
-      const objUrl = URL.createObjectURL(file);
-      loadGlbFromUrl(objUrl, file.name);
+    function init() {
+      if (renderer) return;
+      renderer = new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false});
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+      renderer.outputColorSpace=THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled=true;
+      renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+      renderer.toneMapping=THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure=1.10;
+      const element=renderer.domElement;
+      element.setAttribute("aria-label","Nhân vật 3D tương tác, kéo để xoay");
+      element.setAttribute("tabindex","0");
+      webgl.append(element);
+      element.addEventListener("webglcontextlost", ev=>{ ev.preventDefault(); fallback("WebGL bị mất kết nối. Dùng ảnh dự phòng cho đến khi tải lại trang."); });
+      element.addEventListener("pointermove",ev=>{
+        if (ev.pointerType==="touch") return;
+        const box=element.getBoundingClientRect();
+        st.lookX=clamp((ev.clientX-box.left)/box.width*2-1,-1,1);
+        st.lookY=clamp((ev.clientY-box.top)/box.height*2-1,-1,1);
+      });
+      element.addEventListener("pointerleave",()=>{st.lookX=0;st.lookY=0;});
+      element.addEventListener("keydown", ev=>{
+        if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(ev.key)) return;
+        ev.preventDefault();
+        const yaw=controls.getAzimuthalAngle()+(ev.key==="ArrowRight"?.18:ev.key==="ArrowLeft"?-.18:0);
+        const pitch=Math.PI/2-controls.getPolarAngle()+(ev.key==="ArrowUp"?.1:ev.key==="ArrowDown"?-.1:0);
+        orbit(yaw,pitch);
+      });
+      scene=new THREE.Scene();
+      scene.background=new THREE.Color("#242c38");
+      scene.fog=new THREE.FogExp2("#242c38",.025);
+      camera=new THREE.PerspectiveCamera(37,1,.05,30);
+      camera.position.set(0,1.25,2.8);
+      controls=new OrbitControls(camera,element);
+      controls.enableDamping=true;
+      controls.dampingFactor=.13;
+      controls.enablePan=false; controls.minDistance=.45; controls.maxDistance=6;
+      controls.minPolarAngle=.40; controls.maxPolarAngle=2.15;
+      controls.target.set(0,1.15,0);
+      scene.add(new THREE.HemisphereLight(0xfff6f0,0xc7bdbd,2.0));
+      keyLight=new THREE.DirectionalLight(0xfff1e9,1.45);
+      keyLight.position.set(2,3,3); keyLight.castShadow=true; keyLight.shadow.mapSize.set(1024,1024); keyLight.shadow.bias=-.0008; keyLight.shadow.normalBias=.022; scene.add(keyLight);
+      rimLight=new THREE.DirectionalLight(0xd6ddff,1.0);
+      rimLight.position.set(-2,3,-2); scene.add(rimLight);
+      const floor=new THREE.Mesh(new THREE.CylinderGeometry(3,3,.08,64),new THREE.MeshStandardMaterial({color:0x373d49,roughness:.91}));
+      floor.position.y=-.044; floor.receiveShadow=true; scene.add(floor);
+      const platform=new THREE.Mesh(new THREE.CylinderGeometry(.65,.72,.05,64),new THREE.MeshStandardMaterial({color:0x57474c,roughness:.85}));
+      platform.position.y=-.025; platform.receiveShadow=true; scene.add(platform);
+      function resize() {
+        if (!renderer || !camera) return;
+        const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+        camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+        if(model) fit();
+      }
+      if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
+      else window.addEventListener("resize",resize);
+      resize();
+      requestAnimationFrame(animate);
     }
 
-    document.getElementById("btnLoadGlb").onclick = () => glbInput.click();
-    document.getElementById("btnLoadGlbCard").onclick = () => glbInput.click();
-    glbInput.onchange = (e) => handleFile(e.target.files[0]);
-
-    document.getElementById("btnToggleCanvas").onclick = () => {
-      webglActive = false;
-      webglStage.classList.remove("active");
-      webglStatusTag.textContent = "Canvas Mode";
-    };
-
-    // Drag & Drop .glb / .vrm directly onto stagePane
-    stagePane.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      stagePane.classList.add("drag-over");
-    });
-    stagePane.addEventListener("dragleave", () => stagePane.classList.remove("drag-over"));
-    stagePane.addEventListener("drop", (e) => {
-      e.preventDefault();
-      stagePane.classList.remove("drag-over");
-      const file = e.dataTransfer?.files?.[0];
-      if (file) handleFile(file);
-    });
-
-    // Auto-discover any .glb/.vrm files in INTERFACE/avatar_studio/models/ via /api/models
-    if (window.location.protocol !== "file:") {
-      fetch("/api/models")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
-          if (d && d.models && d.models.length > 0) {
-            localModelsBox.innerHTML = "";
-            d.models.forEach((name) => {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "sm ok";
-              btn.style.margin = "2px 4px 2px 0";
-              btn.textContent = `Mở ${name}`;
-              btn.onclick = () => loadGlbFromUrl(`/models/${encodeURIComponent(name)}`, name);
-              localModelsBox.appendChild(btn);
-            });
+    function disposeModel(old) {
+      if (!old) return;
+      scene.remove(old);
+      const geoms=new Set(), mats=new Set(), maps=new Set();
+      old.traverse(o=>{if(o.geometry)geoms.add(o.geometry);for(const m of [].concat(o.material||[]))mats.add(m);});
+      for (const m of mats) for (const key of Object.keys(m)) if(m[key]?.isTexture)maps.add(m[key]);
+      geoms.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());
+    }
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt=Math.min(motorLimits.frame_step_limit,Math.max(0,(now-(last||now))/1000));last=now;
+      if (!st.webglActive || !renderer || !model) return;
+      frame++;
+      const t=st.t||0, reduced=st.reducedMotion;
+      const jaw=st.estop?0:clamp(st.mouthOpen,0,motorLimits.jaw_limit), blink=st.estop?0:st.eyesClosed?motorLimits.blink_limit:clamp(st.blinkAmt,0,motorLimits.blink_limit);
+      const valence=clamp(st.valence,-1,1), wave=st.estop?0:clamp(st.waveBlend);
+      if (st.estop) stopMotion();
+      else {
+        for(const mesh of morphs){
+          for(const [key,index] of Object.entries(mesh.morphTargetDictionary)){
+            const name=key.toLowerCase();
+            const target=name.includes("blink")?blink:
+              name==="aa"||name==="a"||name.includes("jawopen")||name.includes("mouthopen")||name.includes("viseme_aa")?jaw:
+              name.includes("smile")?Math.max(0,valence)*.4*(1-jaw):0;
+            if(name.includes("blink")||name.includes("smile")||name.includes("jawopen")||name.includes("mouthopen")||name.includes("viseme_aa")||["a","aa"].includes(name))
+              mesh.morphTargetInfluences[index]=target;
           }
-        })
-        .catch(() => {});
+        }
+        // Local bounded motor proxies: head ± 17° yaw, ± 13° pitch; shoulder
+        // abduction ≤ 70°, elbow flexion ≤ 110°, wrist ± 18°. Not biomechanics.
+        if(joints.head){
+          const nod=st.nodTimer>0 ? Math.sin(clamp(st.nodTimer/.9)*Math.PI)*.20 : 0;
+          const focusX=st.thinking?.15:clamp(st.smoothLookX,-1,1)*.21;
+          const focusY=st.listening?-.04:clamp(st.smoothLookY,-1,1)*.12;
+          const speakingNod=st.speaking&&!reduced?Math.sin(t*2.6)*.028:0;
+          joints.head.rotation.y=approach(joints.head.rotation.y,clamp(focusX,-rad(motorLimits.head_yaw_limit),rad(motorLimits.head_yaw_limit)),motorLimits.head_speed_limit,dt);
+          joints.head.rotation.x=approach(joints.head.rotation.x,clamp(focusY+nod+speakingNod,-rad(motorLimits.head_pitch_limit),rad(motorLimits.head_pitch_limit)),motorLimits.head_speed_limit,dt);
+          joints.head.rotation.z=approach(joints.head.rotation.z,st.listening?.035:0,motorLimits.head_speed_limit,dt);
+        }
+        if(joints.chest){
+          const breath=reduced?0:Math.sin(t*1.7)*Math.min(.008,motorLimits.breathing_limit/1.2);
+          joints.chest.scale.set(1+breath,1+breath*.45,1+breath*1.2);
+        }
+        if(joints.shoulder){
+          joints.shoulder.rotation.z=approach(joints.shoulder.rotation.z,wave*Math.min(1.15,rad(motorLimits.shoulder_limit)),motorLimits.limb_speed_limit,dt);
+          joints.shoulder.rotation.x=approach(joints.shoulder.rotation.x,-wave*Math.min(.14,rad(motorLimits.shoulder_limit)),motorLimits.limb_speed_limit,dt);
+        }
+        if(joints.elbow)joints.elbow.rotation.z=approach(joints.elbow.rotation.z,wave*Math.min(1.45,rad(motorLimits.elbow_limit)),motorLimits.limb_speed_limit,dt);
+        if(joints.wrist)joints.wrist.rotation.z=approach(joints.wrist.rotation.z,wave*(reduced?.1:Math.sin(t*5)*.25),motorLimits.limb_speed_limit,dt);
+        for(const lid of [joints.lidL,joints.lidR])if(lid){lid.visible=blink>.18;lid.scale.y=Math.max(.05,blink);}
+        if(joints.mouth){
+          joints.mouth.visible=jaw>.15;
+          joints.mouth.scale.set(1,Math.max(.025,jaw),1);
+          joints.mouth.position.y=.069-.012*jaw;
+        }
+      }
+      if(joints.hat)joints.hat.visible=Boolean(st.wearHat);
+      if(builtIn&&selectedOutfit!==st.outfit){
+        selectedOutfit=st.outfit;
+        const color=selectedOutfit==="lotus"?0xc17a9e:selectedOutfit==="white"?0xd7d5df:0xa875ae;
+        model.traverse(o=>{if(o.isMesh&&o.material?.name==="AoBaBa")o.material.color.setHex(color);});
+      }
+      scene.background.set(st.scene==="morning"?0x49636b:0x302c3d);
+      scene.fog.color.copy(scene.background);
+      keyLight.color.set(st.scene==="morning"?0xe9f2ff:0xffeee1);
+      st.orbitYaw=controls.getAzimuthalAngle();
+      const action=st.estop?"DỪNG":st.listening?"ĐANG NGHE":st.speaking?"ĐANG NÓI":st.thinking?"ĐANG XỬ LÝ":"SẴN SÀNG";
+      modeText((builtIn?"3D nguyên mẫu":"3D nhập") + " • " + action);
+      controls.update(); renderer.render(scene,camera);
     }
+
+    async function load(url,label,localObject=false) {
+      const ticket=++request;
+      status.textContent="Đang tải 3D";
+      modeText("Đang tải mô hình 3D");
+      if(!await ensureThree() || ticket!==request){if(localObject)URL.revokeObjectURL(url);return;}
+      try { init(); } catch (_) { fallback("Thiết bị không hỗ trợ WebGL. Đang dùng ảnh dự phòng."); if(localObject)URL.revokeObjectURL(url);return; }
+      const manager=new THREE.LoadingManager();
+      // Imported binary model should be self-contained. Do not fetch external
+      // texture/model dependencies that may be hidden in an untrusted upload.
+      manager.setURLModifier(resource=>{
+        if(resource.startsWith("blob:")||resource.startsWith("data:"))return resource;
+        const resolved=new URL(resource,location.href);
+        if(resolved.href===new URL(url,location.href).href) return resource;
+        if(!localObject&&resolved.origin===location.origin&&resolved.pathname.startsWith("/models/"))return resource;
+        throw Error("Chỉ cho phép tài nguyên mô hình cục bộ");
+      });
+      try{
+        const gltf=await new Loader(manager).loadAsync(url);
+        if(ticket!==request){disposeModel(gltf.scene);return;}
+        disposeModel(model);model=gltf.scene;modelLabel=label;
+        const box=new THREE.Box3().setFromObject(model), size=box.getSize(new THREE.Vector3());
+        if(!(size.y>0&&Number.isFinite(size.y)))throw Error("Kích thước mô hình không hợp lệ");
+        builtIn=Boolean(node("DOTS_Living_Rig"));
+        model.scale.setScalar(builtIn?1:1.65/size.y);
+        box.setFromObject(model);const center=box.getCenter(new THREE.Vector3());
+        model.position.set(builtIn?0:-center.x,-box.min.y,builtIn?0:-center.z);
+        model.updateMatrixWorld(true);
+        fitHeight=builtIn?1.68:1.65;
+        morphs=[];
+        model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.morphTargetDictionary&&o.morphTargetInfluences)morphs.push(o);}});
+        builtIn=Boolean(node("DOTS_Living_Rig"));
+        joints={head:node("HeadPivot"),chest:node("ChestPivot"),shoulder:node("Shoulder_R"),
+          elbow:node("Elbow_R"),wrist:node("Wrist_R"),mouth:node("MouthInnerPivot"),hat:node("HatPivot"),lidL:node("LidPivot_L"),lidR:node("LidPivot_R")};
+        if(joints.mouth)joints.mouth.visible=false;
+        for(const lid of [joints.lidL,joints.lidR])if(lid)lid.visible=false;
+        if(joints.hat)joints.hat.visible=Boolean(st.wearHat);
+        selectedOutfit="";
+        scene.add(model); st.webglActive=true; st.vrStereo=false; webgl.classList.add("active");
+        const count=morphs.reduce((sum,m)=>sum+Object.keys(m.morphTargetDictionary).length,0);
+        status.textContent=builtIn?"3D sống động thử nghiệm":`WebGL • ${count} morph`;
+        modeText("3D • SẴN SÀNG");
+        loadError="";portrait=builtIn;fit();
+      }catch(err){if(ticket===request)fallback("Không tải được mô hình 3D: "+String(err.message||err));}
+      finally{if(localObject)URL.revokeObjectURL(url);}
+    }
+    function handle(file){if(!file)return;if(!/\.(glb|vrm)$/i.test(file.name)){fallback("Chọn GLB/VRM tự chứa.");return;}if(file.size>100*1024*1024){fallback("Tệp quá lớn (giới hạn 100 MB).");return;}load(URL.createObjectURL(file),file.name,true);}
+    const openLiving=()=>load(base+"living_avatar.glb","DOTS Living");
+    document.getElementById("btnLiving").onclick=openLiving;
+    document.getElementById("btnLoadGlb").onclick=document.getElementById("btnLoadGlbCard").onclick=()=>input.click();
+    input.onchange=e=>{handle(e.target.files?.[0]);input.value="";};
+    document.getElementById("btnToggleCanvas").onclick=()=>{request++;fallback("");};
+    document.getElementById("btnPortrait").onclick=e=>{if(!st.webglActive)return;portrait=!portrait;e.target.textContent=portrait?"Xem toàn thân":"Cận cảnh khuôn mặt";fit();};
+    stage.addEventListener("dragover",e=>{e.preventDefault();stage.classList.add("drag-over");});
+    stage.addEventListener("dragleave",()=>stage.classList.remove("drag-over"));
+    stage.addEventListener("drop",e=>{e.preventDefault();stage.classList.remove("drag-over");handle(e.dataTransfer?.files?.[0]);});
+    if(location.protocol!=="file:")fetch("/api/models").then(r=>r.ok?r.json():null).then(d=>{
+      if(!d?.models?.length||loadError)return;modelList.replaceChildren();
+      for(const name of d.models.filter(n=>/\.(glb|vrm)$/i.test(n))){
+        const b=document.createElement("button");b.type="button";b.className="sm ok";b.style.margin="2px";
+        b.textContent="Mở "+name;b.onclick=()=>load(base+encodeURIComponent(name),name);modelList.append(b);
+      }
+    }).catch(()=>{});
+    // Observational diagnostics: used for browser regression tests, not a control channel.
+    window.__DOTS_RIG_SNAPSHOT=()=>({
+      active:st.webglActive,builtIn,modelLabel,frame,loadError,policyLabel,motorLimits:{...motorLimits},
+      head:joints.head?.rotation.toArray().slice(0,3)||null,
+      shoulder:joints.shoulder?.rotation.z??null,elbow:joints.elbow?.rotation.z??null,
+      chest:joints.chest?.scale.toArray()||null,
+      hat:joints.hat?.visible??null,mouth:joints.mouth?.visible??null, lids:[joints.lidL?.visible??null,joints.lidR?.visible??null],
+      yaw:controls?.getAzimuthalAngle()??null,
+      morphs:Object.fromEntries(morphs.flatMap(m=>Object.entries(m.morphTargetDictionary).map(([k,i])=>[k,m.morphTargetInfluences[i]]))),
+      stopped:st.estop,listening:st.listening,speaking:st.speaking
+    });
+    document.getElementById("btnPortrait").textContent="Xem toàn thân";
+    openLiving();
   </script>
 </body>
 </html>
