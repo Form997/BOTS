@@ -2,6 +2,7 @@
 import asyncio
 import json
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -59,9 +60,25 @@ async def run(interactive):
             print('MCP',init.protocolVersion,'interactive' if interactive else 'readonly','passed')
 
 
+async def test_portable_launcher():
+    # The actual desktop profile starts in another working directory.
+    from INTERFACE.sun_mcp.config import config
+    launch=config('claude-desktop')['mcpServers']['sun']
+    with TemporaryDirectory() as cwd:
+        params=StdioServerParameters(command=launch['command'],args=launch['args'],cwd=cwd)
+        async with stdio_client(params) as (r,w):
+            async with ClientSession(r,w) as session:
+                await session.initialize()
+                assert set(t.name for t in (await session.list_tools()).tools)==READ
+                result=await value(session,'sun_status')
+                assert result['task']['phase']=='completed'
+        print('Absolute-path desktop launch passed')
+
+
 async def main():
     await run(False)
     await run(True)
+    await test_portable_launcher()
 
 
 if __name__=='__main__':

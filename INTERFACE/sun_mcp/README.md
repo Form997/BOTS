@@ -2,6 +2,8 @@
 
 MCP là **lớp giao tiếp** giữa client và công cụ Sun. DCL-Life, DCL-Mission và DCVM vẫn quyết định trạng thái. Đây không phải chatbot tổng quát, thực thể sinh học, đường truyền đến mọi agent, hay đồng hồ chạy nền liên tục.
 
+[**Bộ cấu hình ChatGPT/Codex, Claude, Gemini, Antigravity, DeepSeek Harness, Copilot và VS Code**](CLIENTS.md)
+
 ## 1. Dùng với GitHub Copilot
 
 [GitHub: cấu hình MCP của kho](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/configure-mcp-servers).
