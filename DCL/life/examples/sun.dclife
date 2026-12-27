@@ -1,0 +1,80 @@
+# HAI ĐẤT — nhân vật số thử nghiệm, không phải sinh vật y học.
+# Mỗi giá trị là đơn vị trừu tượng có giới hạn, không phải chỉ số sinh tồn.
+life 0.1 Sun
+
+resource energy food = 500
+resource energy reserve = 60
+resource energy spent = 0
+resource water supply = 200
+resource water hydration = 80
+resource water returned = 0
+
+state fatigue 0..100 = 0
+state discomfort 0..100 = 0
+state familiar 0..100 = 0
+state observed 0..1000 = 0
+state resting 0..1 = 0
+
+# Từng khung lấy cảm nhận mới; không có mẫu thì unknown, không bịa giá trị.
+sense food_near 0..1
+sense water_near 0..1
+sense warmth 0..100
+sense greeting 0..1
+
+invariant reserve <= 100
+invariant hydration <= 100
+
+# Mọi quy luật sinh tồn được viết bằng DCL-Life.
+rule feed when food_near == 1 and reserve < 40 and food > 0:
+    transfer min(food, min(20, 100 - reserve)) from food to reserve
+    emit replenish
+end
+rule drink when water_near == 1 and hydration < 60 and supply > 0:
+    transfer min(supply, min(15, 100 - hydration)) from supply to hydration
+    emit hydrate
+end
+rule observe_warmth when known(warmth):
+    set observed = min(1000, observed + 1)
+end
+rule warm_environment when warmth > 70:
+    set discomfort = min(100, discomfort + 8)
+    emit seek_cooler_space
+end
+rule mild_environment when warmth >= 30 and warmth <= 70:
+    set discomfort = max(0, discomfort - 4)
+end
+rule cold_environment when warmth < 30:
+    set discomfort = min(100, discomfort + 5)
+    emit seek_warmer_space
+end
+# Experience is intentionally small and bounded, not a claim of human emotion.
+rule greet when greeting == 1:
+    set familiar = min(100, familiar + 3)
+    emit acknowledge_greeting
+end
+rule sensory_gap when not known(warmth):
+    emit warmth_unknown
+end
+rule need_rest when reserve < 25 or hydration < 30 or fatigue >= 25 or discomfort >= 40:
+    set resting = 1
+    emit rest
+end
+rule resume_activity when resting == 1 and reserve >= 40 and hydration >= 55 and fatigue <= 8 and discomfort < 30:
+    set resting = 0
+    emit resume
+end
+rule rest_cycle when resting == 1 and reserve >= 1 and hydration >= 1:
+    transfer 1 from reserve to spent
+    transfer 1 from hydration to returned
+    set fatigue = max(0, fatigue - 3)
+end
+rule active_cycle when resting == 0 and reserve >= 3 and hydration >= 2:
+    transfer 3 from reserve to spent
+    transfer 2 from hydration to returned
+    set fatigue = min(100, fatigue + 2)
+    emit active
+end
+rule depleted when reserve == 0 or hydration == 0:
+    emit resource_depleted
+    halt
+end

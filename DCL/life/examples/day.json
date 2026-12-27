@@ -1,0 +1,298 @@
+[
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 1
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 1
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 90,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 90,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 90,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 90,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 90,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 90,
+    "greeting": 1
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 1
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 1,
+    "water_near": 1,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 1
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  },
+  {
+    "food_near": 0,
+    "water_near": 0,
+    "warmth": 50,
+    "greeting": 0
+  }
+]
