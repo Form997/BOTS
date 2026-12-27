@@ -1,7 +1,7 @@
-//! Native Rust Stage-1 `.dcog` -> `.dcb` (DCLB/0.3) Compiler (zero external crates).
-//! Validates `.dcog` via `parser::check_dcl_source` and emits sealed `DCLB/0.3` bytecode.
+//! Native Rust Stage-1 `.dcog` -> `.dcb` (DCLB/3.0) Compiler (zero external crates).
+//! Validates `.dcog` via `parser::check_dcl_source` and emits sealed `DCLB/3.0` bytecode.
 
-use crate::dcb::{DclOpcode, DCB_MAGIC};
+use crate::dcb::{DclOpcode, DCB_MAGIC, MAX_DCB_BYTES};
 use crate::lexer::{tokenize, Token, TokenKind};
 use crate::parser::check_dcl_source;
 use crate::sha256::{hex_encode, sha256};
@@ -15,11 +15,18 @@ fn json_escape(s: &str) -> String {
             '\\' => out.push_str("\\\\"),
             '\n' => out.push_str("\\n"),
             '\t' => out.push_str("\\t"),
+            ch if ch < ' ' => out.push_str(&format!("\\u{:04x}", ch as u32)),
             other => out.push(other),
         }
     }
     out.push('"');
     out
+}
+
+fn json_number(s: &str) -> Result<String, String> {
+    let n: f64 = s.parse().map_err(|_| "Invalid DCL number.")?;
+    if !n.is_finite() { return Err("Non-finite DCL number.".into()); }
+    Ok(n.to_string())
 }
 
 fn json_str_array(items: &[String]) -> String {
@@ -117,7 +124,7 @@ impl Emitter {
                     let conf_json = if conf_tok.value == "uncalibrated" {
                         "null".to_string()
                     } else {
-                        conf_tok.value
+                        json_number(&conf_tok.value)?
                     };
                     self.advance(); // ';'
                     self.push_op(
@@ -140,7 +147,7 @@ impl Emitter {
                     while self.peek().kind != TokenKind::RParen {
                         let axis = self.advance().value;
                         self.advance(); // '='
-                        let val = self.advance().value;
+                        let val = json_number(&self.advance().value)?;
                         pairs.push((axis, val));
                         if self.peek().kind == TokenKind::Comma {
                             self.advance();
@@ -262,7 +269,7 @@ impl Emitter {
                     self.advance(); // 'on'
                     let tr = self.advance().value;
                     self.advance(); // 'limit'
-                    let lim = self.advance().value;
+                    let lim = json_number(&self.advance().value)?;
                     self.advance(); // 'cap'
                     let cap = self.advance().value;
                     self.advance(); // 'risk'
@@ -285,9 +292,9 @@ impl Emitter {
                     self.advance(); // 'branch'
                     let br = self.advance().value;
                     self.advance(); // 'cpu'
-                    let cpu = self.advance().value;
+                    let cpu = json_number(&self.advance().value)?;
                     self.advance(); // 'mem'
-                    let mem = self.advance().value;
+                    let mem = json_number(&self.advance().value)?;
                     self.advance(); // 'net'
                     let net = self.advance().value;
                     self.advance(); // 'release_gate'
@@ -406,7 +413,7 @@ impl Emitter {
                     self.advance(); // 'cap'
                     let caps = self.parse_list();
                     self.advance(); // 'budget'
-                    let budget = self.advance().value;
+                    let budget = json_number(&self.advance().value)?;
                     self.advance(); // 'sandbox'
                     let sbx = self.advance().value;
                     self.advance(); // ';'
@@ -533,7 +540,7 @@ impl Emitter {
                     while self.peek().kind != TokenKind::RParen {
                         let k = self.advance().value;
                         self.advance(); // '='
-                        let v = self.advance().value;
+                        let v = json_number(&self.advance().value)?;
                         pairs.push((k, v));
                         if self.peek().kind == TokenKind::Comma {
                             self.advance();
@@ -591,6 +598,7 @@ impl Emitter {
         body.extend_from_slice(&(code_bytes.len() as u32).to_be_bytes());
         body.extend_from_slice(&code_bytes);
 
+        if body.len() + 32 > MAX_DCB_BYTES { return Err("Bytecode exceeds the development profile size limit.".into()); }
         let digest = sha256(&body);
         body.extend_from_slice(&digest);
         Ok(body)
@@ -599,11 +607,14 @@ impl Emitter {
 
 pub fn compile_dcog_to_dcb(source: &str) -> Result<Vec<u8>, String> {
     // 1. Run full static type & governance validation (DCL-G-01..12).
-    check_dcl_source(source)?;
-    // 2. Emit sealed DCLB/0.3 bytecode.
+    let summary = check_dcl_source(source)?;
+    if summary.statement_count > 65535 { return Err("Too many DCL statements.".into()); }
+    // 2. Emit sealed DCLB/3.0 bytecode.
     let tokens = tokenize(source)?;
     let mut emitter = Emitter::new(tokens);
-    emitter.emit_unit()
+    let blob = emitter.emit_unit()?;
+    crate::dcb::decode_dcb(&blob)?;
+    Ok(blob)
 }
 
 #[cfg(test)]

@@ -112,7 +112,7 @@ class TestDclBytecodeAndVm(unittest.TestCase):
 
         const_bytes = json.dumps(constants, sort_keys=True, separators=(",", ":")).encode("utf-8")
         body = bytearray(DCB_MAGIC)
-        body.extend(struct.pack(">BB", 0, 2))
+        body.extend(struct.pack(">BB", 3, 0))
         body.extend(struct.pack(">I", len(const_bytes)))
         body.extend(const_bytes)
         body.extend(struct.pack(">I", len(code)))

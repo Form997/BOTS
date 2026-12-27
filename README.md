@@ -7,7 +7,7 @@
 
 **Official monorepository for the complete HAI ĐẤT DOTS system.**
 
-> **Language architecture note:** HAI ĐẤT DOTS cognitive and governance modules (**27 pure `.dcog` modules** in `dots.dcog.json`) are authored in **DCL 3.0 (`.dcog`)** — an original cognitive programming language (`plan`, `revoke`, `reflect`, `agent`, `delegate`, `dispute`, `recall`) compiled to sealed `.dcb` (`DCLB/3.0`) bytecode and `.dcogm` (`DCLM/0.1`) mesh bundles. Python (`DCL/dcl_lang/`) serves as the zero-dependency Stage-0 bootstrap compiler/VM (`DCVM/3.0`), and Rust (`DCL/dcvm-rs/`) provides the zero-dependency Stage-1 native compiler/verifier/VM (`dcvm-rs 3.0.0`). TextMate grammar for `.dcog` is located at `DCL/syntax/dcl.tmLanguage.json`.
+> **Language architecture note:** HAI ĐẤT DOTS cognitive and governance modules (**33 pure `.dcog` modules** in `dots.dcog.json`) are authored in **DCL 3.0 (`.dcog`)** — an original cognitive programming language (`plan`, `revoke`, `reflect`, `agent`, `delegate`, `dispute`, `recall`) compiled to sealed `.dcb` (`DCLB/3.0`) bytecode and `.dcogm` (`DCLM/0.1`) mesh bundles. Python (`DCL/dcl_lang/`) serves as the zero-dependency Stage-0 bootstrap compiler/VM (`DCVM/3.0`), and Rust (`DCL/dcvm-rs/`) provides the zero-dependency Stage-1 native compiler/verifier/VM (`dcvm-rs 3.0.0`). TextMate grammar for `.dcog` is located at `DCL/syntax/dcl.tmLanguage.json`.
 >
 > - **Giáo trình ngôn ngữ DCL V3 (Chương 1 → 5):** [`DOCUMENTATION/DCL_TEXTBOOK/README.md`](DOCUMENTATION/DCL_TEXTBOOK/README.md)
 > - **Báo cáo kiểm chuẩn 6 trụ cột DCL:** [`DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md`](DOCUMENTATION/DCL_6_PILLARS_CONFORMANCE.md)
@@ -18,12 +18,12 @@
 - Project owner: HAI ĐẤT
 - Architecture baseline: Master Architecture 0.1 + DCL V3 (`3.0.0`)
 - Repository model: Monorepo — one source of truth for all DOTS modules
-- Current stage: **V3 (`v3.0.0`, Manager-approved for Development / Local-First Edge)** — 79/79 executable tests PASS locally on Python 3.11.9; Stage-1 Rust `dcvm-rs 3.0.0` cross-verified in GitHub Actions CI; production remains gated on `ODR-001/004/005/006/007`.
+- Current stage: **V3 (`v3.0.0`, Manager-approved for Development / Local-First Edge)** — 33 registered .dcog modules; see CI for current test evidence; Stage-1 Rust verifies artifacts and reports counters, not full state parity; production remains gated on `ODR-001/004/005/006/007`.
 
 ## Quickstart (Local-First Edge)
 
 ```bash
-# 1. Run automated security & SBOM release gate (27 .dcog modules)
+# 1. Run automated security & SBOM release gate (33 .dcog modules)
 python SECURITY/release_gate.py
 
 # 2. Run full test suite (79 tests) & reproducible benchmark
@@ -33,6 +33,11 @@ python TESTS/dcl_benchmark.py
 # 3. Launch VIP 3D/VR Virtual Human Studio with live SQLite memory & DCVM/3.0 (127.0.0.1:8765)
 python INTERFACE/avatar_bridge.py
 ```
+
+## Tài liệu nâng cấp
+
+- [Đặc tả admission DCLB/3.0 và DCLM/0.1](ARCHITECTURE/DCL_ADMISSION_3.0.md)
+- [Lộ trình hoàn thiện DOTS (phân biệt đã làm và chưa làm)](DOCUMENTATION/COMPLETION_ROADMAP.md)
 
 ## Mission
 

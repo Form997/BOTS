@@ -70,3 +70,8 @@ jobs:
           python DCL/dclc.py run /tmp/rust_boot.dcb
           python DCL/dclc.py bundle build/dcb -o build/dots.dcogm
           DCL/dcvm-rs/target/release/dcvm-rs boot build/dots.dcogm
+
+      - name: Cross-runtime DCL admission and all-module compiler conformance
+        env:
+          DCL_RUST_BIN: ${{ github.workspace }}/DCL/dcvm-rs/target/release/dcvm-rs
+        run: python -m unittest TESTS.test_dcl_admission -v

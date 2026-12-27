@@ -34,9 +34,15 @@ def build_workspace(
     target_dir.mkdir(parents=True, exist_ok=True)
 
     artifacts: List[Dict[str, Any]] = []
-
+    prepared = []
+    seen_paths = set()
+    seen_units = set()
     for rel_path in config["modules"]:
-        src_path = repo_root / rel_path
+        src_path = (repo_root / rel_path).resolve()
+        if (not src_path.is_relative_to(repo_root.resolve()) or src_path.suffix != ".dcog"
+                or src_path in seen_paths):
+            raise ValueError(f"Invalid or duplicate DCL manifest path: {rel_path}")
+        seen_paths.add(src_path)
         src_bytes = src_path.read_bytes()
         src_sha256 = hashlib.sha256(src_bytes).hexdigest()
 
@@ -45,8 +51,17 @@ def build_workspace(
         dcb_bytes = compile_to_dcb(ir)
         dcb_sha256 = hashlib.sha256(dcb_bytes).hexdigest()
 
-        out_file = target_dir / f"{unit.name}.dcb"
-        out_file.write_bytes(dcb_bytes)
+        if unit.name in seen_units:
+            raise ValueError(f"Duplicate DCL unit in manifest: {unit.name}")
+        seen_units.add(unit.name)
+        prepared.append((rel_path, src_sha256, unit, ir, dcb_bytes, dcb_sha256))
+
+    # Validate the complete manifest before touching any artifact on disk.
+    from DCL.dcl_lang import resolve_link_order
+    if not prepared:
+        raise ValueError("DCL manifest must list at least one module.")
+    resolve_link_order([row[4] for row in prepared])
+    for rel_path, src_sha256, unit, ir, dcb_bytes, dcb_sha256 in prepared:
 
         vm_verified = False
         vm_ops = 0
@@ -85,11 +100,34 @@ def build_workspace(
         "module_count": len(artifacts),
         "artifacts": artifacts,
     }
+    for _, _, unit, _, dcb_bytes, _ in prepared:
+        out_file = target_dir / f"{unit.name}.dcb"
+        if out_file.is_symlink():
+            raise ValueError("Refusing to overwrite a symlinked DCL artifact.")
+        out_file.write_bytes(dcb_bytes)
+
     manifest_path = target_dir.parent / "manifest.json"
     manifest_path.write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     return manifest
+
+
+def load_manifest_artifacts(dcb_dir: Path, manifest: Dict[str, Any]) -> List[bytes]:
+    """Read only registered build artifacts and require their recorded SHA-256."""
+    result = []
+    for artifact in manifest["artifacts"]:
+        name = artifact["unit_name"]
+        path = dcb_dir / f"{name}.dcb"
+        if path.parent != dcb_dir or path.is_symlink() or not path.is_file():
+            raise ValueError(f"Invalid DCL artifact path: {name}")
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != artifact["dcb_sha256"]:
+            raise ValueError(f"DCL artifact digest mismatch: {name}")
+        result.append(data)
+    if not result or len(result) != manifest["module_count"]:
+        raise ValueError("Manifest artifact count mismatch.")
+    return result
 
 
 def main(argv: List[str] | None = None) -> int:

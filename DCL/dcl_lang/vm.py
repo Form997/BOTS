@@ -29,7 +29,8 @@ from CORE.dots_foundation import (
 from MEMORY.dots_memory import MemoryClass, MemoryRecord, MemoryStore
 from NEURAL_SYSTEM.cns_core import GoalProposal, GoalStatus
 
-from .bytecode import DclBytecodeError, DclOpcode, decode_dcb
+from .bytecode import DclBytecodeError, DclOpcode, decode_dcb, validate_decoded_program
+from .validator import DclGovernanceError
 
 
 def _iso_utc(delta_minutes: int = 0) -> str:
@@ -115,6 +116,10 @@ class DclVirtualMachine:
         trace: bool = False,
     ) -> VmExecutionReport:
         decoded = decode_dcb(bytecode)
+        try:
+            validate_decoded_program(decoded)
+        except DclGovernanceError as exc:
+            raise DclVmTrap(f"DCVM admission rejected: {exc}") from exc
         corr = correlation_id or generate_canonical_id("workflow")
         banks = VmRegisterBanks()
         executed = 0

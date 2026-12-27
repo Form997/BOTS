@@ -1,7 +1,9 @@
-//! Binary `.dcb` (DOTS Cognitive Bytecode, DCLB/0.3) decoder and disassembler.
+//! Binary `.dcb` (DOTS Cognitive Bytecode, DCLB/3.0) decoder and disassembler.
 
 use crate::sha256::{hex_encode, sha256};
+use crate::constant_pool::validate_pool;
 
+pub const MAX_DCB_BYTES: usize = 16 * 1024 * 1024;
 pub const DCB_MAGIC: &[u8; 4] = b"DCLB";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,11 +94,14 @@ impl DclOpcode {
 pub struct DecodedDcb {
     pub version: (u8, u8),
     pub const_pool_utf8: String,
+    pub unit_name: String,
+    pub imports: Vec<String>,
     pub instructions: Vec<(DclOpcode, u16)>,
     pub sha256_hex: String,
 }
 
 pub fn decode_dcb(blob: &[u8]) -> Result<DecodedDcb, String> {
+    if blob.len() > MAX_DCB_BYTES { return Err("Bytecode exceeds the development profile size limit.".into()); }
     if blob.len() < 4 + 2 + 4 + 4 + 32 {
         return Err("Bytecode artifact is too short to be valid .dcb.".into());
     }
@@ -113,6 +118,7 @@ pub fn decode_dcb(blob: &[u8]) -> Result<DecodedDcb, String> {
 
     let ver_major = payload[4];
     let ver_minor = payload[5];
+    if (ver_major, ver_minor) != (3, 0) { return Err("Unsupported DCLB version; recompile to DCLB/3.0.".into()); }
     let mut offset = 6usize;
 
     let const_len = u32::from_be_bytes([
@@ -122,7 +128,7 @@ pub fn decode_dcb(blob: &[u8]) -> Result<DecodedDcb, String> {
         payload[offset + 3],
     ]) as usize;
     offset += 4;
-    if offset + const_len + 4 > payload.len() {
+    if const_len > payload.len() - offset - 4 {
         return Err("Corrupted .dcb constant pool length.".into());
     }
     let const_pool_utf8 = String::from_utf8(payload[offset..offset + const_len].to_vec())
@@ -136,20 +142,28 @@ pub fn decode_dcb(blob: &[u8]) -> Result<DecodedDcb, String> {
         payload[offset + 3],
     ]) as usize;
     offset += 4;
-    if offset + code_len != payload.len() || code_len % 3 != 0 {
+    if code_len != payload.len() - offset || code_len == 0 || code_len % 3 != 0 || code_len / 3 > 65536 {
         return Err("Corrupted .dcb instruction stream length.".into());
     }
 
     let mut instructions = Vec::with_capacity(code_len / 3);
-    for chunk in payload[offset..offset + code_len].chunks_exact(3) {
+    for (pc, chunk) in payload[offset..offset + code_len].chunks_exact(3).enumerate() {
         let op = DclOpcode::from_byte(chunk[0])?;
         let const_idx = u16::from_be_bytes([chunk[1], chunk[2]]);
+        if pc + 1 == code_len / 3 {
+            if op != DclOpcode::OpHalt || const_idx != 0 { return Err("Final instruction must be OP_HALT constant 0.".into()); }
+        } else if op == DclOpcode::OpHalt || usize::from(const_idx) != pc + 1 {
+            return Err("Noncanonical instruction order or premature OP_HALT.".into());
+        }
         instructions.push((op, const_idx));
     }
 
+    let (unit_name, imports) = validate_pool(&const_pool_utf8, &instructions)?;
     Ok(DecodedDcb {
         version: (ver_major, ver_minor),
         const_pool_utf8,
+        unit_name,
+        imports,
         instructions,
         sha256_hex: hex_encode(&actual),
     })
