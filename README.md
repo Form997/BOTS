@@ -4,7 +4,7 @@
 
 ![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.3](https://img.shields.io/badge/Sun-0.3%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
 
-[Trang web Sun](https://form997.github.io/BOTS/) · [Chạy Sun](#chạy-sun) · [Công nghệ](#công-nghệ) · [Bản đồ mã nguồn](#bản-đồ-mã-nguồn) · [Lộ trình](#lộ-trình) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
+[Trang web Sun](https://form997.github.io/BOTS/) · [Chạy Sun](#chạy-sun) · [Kết nối MCP](INTERFACE/sun_mcp/README.md) · [Công nghệ](#công-nghệ) · [Bản đồ mã nguồn](#bản-đồ-mã-nguồn) · [Lộ trình](#lộ-trình) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
 
 > **Chủ dự án:** HAI ĐẤT | **Trạng thái:** nghiên cứu Local-First. Sun là thực thể mô phỏng có quy luật thực thi được, chưa phải sinh vật, ý thức hay hệ thống được chứng minh vượt Agent. Không dùng 3D, video hoặc kết nối agent thật trong Sun.
 
@@ -16,6 +16,7 @@
 | 🎯 Thực hiện nhiệm vụ | Đề xuất, phạm vi thử nghiệm, ngân sách, kế hoạch, kiểm điều kiện sống trước mỗi bước. |
 | 🔎 Kiểm chứng kết quả | Ghi quan sát tổng hợp, đối chiếu tiêu chí; chưa đạt thì không báo thành công. |
 | 💾 Lưu và tiếp tục | Lưu SQLite có ID, nguồn gốc và vòng đời; DCVM recall ký ức cũ, replay không trùng. |
+| 🔌 Giao tiếp MCP | Công cụ đọc trạng thái, ký ức và hình chiếu; phiên thử nghiệm cục bộ có tín hiệu và dừng. |
 
 ## Chạy Sun
 
@@ -85,7 +86,8 @@ Các lớp trên là bản đồ kiến trúc, không phải tuyên bố mọi t
 | 0.1 | Ngôn ngữ sự sống số, compiler, VM và Sun | 🟢 MERGED · [PR #5](https://github.com/Form997/BOTS/pull/5) |
 | 0.2 | Điều kiện sống, hợp đồng nhiệm vụ, kiểm chứng, replay | 🟢 MERGED · [PR #6](https://github.com/Form997/BOTS/pull/6) |
 | 0.3 | [DCVM, bằng chứng replay và ký ức có định danh](ARCHITECTURE/SUN_COGNITION_SPEC_0.3.md) | 🟢 MERGED · [PR #7](https://github.com/Form997/BOTS/pull/7) |
-| 0.4 | Môi trường xã hội mô phỏng và quyền nhiệm vụ | 🟡 PLANNED |
+| 0.4 | MCP thử nghiệm, tín hiệu tổng hợp và hợp đồng hình chiếu | 🟢 TESTED (local) |
+| Sau 0.4 | Môi trường xã hội mô phỏng, định danh bền vững qua tiến trình và quyền nhiệm vụ | 🟡 PLANNED |
 
 Đề xuất → Manager duyệt → sandbox → kiểm thử → đánh giá độc lập → duyệt phát hành. Không tự gộp và không tự nâng quyền. Quan sát, suy luận, giả thuyết và kiến thức đã kiểm chứng phải tách biệt; affect không phải bằng chứng. Manager giữ quyền sửa, thu hồi, khôi phục và dừng. Không truy cập cảm biến/thiết bị thật mặc định. Production vẫn bị chặn bởi ODR-001/004/005/006/007.
 

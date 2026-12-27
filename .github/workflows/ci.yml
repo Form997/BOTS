@@ -86,3 +86,15 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Test dashboard (static and local VM)
         run: python -m TESTS.sun_dashboard_browser
+
+  sun-mcp-stdio:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned official MCP SDK
+        run: python -m pip install -r INTERFACE/sun_mcp/requirements.txt
+      - name: Verify protocol, tool allowlist, signal, memory, stop and projection
+        run: python -m TESTS.sun_mcp_roundtrip

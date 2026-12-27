@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "sun": {
+      "type": "local",
+      "command": "python3",
+      "args": ["-m", "INTERFACE.sun_mcp"],
+      "tools": ["sun_describe", "sun_status", "sun_memory", "sun_projection", "sun_inspect_scenario"]
+    }
+  }
+}
