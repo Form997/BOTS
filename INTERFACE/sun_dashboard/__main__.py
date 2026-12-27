@@ -8,6 +8,7 @@ from .export import ROOT, SCENARIOS, run_scenario
 from .dialogue import INTENTS, respond
 from INTERFACE.sun_mcp.session import SunSession
 from DCL.life import LifeError
+from INTERFACE.sun_runtime.session import PersistentSun
 
 STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
@@ -53,11 +54,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(403, {'error':'Host not allowed'})
         if self.path == '/api/status':
             return self.send_json(200, {'mode':'local-sun-vm','dialogue':getattr(self.server, 'sun_session', None) is not None})
+        if self.path == '/api/runtime/status':
+            session = getattr(self.server, 'sun_session', None)
+            if not isinstance(session, PersistentSun):
+                return self.send_json(403, {'error':'Persistent runtime not enabled'})
+            with session.lock:
+                return self.send_json(200, {'status':session.status(),'projection':session.projection()})
         if self.path == '/api/dialogue/status':
             session=getattr(self.server,'sun_session',None)
             if session is None:
                 return self.send_json(403, {'error':'Interactive mode not enabled'})
-            return self.dialogue_result(respond(session,'status'))
+            with session.lock:
+                return self.dialogue_result(respond(session,'status'))
         if self.path not in STATIC:
             return self.send_json(404, {'error':'Unknown route'})
         name, content_type = STATIC[self.path]
@@ -102,14 +110,19 @@ class Handler(BaseHTTPRequestHandler):
                 if raw['speech_token']!=last[0]:
                     return self.send_json(409, {'error':'Stale speech token'})
                 return self.send_bytes(200,voice.render(last[1]),'audio/wav')
-            return self.dialogue_result(respond(session,raw['intent'],raw.get('expected_trace_sha256')))
+            with session.lock:
+                return self.dialogue_result(respond(session,raw['intent'],raw.get('expected_trace_sha256')))
         except LifeError as e:
             return self.send_json(409, {'error':str(e)})
         except Exception:
             return self.send_json(500, {'error':'VM run or verification failed'})
 
 
-def serve(port=8765, interactive=False, voice_model_dir=None, voice_profile=None):
+def serve(port=8765, interactive=False, voice_model_dir=None, voice_profile=None, state_db=None, tick_seconds=None):
+    if state_db and not interactive:
+        raise ValueError("Persistent state requires explicit --interactive")
+    if tick_seconds is not None and not state_db:
+        raise ValueError("Clock requires an explicit persistent state database")
     if voice_profile and not voice_model_dir:
         raise ValueError("Voice profile requires a local model directory")
     if voice_model_dir and not interactive:
@@ -118,12 +131,15 @@ def serve(port=8765, interactive=False, voice_model_dir=None, voice_profile=None
     if voice_model_dir:
         from .voice import LocalVoice
         voice=LocalVoice(voice_model_dir,voice_profile) if voice_profile else LocalVoice(voice_model_dir)
-    session=SunSession(interactive=True) if interactive else None
+    session=(PersistentSun(state_db, tick_seconds if tick_seconds is not None else 60)
+             if state_db else SunSession(interactive=True) if interactive else None)
     try:
         with HTTPServer(('127.0.0.1', port), Handler) as server:
             server.sun_session=session
             server.sun_voice=voice
             server.timeout=3
+            if isinstance(session, PersistentSun):
+                session.start_clock()
             print(f'Sun local dashboard: http://127.0.0.1:{server.server_address[1]}/', flush=True)
             server.serve_forever()
     finally:
@@ -136,5 +152,12 @@ if __name__ == '__main__':
     parser.add_argument('--interactive',action='store_true',help='Explicit local synthetic dialogue session; no external action.')
     parser.add_argument('--voice-model-dir',help='Optional local ONNX model directory, no network API.')
     parser.add_argument("--voice-profile",help="Optional local preset profile (synthetic Vietnamese Southern male only).")
+    parser.add_argument('--state-db',help='Dedicated private SQLite state file; enables persistent clock, explicit --interactive required.')
+    parser.add_argument('--tick-seconds',type=int,help='Local clock interval 1..3600 seconds; default 60. No offline catchup.')
     args = parser.parse_args()
-    serve(args.port,args.interactive,args.voice_model_dir,args.voice_profile)
+    try:
+        serve(args.port,args.interactive,args.voice_model_dir,args.voice_profile,args.state_db,args.tick_seconds)
+    except KeyboardInterrupt:
+        pass
+    except (LifeError, ValueError, OSError) as error:
+        parser.exit(1, f"Sun runtime refused: {error}\n")

@@ -319,6 +319,25 @@ class SunVault:
             self.verify()
             return [strict_json(r[0].encode("ascii")) for r in self.db.execute("SELECT body FROM journal ORDER BY seq")]
 
+    def recover_verified(self, life, mission, approval, label):
+        """Load the exact persisted run, not a reconstructed fresh identity."""
+        label = _label(label)
+        with self._read_snapshot():
+            self.verify()
+            profile = self.profile()
+            rows = list(self.db.execute("SELECT * FROM runs"))
+            if len(rows) != 1 or rows[0]["label"] != label:
+                raise LifeError("expected one dedicated runtime run")
+            row = rows[0]
+            if (profile["life_sha"] != _sha(life) or row["mission_sha"] != _sha(mission)
+                    or row["approval_sha"] != digest(approval)):
+                raise LifeError("runtime program or consent changed; migration not supported")
+            trace = replay_mission(life, mission, approval,
+                                   strict_json(row["trace_json"].encode("ascii")))
+            if trace["sha256"] != row["trace_sha"] or trace["unused_frames"]:
+                raise LifeError("stored runtime trace is inconsistent")
+            return {"entity_id": profile["entity_id"], "trace": trace}
+
     def import_verified(self, life, mission, approval, trace, label):
         # Replay is mandatory even if the caller claims it already verified.
         validated = replay_mission(life, mission, approval, trace)
