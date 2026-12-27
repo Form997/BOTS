@@ -83,7 +83,11 @@ jobs:
       - name: Install browser test runner
         run: |
           python -m pip install playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          if command -v google-chrome >/dev/null; then
+            echo "SUN_CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            python -m playwright install chromium
+          fi
       - name: Test dashboard (static and local VM)
         run: python -m TESTS.sun_dashboard_browser
 

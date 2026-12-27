@@ -42,7 +42,7 @@ class SunDashboardTests(unittest.TestCase):
             url = f'http://127.0.0.1:{server.server_address[1]}'
             try:
                 with urlopen(url+'/',timeout=3) as response:
-                    self.assertIn('Sun • HAI ĐẤT DOTS'.encode('utf-8'),response.read())
+                    self.assertIn('Mặt Trời • HAI ĐẤT DOTS'.encode('utf-8'),response.read())
                 with urlopen(url+'/api/status',timeout=3) as response:
                     self.assertEqual(json.load(response)['mode'],'local-sun-vm')
                 for req,code in (

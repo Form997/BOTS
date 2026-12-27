@@ -2,9 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sun • HAI ĐẤT DOTS</title>
+<title>Mặt Trời • HAI ĐẤT DOTS</title>
 <meta name="description" content="Không gian quan sát và thử nghiệm Sun 0.3, hệ thống DCL-Life, Mission và DCVM.">
 <link rel="stylesheet" href="INTERFACE/sun_dashboard/style.css">
+<script src="INTERFACE/sun_dashboard/meet.js" defer></script>
 <script src="INTERFACE/sun_dashboard/app.js" defer></script>
 </head>
 <body>
@@ -13,7 +14,8 @@
 <aside class="rail"><a href="./" class="brand"><span class="brand-mark" aria-hidden="true">☀</span><span>HAI ĐẤT<span class="brand-sub">DOTS / SUN</span></span></a>
 <div class="rail-caption">KHÔNG GIAN NGHIÊN CỨU</div>
 <nav aria-label="Mục điều khiển">
-<a href="#overview" class="nav-current">◉ <span>Tổng quan</span></a>
+<a href="#overview" class="nav-current">◉ <span>Gặp Mặt Trời</span></a>
+<a href="#control">▣ <span>Phòng kỹ thuật</span></a>
 <a href="#life">▤ <span>Vòng đời</span></a>
 <a href="#mission">◎ <span>Nhiệm vụ</span></a>
 <a href="#memory">▦ <span>Ký ức & bằng chứng</span></a>
@@ -22,8 +24,22 @@
 </nav>
 <div class="rail-bottom"><span class="badge">DCL 3.0</span><span class="badge">SUN 0.3</span><a href="https://github.com/Form997/BOTS">Mã nguồn GitHub ↗</a></div></aside>
 <main id="main"><header class="top"><span class="eyebrow">TRUNG TÂM / SUN 0.3</span><a href="https://github.com/Form997/BOTS/blob/main/README.md" class="text-link">Tài liệu dự án ↗</a></header>
-<section id="overview" class="hero"><div><p class="eyebrow accent">HỆ THỰC THI DCL · THỬ NGHIỆM</p><h1>Quan sát <span>Sun.</span></h1><p>Vòng đời, nhiệm vụ và ký ức có thể kiểm chứng, trong một không gian nghiên cứu số.</p></div><div class="mode"><span class="dot"></span><strong id="mode">Bản tái hiện công khai</strong><small id="mode-detail">Dữ liệu tổng hợp từ VM; không phải tín hiệu ngoài đời.</small></div></section>
-<section class="panel control" aria-labelledby="control-title"><div class="panel-head"><div><p class="eyebrow">01 / ĐIỀU KHIỂN</p><h2 id="control-title">Phiên thử nghiệm</h2></div><span class="badge" id="trace-status">Chờ tải</span></div>
+<section id="overview" class="hero meet-hero">
+<div><p class="eyebrow accent">HAI ĐẤT · NHÂN VẬT SỐ</p><h1>Ghé chơi với <span>Mặt Trời.</span></h1><p>Không chỉ những con số. Gặp Mặt Trời, hỏi tình trạng, tìm hiểu nhiệm vụ và nghe phản hồi từ trạng thái đã được DCL kiểm chứng.</p></div><div class="mode"><span class="dot"></span><strong id="mode">Bản tái hiện công khai</strong><small id="mode-detail">Dữ liệu tổng hợp từ VM; không phải tín hiệu ngoài đời.</small></div></section>
+<section class="meet panel" aria-labelledby="meet-title">
+<figure class="portrait"><img src="INTERFACE/sun_dashboard/sun-portrait.webp" width="850" height="1062" alt="Diện mạo minh họa Mặt Trời: thanh niên áo polo HAI ĐẤT, bên bờ sông xanh." fetchpriority="high"><figcaption><strong>Mặt Trời</strong><span>Diện mạo minh họa · không phải hình ảnh trực tiếp</span></figcaption></figure>
+<div class="conversation"><div class="panel-head"><div><p class="eyebrow">PHÒNG GIAO TIẾP</p><h2 id="meet-title">Nè cậu, ghé chơi nghen!</h2></div><span class="badge" id="dialogue-mode">Xem lại</span></div>
+<p id="human-status" class="human-status" aria-live="polite">Đang đọc trạng thái thực thi…</p>
+<div id="talk-log" class="talk-log" role="log" aria-label="Đối thoại" aria-live="polite"><article class="bubble sun"><strong>Mặt Trời · lời dẫn</strong><p>Chào cậu! Tui là Mặt Trời nè, nhân vật thử nghiệm của HAI ĐẤT. Cậu cứ hỏi tui về vòng đời, nhiệm vụ hoặc ký ức nghen.</p></article></div>
+<div class="talk-actions" aria-label="Gợi ý câu hỏi"><button type="button" data-intent="hello">Chào Mặt Trời</button><button type="button" data-intent="status">Mặt Trời đang làm gì?</button><button type="button" data-intent="mission">Nhiệm vụ ra sao?</button><button type="button" data-intent="memory">Mặt Trời nhớ gì?</button></div>
+<form id="talk-form"><label class="sr-only" for="talk-input">Nhập câu hỏi</label><input id="talk-input" placeholder="Ví dụ: Mặt Trời đang làm gì?" maxlength="140" autocomplete="off"><button type="submit" class="primary" id="talk-send">Gửi</button></form>
+<div id="live-signals" class="signal-actions" hidden><p class="muted">Tín hiệu mô phỏng cho phiên VM cục bộ</p><button type="button" data-intent="mild">Môi trường dịu</button><button type="button" data-intent="warm">Môi trường nóng</button><button type="button" data-intent="unknown">Chưa biết điều kiện</button><button type="button" data-intent="stop" class="stop-button">Dừng phiên</button><p id="live-state" class="muted"></p></div>
+<div class="voice-controls"><button type="button" id="speak" disabled>🔊 Nghe Mặt Trời</button><button type="button" id="speech-stop" disabled>Dừng tiếng</button><label for="speech-voice" class="sr-only">Giọng đọc</label><select id="speech-voice" hidden></select><p id="voice-status" class="muted">Kiểm tra giọng Việt trên thiết bị…</p></div>
+<details class="voice-sample"><summary>Nghe thử mẫu giọng Mặt Trời đã chọn</summary><audio controls preload="none" src="INTERFACE/sun_dashboard/voice-sample.mp3" aria-label="Mẫu giọng tổng hợp Mặt Trời"></audio><p class="muted">Mẫu duyệt giọng riêng, không phải một phản hồi trực tiếp. Giọng trả lời động dùng TTS cục bộ.</p></details>
+<p id="talk-mode-note" class="muted">Web công khai đọc dữ liệu đã ghi. Tín hiệu hai chiều chạy trên máy riêng khi bật chế độ tương tác. Chưa phải hội thoại tự do.</p>
+</div></section>
+<div class="section-head"><div><p class="eyebrow">THÔNG SỐ & KIỂM TOÁN</p><h2>Phòng kỹ thuật</h2></div><span class="badge">DCL · MÔ PHỎNG</span></div>
+<section id="control" class="panel control" aria-labelledby="control-title"><div class="panel-head"><div><p class="eyebrow">01 / ĐIỀU KHIỂN</p><h2 id="control-title">Phiên thử nghiệm</h2></div><span class="badge" id="trace-status">Chờ tải</span></div>
 <div class="control-row"><label class="scenario-label">Kịch bản<select id="scenario" disabled><option value="recovery">Phục hồi và hoàn thành nhiệm vụ</option><option value="unknown">Thiếu dữ liệu cảm nhận</option><option value="stop">Manager dừng vòng đời</option></select></label><button id="run" hidden type="button">Chạy lại VM cục bộ</button><div class="btn-group"><button id="reset" disabled type="button">Đầu</button><button id="prev" disabled type="button" aria-label="Bước trước">− Bước</button><button id="play" class="primary" disabled type="button">▶ Phát lại</button><button id="next" disabled type="button">+ Bước</button><button id="end" disabled type="button">Cuối</button></div></div>
 <div class="timeline"><label for="seek">Khung <strong id="frame">0 / 0</strong></label><input type="range" id="seek" min="0" max="0" value="0" disabled><span id="tick">Tick 0</span></div><p id="notice" class="muted" role="status">Đang tải dữ liệu…</p><noscript>Cần bật JavaScript để xem dữ liệu tái hiện.</noscript></section>
 <section id="life" aria-labelledby="life-title"><div class="section-head"><div><p class="eyebrow">02 / DCL-LIFE</p><h2 id="life-title">Trạng thái vòng đời</h2></div><span class="badge" id="life-status">—</span></div>

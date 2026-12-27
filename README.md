@@ -1,5 +1,7 @@
 # HAI ĐẤT DOTS
 
+**Tên giao tiếp tiếng Việt: Mặt Trời · tên kỹ thuật: Sun.**
+
 **Nghiên cứu hệ thống trí tuệ số có khả năng cảm nhận, duy trì trạng thái, suy luận từ bằng chứng và hoàn thành nhiệm vụ trong giới hạn được cấp.**
 
 ![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.3](https://img.shields.io/badge/Sun-0.3%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
@@ -28,7 +30,7 @@ cd BOTS
 python -m INTERFACE.sun_dashboard
 ```
 
-Mở `http://127.0.0.1:8765/`, chọn kịch bản rồi bấm **Chạy lại VM cục bộ**. Xem [hướng dẫn giao diện](INTERFACE/sun_dashboard/README.md).
+Mở `http://127.0.0.1:8765/`, chọn kịch bản rồi bấm **Chạy lại VM cục bộ**. Để giao tiếp bằng tín hiệu tổng hợp, chạy `python -m INTERFACE.sun_dashboard --interactive`. [Hướng dẫn giao diện và giọng Mặt Trời](INTERFACE/sun_dashboard/README.md).
 
 **DCL-Life 0.1 — chạy vòng đời:**
 

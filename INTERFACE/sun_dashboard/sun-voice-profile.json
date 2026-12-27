@@ -1,0 +1,7 @@
+{
+  "format": "sun-voice-profile/0.1",
+  "preset": "tuan-hao",
+  "temperature": 0.75,
+  "seed": 3,
+  "status": "candidate"
+}

@@ -1,0 +1,42 @@
+{
+  "source": "https://huggingface.co/DongLao/DongLao-TTS-v1-onnx",
+  "revision": "2208bf6ac92f4677afdfef1c64a14078ddcc7d54",
+  "files": {
+    "config.json": {
+      "bytes": 1561,
+      "sha256": "e59b33f01c697b71a5baf5ab2c8a411ed58e4e97a6fa5b6acba7baa3e2853b99"
+    },
+    "constants.npz": {
+      "bytes": 2098172,
+      "sha256": "8896ffd1f1f42c14fd5c60aa80a3a4f826ee601a2fd167d9bba90809205e482f"
+    },
+    "decoder.weights": {
+      "bytes": 45963904,
+      "sha256": "8694c15671f875c97e7753f4ec15011aa036d88b76673a646b63dac4132abc90"
+    },
+    "decoder_stream.onnx": {
+      "bytes": 212373,
+      "sha256": "69e634f063a524f91bcb27fe88f30498b51aa1560396cc027b9f4a62a3b5f0b4"
+    },
+    "lm.weights": {
+      "bytes": 110931968,
+      "sha256": "ac100ba47cc4f58cdfa0203bb3c1c7682023b2c90db98c66473dd66685d2a98c"
+    },
+    "lm_step.onnx": {
+      "bytes": 146572,
+      "sha256": "56c45046bb4a7518fcc4f90ec38de4b301bfd179cf25e50dbefd9f4276c1a172"
+    },
+    "lm_step_fast.onnx": {
+      "bytes": 81240,
+      "sha256": "be33a151f93c4360c43d53d7c9336e7525ab3ae93ad6b602d807cb7068cb09e7"
+    },
+    "prefix.onnx": {
+      "bytes": 688,
+      "sha256": "4fd993edbe330ea56c2335ae38d78cfa5d63bc64c55c1d17550d9799e72282b4"
+    },
+    "vocab.json": {
+      "bytes": 1668,
+      "sha256": "a2dbc6dd11d97da4da5bcb83b67ce0e0c8bf5c867ec5541c8312b6e6c8cd7691"
+    }
+  }
+}
