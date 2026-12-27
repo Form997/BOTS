@@ -177,6 +177,8 @@ class Parser:
             axis = self._expect(TokenKind.IDENT).value
             self._expect(TokenKind.EQUALS)
             val = float(self._expect(TokenKind.NUMBER).value)
+            if axis in components:
+                raise DclParseError(f"Duplicate affect axis {axis!r}.", kw)
             components[axis] = val
             if self._peek().kind == TokenKind.COMMA:
                 self._advance()
@@ -533,6 +535,8 @@ class Parser:
             key = self._expect(TokenKind.IDENT).value
             self._expect(TokenKind.EQUALS)
             val = float(self._expect(TokenKind.NUMBER).value)
+            if key in components:
+                raise DclParseError(f"Duplicate affect axis {key!r}.", kw)
             components[key] = val
             if self._peek().kind == TokenKind.COMMA:
                 self._advance()

@@ -1,8 +1,9 @@
 # DCL — DOTS Cognitive Language (`.dcog` / `.dcb` / `DCVM`)
 
 - **Owner:** HAI ĐẤT
+- **Current artifact profile:** DCLB/3.0 and DCLM/0.1; see [admission rules](../ARCHITECTURE/DCL_ADMISSION_3.0.md).
 - **Normative basis:** `ARCHITECTURE/DCL_SPEC_0.1.md` and `ARCHITECTURE/MASTER_ARCHITECTURE_0.1.md` §3.6
-- **Status:** **TESTED** (Stage-0 bootstrap compiler, `.dcb` binary bytecode format, and `DCVM` tested in development profile; native Rust Stage-1 compiler/VM remains **PLANNED**)
+- **Status:** **TESTED** (Stage-0 bootstrap compiler, `.dcb` binary bytecode format, and `DCVM` tested in development profile; native Rust Stage-1 compiler/verifier and counter VM are implemented; full stateful parity is not yet established)
 
 ## DCL is NOT Python
 
