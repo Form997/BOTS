@@ -4,7 +4,7 @@
 
 **Nghiên cứu hệ thống trí tuệ số có khả năng cảm nhận, duy trì trạng thái, suy luận từ bằng chứng và hoàn thành nhiệm vụ trong giới hạn được cấp.**
 
-![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.4](https://img.shields.io/badge/Sun-0.4%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
+![DCL 3.0](https://img.shields.io/badge/DCL-3.0-087E8B?style=flat-square) ![Sun 0.5](https://img.shields.io/badge/Sun-0.5%20%7C%20Experimental-E5A823?style=flat-square) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square) ![Rust](https://img.shields.io/badge/Rust-Native%20DCL-B7410E?style=flat-square) [![GitHub Actions](https://img.shields.io/badge/CI-Xem%20kết%20quả-2EA44F?style=flat-square)](https://github.com/Form997/BOTS/actions)
 
 [Trang web Sun](https://form997.github.io/BOTS/) · [Chạy Sun](#chạy-sun) · [Kết nối MCP](INTERFACE/sun_mcp/README.md) · [Công nghệ](#công-nghệ) · [Bản đồ mã nguồn](#bản-đồ-mã-nguồn) · [Lộ trình](#lộ-trình) · [Tài liệu kỹ thuật](#tài-liệu-kỹ-thuật)
 
@@ -18,7 +18,7 @@
 | 🎯 Thực hiện nhiệm vụ | Đề xuất, phạm vi thử nghiệm, ngân sách, kế hoạch, kiểm điều kiện sống trước mỗi bước. |
 | 🔎 Kiểm chứng kết quả | Ghi quan sát tổng hợp, đối chiếu tiêu chí; chưa đạt thì không báo thành công. |
 | 💾 Lưu và tiếp tục | Đồng hồ cục bộ chạy DCL, lưu SQLite đúng ID, khôi phục trạng thái và ký ức khi mở lại. |
-| 🔌 Giao tiếp MCP | Công cụ đọc trạng thái, ký ức và hình chiếu; phiên thử nghiệm cục bộ có tín hiệu và dừng. |
+| 🔌 Giao tiếp MCP | Nhiều client cục bộ cùng đọc đúng Mặt Trời đã cam kết; quyền thay đổi vẫn riêng chủ runtime. |
 
 ## Chạy Sun
 
@@ -33,10 +33,10 @@ python -m INTERFACE.sun_dashboard
 Mở `http://127.0.0.1:8765/`, chọn kịch bản rồi bấm **Chạy lại VM cục bộ**. Để giao tiếp và vận hành theo đồng hồ, lưu trạng thái qua khởi động lại:
 
 ```bash
-python -m INTERFACE.sun_dashboard --interactive --state-db sun-state.sqlite --tick-seconds 60
+python -m INTERFACE.sun_dashboard --interactive --state-db sun-state.sqlite --tick-seconds 60 --environment recovery
 ```
 
-Chỉ chạy khi chương trình đang mở; giới hạn 64 khung hoạt động và lệnh dừng riêng. Không tạo nhịp khi tắt máy. [Lõi bền vững 0.4](INTERFACE/sun_runtime/README.md) · [Giao diện và giọng Mặt Trời](INTERFACE/sun_dashboard/README.md).
+Chỉ chạy khi chương trình đang mở; giới hạn 64 khung hoạt động và lệnh dừng riêng. Không tạo nhịp khi tắt máy. Chọn rõ môi trường tổng hợp phục hồi; không phải số đo thật. [Môi trường và MCP chung 0.5](INTERFACE/sun_runtime/ENVIRONMENT.md) · [Lõi bền vững 0.4](INTERFACE/sun_runtime/README.md) · [Giao diện và giọng Mặt Trời](INTERFACE/sun_dashboard/README.md).
 
 **DCL-Life 0.1 — chạy vòng đời:**
 
@@ -95,7 +95,8 @@ Các lớp trên là bản đồ kiến trúc, không phải tuyên bố mọi t
 | 0.2 | Điều kiện sống, hợp đồng nhiệm vụ, kiểm chứng, replay | 🟢 MERGED · [PR #6](https://github.com/Form997/BOTS/pull/6) |
 | 0.3 | [DCVM, bằng chứng replay và ký ức có định danh](ARCHITECTURE/SUN_COGNITION_SPEC_0.3.md) | 🟢 MERGED · [PR #7](https://github.com/Form997/BOTS/pull/7) |
 | 0.4 | MCP thử nghiệm, phòng giao tiếp, đồng hồ và định danh bền vững | 🟢 TESTED (local) |
-| Sau 0.4 | Môi trường có nguồn cảm nhận được phép, nhiệm vụ mới và kết nối chung có xác thực | 🟡 PLANNED |
+| 0.5 | Môi trường tổng hợp có đối chứng, MCP cục bộ cùng danh tính | 🟢 TESTED (local) |
+| Sau 0.5 | Nguồn cảm nhận được phép, vòng đời nguồn lực và nhiệm vụ mới, kết nối bảo mật production | 🟡 PLANNED |
 
 Đề xuất → Manager duyệt → sandbox → kiểm thử → đánh giá độc lập → duyệt phát hành. Không tự gộp và không tự nâng quyền. Quan sát, suy luận, giả thuyết và kiến thức đã kiểm chứng phải tách biệt; affect không phải bằng chứng. Manager giữ quyền sửa, thu hồi, khôi phục và dừng. Không truy cập cảm biến/thiết bị thật mặc định. Production vẫn bị chặn bởi ODR-001/004/005/006/007.
 

@@ -50,7 +50,9 @@
    const label={running:'đồng hồ đang chạy',idle:'đang chờ',fault:'lỗi, đã ngừng đồng hồ',stopped:'đã dừng không thể tiếp tục',budget_exhausted:'hết ngân sách khung',closed:'đã đóng'}[c.state]||'không xác định';
    $('dialogue-mode').textContent='VM cục bộ · lưu bền vững';
    $('live-state').textContent='Mặt Trời • '+label+' · nhịp '+result.status.life.tick+' · '+result.status.frames_used+'/'+result.status.max_frames+' khung (lệnh dừng riêng).';
-   $('talk-mode-note').textContent='Danh tính lưu trong SQLite, tiếp tục khi khởi động lại. Mỗi '+c.interval_seconds+' giây đồng hồ cấp một khung không có cảm biến; không bù khi tắt máy. Phòng kỹ thuật bên dưới vẫn là bản phát lại riêng. Không có ý thức, cảm biến vật lý hay truy cập mạng.';
+   const feed=result.status.environment?.feed;
+   const source=feed==='recovery'?'Nước, thức ăn và độ ấm ảo theo lịch Phục hồi (không phải đo thật).':'Không cấp cảm nhận tự động: chưa biết.';
+   $('talk-mode-note').textContent='Danh tính lưu trong SQLite, tiếp tục khi khởi động lại. '+source+' Nhịp mỗi '+c.interval_seconds+' giây; không bù khi tắt máy. Phòng kỹ thuật bên dưới vẫn là bản phát lại riêng. Không có cảm biến vật lý hay truy cập mạng.';
   }
   if(result.voice){$('speech-voice').hidden=true;$('voice-status').textContent=result.voice+'; chỉ phát khi cậu bấm Nghe.';}
   updateControls();

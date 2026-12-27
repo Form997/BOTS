@@ -1,5 +1,7 @@
 # Mặt Trời 0.4 · Lõi vận hành bền vững
 
+**Mở rộng 0.5:** [Môi trường tổng hợp và kết nối MCP chung](ENVIRONMENT.md), giữ nguyên kho 0.4.
+
 Phòng giao tiếp trên máy riêng nay có thể hoạt động theo đồng hồ mà không cần bấm nút; mỗi nhịp là một lần thực thi DCL có kiểm chứng và lưu SQLite. Không thay thế DCL bằng Python: Python chỉ đặt lịch, quản lý tiến trình, luồng đồng thời và lưu trữ.
 
 ## Chạy
@@ -32,4 +34,4 @@ Mở http://127.0.0.1:8765/. Dùng một tệp trạng thái riêng tư, không 
 python -m unittest TESTS.test_sun_runtime -v
 ```
 
-Giới hạn: dấu thời gian dẫn lịch không được coi là bằng chứng cảm biến; đồng hồ chỉ chạy khi tiến trình sống. ID ở kho cục bộ không phải danh tính được xác thực trên mạng; hash phát hiện sai lệch, không chống người có quyền sửa toàn bộ kho. Mô phỏng nguồn lực không phải y học. Giọng tổng hợp không chứng minh ý thức. GitHub Pages vẫn chỉ xem lại; MCP hiện vẫn phiên riêng. Chưa triển khai máy chủ internet, nhận cảm biến thật, vận hành không giới hạn, nhận khách hoặc tự giao quyền. Các cổng production hiện hữu không được bỏ qua.
+Giới hạn: dấu thời gian dẫn lịch không được coi là bằng chứng cảm biến; đồng hồ chỉ chạy khi tiến trình sống. ID ở kho cục bộ không phải danh tính được xác thực trên mạng; hash phát hiện sai lệch, không chống người có quyền sửa toàn bộ kho. Mô phỏng nguồn lực không phải y học. Giọng tổng hợp không chứng minh ý thức. GitHub Pages vẫn chỉ xem lại; MCP mặc định vẫn phiên riêng; 0.5 có chế độ đọc chung cục bộ chọn rõ. Chưa triển khai máy chủ internet, nhận cảm biến thật, vận hành không giới hạn, nhận khách hoặc tự giao quyền. Các cổng production hiện hữu không được bỏ qua.

@@ -35,17 +35,21 @@ Tiến trình đọc/ghi thông điệp MCP qua stdio, nên không có URL web �
 | `sun_projection` | JSON tối thiểu để HOLO-3D hiển thị, không điều khiển |
 | `sun_inspect_scenario` | Kịch bản recovery, unknown hoặc stop độc lập; không đổi phiên |
 
-## 3. Nhận và trả tín hiệu hai chiều (chỉ cục bộ)
+## 3. Đọc cùng một Mặt Trời bền vững (0.5)
+
+Chạy chủ runtime với `--state-db sun-state.sqlite --environment recovery --mcp-token-file sun-read.token` trong phòng giao tiếp cục bộ; dùng `--runtime-port 8765 --runtime-token-file sun-read.token` khi tạo cấu hình MCP. Không dùng `--interactive` cho client chung. Công cụ `sun_snapshot` trả cùng ID và hash trace với giao diện, không có lệnh ghi hoặc kịch bản tạo bản sao. [Cách chạy, quyền truy cập và kiểm thử](../sun_runtime/ENVIRONMENT.md).
+
+## 4. Nhận và trả tín hiệu hai chiều phiên thử riêng (chỉ cục bộ)
 
 Khởi động một client riêng với đối số `--interactive`. Phiên bắt đầu ở tick 0, một thực thể số có định danh giữ nguyên trong tiến trình, ngân sách 64 khung. Từ client đọc `sun_status` và dùng đúng `trace_sha256` hiện tại làm `expected_trace_sha256` trong mỗi yêu cầu. Gửi tín hiệu tổng hợp `warmth` 0–100, `food_near`, `water_near`, `greeting` là 0/1 hoặc null. Ví dụ greeting = 1 kích hoạt quy tắc DCL thật và trả sự kiện `acknowledge_greeting`; không phải một câu trả lời do mô hình ngôn ngữ sáng tạo. Tín hiệu thiếu là unknown. Yêu cầu lặp có hash cũ bị từ chối.
 
 `sun_stop` dùng hash hiện tại để chốt dừng không thể tiếp tục trong phiên. Hai công cụ thay đổi trạng thái này không được đăng ký ở chế độ mặc định. Không phải xác thực Manager/KMS, không có mạng, không tự tạo nhiệm vụ hoặc chuyển dữ liệu thật. SQLite tạm và định danh được duy trì **trong phiên**, không tuyên bố tồn tại sau khi tiến trình tắt.
 
-## 4. Kết nối HOLO-3D
+## 5. Kết nối HOLO-3D
 
 `sun_projection` trả hợp đồng `sun-projection/0.1` gồm nguồn synthetic_environment, entity, tick, stopped, resting, reserve, hydration, warmth (null nếu chưa biết), task_phase và trace_sha256. Phối cảnh chỉ phản ánh kịch bản số. Không có quyền lệnh ngược, không phải hình chiếu quang học.
 
-## 5. Kiểm thử
+## 6. Kiểm thử
 
 ```bash
 python -m unittest -v TESTS.test_sun_mcp_session

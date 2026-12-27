@@ -1,6 +1,6 @@
 """A durable, single-owner Sun execution with an optional monotonic clock.
 
-The clock supplies only an empty observation frame; all state, needs and mission
+The clock supplies explicit synthetic observations; all state, needs and mission
 logic remains in DCL. No external access, background service, or invented sensor.
 """
 from pathlib import Path
@@ -11,6 +11,7 @@ from DCL.life import LifeError
 from DCL.life.cognition import SunVault, ingest_trace
 from DCL.life.mission import run_mission
 from INTERFACE.sun_mcp.session import SunSession, MAX_STEPS
+from .environment import FEEDS, observation, describe
 
 LABEL = 'sun_runtime_04'
 MIN_INTERVAL = 1
@@ -42,7 +43,10 @@ class OwnerLock:
 
 class PersistentSun(SunSession):
     """One dedicated local vault; no reset, replayed continuation only."""
-    def __init__(self, db, interval=60):
+    def __init__(self, db, interval=60, environment="unknown"):
+        if environment not in FEEDS:
+            raise LifeError("Unrecognized synthetic environment.")
+        self.environment = environment
         if type(interval) is not int or not MIN_INTERVAL <= interval <= MAX_INTERVAL:
             raise LifeError('Clock interval must be 1..3600 seconds.')
         self._configure(True, 'sun_runtime_local')
@@ -104,9 +108,15 @@ class PersistentSun(SunSession):
             s.update(mode='persistent-local-synthetic', identity_scope='dedicated_local_vault',
                      continuous_background=(clock == 'running'),
                      clock={'state': clock, 'interval_seconds': self.interval,
-                            'observation_policy': 'missing_sensors_unknown',
-                            'offline_catchup': False})
+                            'observation_policy': describe(self.environment)['clock_observations'],
+                            'offline_catchup': False}, environment=describe(self.environment))
             return s
+
+    def snapshot(self):
+        """One atomic read of status, projection and verified memory at a revision."""
+        with self.lock:
+            return {'format':'sun-runtime-snapshot/0.1','status':self.status(),
+                    'projection':self.projection(),'memory':self.memory()}
 
     def start_clock(self):
         with self.lock:
@@ -126,7 +136,8 @@ class PersistentSun(SunSession):
                 if self.halt_clock.is_set() or self.closed:
                     return
                 try:
-                    self.advance(self.trace['sha256'], {})
+                    tick = self.trace['final']['life']['tick'] + 1
+                    self.advance(self.trace['sha256'], observation(self.environment, tick))
                 except Exception:
                     # Fail closed: the last committed state is retained. User
                     # must inspect/restart deliberately; never fabricate a tick.

@@ -111,4 +111,4 @@ jobs:
         with:
           python-version: "3.11"
       - name: Verify clock, durable identity, restart and owner lock
-        run: python -m unittest TESTS.test_sun_runtime -v
+        run: python -m unittest TESTS.test_sun_runtime TESTS.test_sun_environment -v

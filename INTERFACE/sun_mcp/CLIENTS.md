@@ -1,5 +1,7 @@
 # Kết nối Sun với nhiều AI
 
+**0.5:** Để các client cục bộ đọc cùng một Mặt Trời đang vận hành, dùng thêm `--runtime-port 8765 --runtime-token-file sun-read.token` khi in cấu hình. Không dùng cho Copilot cloud. [Hướng dẫn nguồn tín hiệu và quyền đọc](../sun_runtime/ENVIRONMENT.md).
+
 **Một chuẩn giao tiếp, nhiều client.** Hiện tại server MCP stdio chỉ đọc dữ liệu tổng hợp. Mỗi client khởi chạy một tiến trình Sun riêng; chưa có thực thể hoặc ký ức chung giữa các ứng dụng. Không cấp quyền cho các tài khoản hay agent thật khi chỉ cài mẫu cấu hình.
 
 ## Chuẩn bị trên chính máy sẽ chạy client
