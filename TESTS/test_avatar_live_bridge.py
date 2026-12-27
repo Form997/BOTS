@@ -37,7 +37,7 @@ class TestAvatarLiveBridge(unittest.TestCase):
 
             try:
                 # 1. Serves VIP 3D/VR Virtual Human Studio HTML with bottom-left subtitleBox & WebGL GLB/VRM loader
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/studio-3d/", timeout=5) as resp:
                     html = resp.read().decode("utf-8")
                     self.assertIn("avatarCanvas", html)
                     self.assertIn("webglStage", html)
